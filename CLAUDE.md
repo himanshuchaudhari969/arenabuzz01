@@ -1,0 +1,129 @@
+# ArenaBuzz — project guide for Claude Code
+
+ArenaBuzz is a Cricbuzz-style website for **BGMI** and **Free Fire** esports tournaments. It shows live match points, overall points tables, schedules, squads and player profiles. It is a student's resume project (IIT Roorkee), so the code should be clean, readable and well documented.
+
+## How to work with the owner
+- Reply in **Hinglish** (Hindi written in English letters), the way the owner writes.
+- Keep replies **short and to the point**. No long paragraphs.
+- The owner is building a full website for the first time. Explain each new step in 1–2 lines and give exact commands.
+- Ask before deleting files, force-pushing, or adding paid services.
+
+## Design prototype
+Approved prototype (Claude design canvas): https://claude.ai/artifact/YW6JfXAjQoR26qbmTg8Puv
+Match its layout and colors. Pages in the prototype:
+Home, Live match, Match result (finished match), Overall points table, Schedule (Upcoming / Results), Tournaments, Squads, Team profile, Players, Player profile, News, Videos.
+
+### Look
+- Font: Inter. Brand green `#0A7A52`, dark green `#065C3D`, near-black `#18201C`, page background `#F2F4F3`, muted text `#5B6660`, live red `#D92D20`.
+- White cards, 12px radius, 1px border `#E1E6E3`.
+
+## Tech stack
+- **Frontend:** Next.js (App Router) + Tailwind CSS → deploy on **Vercel**
+- **Backend:** Node.js + Express + Socket.io → deploy on **Render** (Vercel does not keep Socket.io connections open)
+- **Database:** MongoDB Atlas (free tier) with Mongoose
+- **Auth:** admin-only login (JWT). Viewers do not need accounts.
+
+## Repo layout
+```
+arenabuzz/
+  frontend/     Next.js app
+  backend/      Express + Socket.io API
+  CLAUDE.md
+  README.md
+```
+Secrets go in `.env` files, never committed. Add `.env.example` files with placeholder values.
+
+## Site structure
+
+### Header (every page)
+1. Top bar: logo, search box, Login.
+2. **Game switch: BGMI | Free Fire.** It sits above the menu. Each game has its own data.
+3. Menu (per game): Live Scores, Schedule, Tournaments, Players, News, Videos.
+   - Points Table and Teams are **not** in the menu. The overall table opens from a match's "Overall table" tab. Teams open from the "Squads" tab.
+
+### Home (Live Scores)
+- Match strip cards for the selected game: LIVE / upcoming / result.
+  - LIVE card → Live match page. Result card → Match result page. Upcoming card → Schedule.
+- Featured live match: top 5 teams of **this match only**.
+- Sidebar: overall standings (top 8) and top fraggers.
+
+### Live match page
+- Header stats: zone phase, teams alive, players alive, match time.
+- Tabs: Match points | Overall table | Squads | Schedule.
+- **Match points table = this match only.** Never add earlier matches here.
+  - Columns: `#`, Team, Alive, **Finish**, **Position**, **Total**.
+  - Sort by Total (tie → more Finish points), **including eliminated teams**.
+  - Alive column: 4 level-3 helmet icons per team. A dead player's helmet is faded and grey.
+  - Click a team → its 4 players show: name, kills, damage, Alive/Eliminated badge.
+  - Click a player → Player profile.
+- Sidebar: kill feed, match MVP so far.
+
+### Match result page (finished match)
+- Winner card. BGMI uses the **chicken dinner** image, Free Fire uses the **Booyah!** image. Never show the text "WWCD".
+- In place of zone/teams-alive stats: **Match MVP with photo**, kills, damage, knocks.
+- That match's final points table: `#`, Team, Placement, Finish, Position, Total. Winner row gets the chicken/Booyah badge.
+- Tabs: Match points | Overall table | Squads.
+
+### Overall points table
+All matches of a tournament stage added together: Matches, Wins (chicken/Booyah icon), Finish pts, Position pts, Total, Last 5 placements. Stage tabs: Grand Finals / Semi Finals / League Stage.
+
+### Other pages
+- **Schedule:** Upcoming / Results toggle. Results list finished matches with winner and MVP, linking to Match result.
+- **Tournaments:** Ongoing / Upcoming / Completed cards.
+- **Squads → Team profile:** roster, recent matches (link to results), achievements.
+- **Players → Player profile:** biodata (IGN, real name, DOB, hometown, role, device, pro debut, team), esports career (teams played for), tournament history.
+- **News, Videos:** card grids.
+
+## Scoring rules
+- **Finish points:** 1 per kill.
+- **Position points (BGMI default):** 1st 10, 2nd 6, 3rd 5, 4th 4, 5th 3, 6th 2, 7th 1, 8th 1, 9th+ 0.
+- Keep the position-points table in **config per tournament**, because organizers (and Free Fire) use different tables.
+- Position points are given when a team is eliminated (its placement is then known) or wins.
+- **All points are calculated in the backend**, never in the frontend.
+
+## Data model (MongoDB)
+Use IDs everywhere, not names.
+- `Game` (BGMI, FREE_FIRE)
+- `Tournament` (gameId, name, stages, pointsTable, status)
+- `Team` (gameId, name, shortName, logo)
+- `Player` (teamId, ign, realName, role, bio fields, careerHistory[])
+- `Match` (tournamentId, stage, number, map, status: upcoming | live | finished, startTime, zonePhase, mvpPlayerId)
+- `MatchTeamStat` (matchId, teamId, placement, finishPts, positionPts, totalPts)
+- `MatchPlayerStat` (matchId, playerId, teamId, kills, damage, knocks, alive)
+- `KillEvent` (matchId, killerId, victimId, time, source) — the source of truth for live updates; also powers the kill feed and Undo.
+- Every write stores `source: "admin" | "api"`.
+
+## Live data: admin panel first, API later (adapter pattern)
+There is no affordable public API for BGMI or Free Fire live data, so v1 uses an **admin panel**. One person must be able to run a live match alone:
+- All teams on one screen, no scrolling.
+- **Kill input like a kill feed:** click killer, then victim → killer +1 kill, victim eliminated. One action.
+- Mark team placement in 1 click when a team is wiped.
+- **Undo** last action. Keyboard shortcuts.
+- **Damage is not entered live.** It is entered after the match from the final results screen.
+- Updates reach viewers through Socket.io. A delay of 10–20 seconds is fine.
+
+**Rule:** the frontend only talks to our backend (`/api/...` + Socket.io), never to a data source directly. Admin panel and any future external API both write the same `KillEvent` / stat format through a service layer. A future API = one new adapter file in `backend/src/adapters/`. No frontend changes.
+
+## Assets
+The owner will put these in `frontend/public/images/`:
+- `logo.png` — ArenaBuzz logo
+- `helmet.png` — level-3 helmet (alive icon)
+- `chicken.png` — chicken dinner plate, without text (BGMI winner badge)
+- `booyah.png` — Booyah! badge (Free Fire winner badge)
+
+The helmet, chicken and Booyah images are game assets owned by Krafton and Garena. They are fine for a resume demo. Replace them with original icons before any public launch.
+
+## Build order
+1. Repo setup: `frontend/` (Next.js + Tailwind) and `backend/` (Express), README, `.env.example`.
+2. Database models + seed script with sample data (12 teams × 4 players, a tournament with finished, live and upcoming matches).
+3. Backend REST APIs + points calculation service + tests for scoring.
+4. Admin panel (login, live match control, undo, post-match damage entry).
+5. Frontend pages, matching the prototype.
+6. Socket.io live updates (match points, alive helmets, kill feed).
+7. Deploy: frontend on Vercel, backend on Render, database on Atlas.
+8. README with screenshots, live link and architecture diagram (for the resume).
+
+## Conventions
+- Commit small and often, with clear messages (`feat: live match points table`).
+- Responsive: every page must work on a phone. Wide tables scroll inside their box.
+- Accessible: real buttons and links, alt text on images, good contrast.

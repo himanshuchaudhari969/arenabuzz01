@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+/* ArenaBuzz design tokens. Use them as classes, e.g. bg-brand, text-muted. */
+@theme inline {
+  --color-brand: #0a7a52;
+  --color-brand-dark: #065c3d;
+  --color-ink: #18201c;
+  --color-page: #f2f4f3;
+  --color-muted: #5b6660;
+  --color-live: #d92d20;
+  --color-line: #e1e6e3;
+  --radius-card: 12px;
+  --font-sans: var(--font-inter);
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-ink);
+}
