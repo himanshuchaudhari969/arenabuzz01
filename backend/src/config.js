@@ -4,4 +4,10 @@ import "dotenv/config";
 export const config = {
   port: Number(process.env.PORT) || 5000,
   clientOrigin: process.env.CLIENT_ORIGIN || "http://localhost:3000",
+  mongoUri: process.env.MONGODB_URI,
+  // Optional. Only needed where Node cannot look up the Atlas address itself.
+  dnsServers: (process.env.DNS_SERVERS || "")
+    .split(",")
+    .map((server) => server.trim())
+    .filter(Boolean),
 };

@@ -1,0 +1,40 @@
+import mongoose from "mongoose";
+import { optionalRef, requiredRef } from "./fields.js";
+
+// Each stage gets its own _id. Matches point to it through stageId.
+const stageSchema = new mongoose.Schema({
+  name: { type: String, required: true }, // e.g. "Grand Finals"
+  order: { type: Number, required: true }, // 1 = first stage played
+});
+
+const tournamentSchema = new mongoose.Schema(
+  {
+    gameId: requiredRef("Game"),
+    name: { type: String, required: true, trim: true },
+    status: {
+      type: String,
+      enum: ["upcoming", "ongoing", "completed"],
+      required: true,
+    },
+    startDate: { type: Date, required: true },
+    endDate: { type: Date, required: true },
+    prizePool: { type: String, default: "" },
+    stages: [stageSchema],
+    teamIds: [requiredRef("Team")],
+    championTeamId: optionalRef("Team"),
+    // Position points by placement: index 0 = 1st place. Missing places get 0.
+    pointsTable: {
+      type: [{ type: Number, min: 0 }],
+      required: true,
+      validate: {
+        validator: (points) => points.length > 0,
+        message: "pointsTable cannot be empty",
+      },
+    },
+  },
+  { timestamps: true },
+);
+
+tournamentSchema.index({ gameId: 1, status: 1 });
+
+export default mongoose.model("Tournament", tournamentSchema);

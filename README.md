@@ -10,7 +10,8 @@ Live scores, points tables and player stats for BGMI and Free Fire esports tourn
 | --- | --- |
 | Frontend | Next.js (App Router), Tailwind CSS |
 | Backend | Node.js, Express |
-| Planned | MongoDB Atlas with Mongoose, Socket.io live updates, JWT admin login |
+| Database | MongoDB Atlas, Mongoose |
+| Planned | Socket.io live updates, JWT admin login |
 
 ## Folders
 
@@ -29,8 +30,16 @@ You need Node.js 22.13 or newer (24 LTS recommended). Use two terminals, both st
 cd backend
 npm install
 cp .env.example .env
+```
+
+Put your MongoDB Atlas connection string in `.env` as `MONGODB_URI`, then:
+
+```bash
+npm run seed    # add sample data (only works on an empty database)
 npm run dev
 ```
+
+`npm run seed -- --reset` **deletes all data** and adds fresh sample data. If you see `querySrv ECONNREFUSED`, set `DNS_SERVERS` in `.env` (see `.env.example`).
 
 **2. Frontend** (http://localhost:3000)
 

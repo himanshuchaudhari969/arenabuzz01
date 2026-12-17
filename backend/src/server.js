@@ -1,12 +1,21 @@
 import { createApp } from "./app.js";
 import { config } from "./config.js";
+import { connectDB } from "./db.js";
 
-const app = createApp(config);
+async function start() {
+  await connectDB(config);
+  console.log("MongoDB connected");
 
-app.listen(config.port, (error) => {
-  if (error) {
-    console.error(`Could not start the server: ${error.message}`);
-    process.exit(1);
-  }
-  console.log(`ArenaBuzz API running on http://localhost:${config.port}`);
-});
+  const app = createApp(config);
+  app.listen(config.port, (error) => {
+    if (error) exitWithError(error);
+    console.log(`ArenaBuzz API running on http://localhost:${config.port}`);
+  });
+}
+
+function exitWithError(error) {
+  console.error(`Could not start the server: ${error.message}`);
+  process.exit(1);
+}
+
+start().catch(exitWithError);
