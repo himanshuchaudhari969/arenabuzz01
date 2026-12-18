@@ -10,4 +10,10 @@ export const config = {
     .split(",")
     .map((server) => server.trim())
     .filter(Boolean),
+  // Set by `npm run create-admin`.
+  admin: {
+    username: process.env.ADMIN_USERNAME || "",
+    passwordHash: process.env.ADMIN_PASSWORD_HASH || "",
+    jwtSecret: process.env.JWT_SECRET || "",
+  },
 };

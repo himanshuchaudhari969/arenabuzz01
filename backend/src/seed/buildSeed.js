@@ -179,6 +179,7 @@ function addMatch(docs, { tournament, stage, number, map, status, startTime, squ
 
   match.zonePhase = isLive ? 6 : 9;
   match.mvpPlayerId = result.mvpPlayerId;
+  match.actionSeq = result.actionSeq;
 
   const addTo = (list, rows) => rows.forEach((row) => list.push({ ...row, matchId, source }));
   addTo(docs.teamStats, result.teamStats);

@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { optionalRef, requiredRef, source } from "./fields.js";
+import { count, optionalRef, requiredRef, source } from "./fields.js";
 
 const matchSchema = new mongoose.Schema(
   {
@@ -16,6 +16,8 @@ const matchSchema = new mongoose.Schema(
     startTime: { type: Date, required: true },
     zonePhase: { type: Number, min: 0, default: 0 },
     mvpPlayerId: optionalRef("Player"),
+    // Counts live actions (kills and placements), so Undo can find the latest one.
+    actionSeq: count,
     source,
   },
   { timestamps: true },

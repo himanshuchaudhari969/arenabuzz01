@@ -1,6 +1,7 @@
 import cors from "cors";
 import express from "express";
 import { errorHandler } from "./middleware/errorHandler.js";
+import { createAdminRouter } from "./routes/admin.js";
 import gamesRouter from "./routes/games.js";
 import healthRouter from "./routes/health.js";
 import matchesRouter from "./routes/matches.js";
@@ -9,7 +10,7 @@ import teamsRouter from "./routes/teams.js";
 import tournamentsRouter from "./routes/tournaments.js";
 
 // Builds the Express app without starting it, so tests can use it directly.
-export function createApp({ clientOrigin }) {
+export function createApp({ clientOrigin, admin }) {
   const app = express();
 
   app.use(cors({ origin: clientOrigin }));
@@ -21,6 +22,7 @@ export function createApp({ clientOrigin }) {
   app.use("/api/tournaments", tournamentsRouter);
   app.use("/api/teams", teamsRouter);
   app.use("/api/players", playersRouter);
+  app.use("/api/admin", createAdminRouter(admin));
 
   app.use((req, res) => {
     res.status(404).json({ error: "Not found" });

@@ -11,7 +11,8 @@ Live scores, points tables and player stats for BGMI and Free Fire esports tourn
 | Frontend | Next.js (App Router), Tailwind CSS |
 | Backend | Node.js, Express |
 | Database | MongoDB Atlas, Mongoose |
-| Planned | Socket.io live updates, JWT admin login |
+| Admin login | JWT, bcrypt |
+| Planned | Socket.io live updates |
 
 ## Folders
 
@@ -52,6 +53,18 @@ npm run dev
 
 Open http://localhost:3000. It should say "Backend connected".
 
+## Admin panel
+
+Live data is entered by one admin at http://localhost:3000/admin.
+
+1. Create the admin login once (in `backend/`): `npm run create-admin`. It asks for a username and password and saves them in `backend/.env` (the password only as a hash). Restart the backend after it.
+2. Log in at `/admin/login`.
+3. **Live control:** click the killer, then the victim. The killer gets +1 kill and the victim is eliminated.
+   - `Z` = zone death, `U` or `Ctrl+Z` = undo the last action, `Esc` = cancel.
+   - When a team is wiped, click **Mark 7th** (or whichever placement is shown).
+   - When one team is left, click **Mark winner**, then **Finish match**.
+4. **Damage entry:** after the match, type damage and knocks from the game's results screen.
+
 ## API
 
 All routes start with `/api`. `game` is `BGMI` or `FREE_FIRE`. All points are calculated by the backend.
@@ -70,6 +83,10 @@ All routes start with `/api`. `game` is `BGMI` or `FREE_FIRE`. All points are ca
 | `GET /teams/:id` | Team profile with recent matches |
 | `GET /players?game=&search=` or `?teamId=` | Players |
 | `GET /players/:id` | Player profile: biodata, career, tournament history |
+| `POST /admin/login` | Admin token (all other `/admin` routes need it) |
+| `POST /admin/matches/:id/start` · `/kills` · `/placements` · `/undo` · `/finish` | Live match control |
+| `PATCH /admin/matches/:id` | Zone phase |
+| `PUT /admin/matches/:id/player-stats` | Damage and knocks after the match |
 
 Sorting rules:
 - **Match points:** total, then finish points. Eliminated teams stay in the table.

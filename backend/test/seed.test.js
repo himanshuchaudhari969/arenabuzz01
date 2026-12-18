@@ -56,6 +56,19 @@ test("kill events, player kills and finish points agree", () => {
   }
 });
 
+test("action numbers give each match one clear order for Undo", () => {
+  for (const match of docs.matches.filter((m) => m.status !== "upcoming")) {
+    const seqs = [
+      ...ofMatch(docs.killEvents, match).map((e) => e.seq),
+      ...ofMatch(docs.teamStats, match)
+        .filter((s) => s.placedSeq !== null)
+        .map((s) => s.placedSeq),
+    ].sort((a, b) => a - b);
+    assert.deepEqual(seqs, seqs.map((_, i) => i + 1));
+    assert.equal(match.actionSeq, seqs.length);
+  }
+});
+
 test("all sample documents pass model validation", async () => {
   const pairs = [
     [models.Game, docs.games],

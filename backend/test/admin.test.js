@@ -1,0 +1,100 @@
+import bcrypt from "bcryptjs";
+import assert from "node:assert/strict";
+import { after, before, test } from "node:test";
+import { createApp } from "../src/app.js";
+
+// No database needed: every request here is answered before any database call.
+
+const admin = {
+  username: "tester",
+  passwordHash: bcrypt.hashSync("right-password", 4),
+  jwtSecret: "test-secret",
+};
+const MATCH = "64b000000000000000000000";
+
+const servers = [];
+async function startApp(adminConfig) {
+  const app = createApp({ clientOrigin: "http://localhost:3000", admin: adminConfig });
+  const server = await new Promise((resolve) => {
+    const s = app.listen(0, () => resolve(s));
+  });
+  servers.push(server);
+  return `http://localhost:${server.address().port}`;
+}
+
+let baseUrl;
+let token;
+
+before(async () => {
+  baseUrl = await startApp(admin);
+});
+
+after(() => servers.forEach((server) => server.close()));
+
+async function call(path, { method = "GET", body, auth } = {}) {
+  const res = await fetch(`${baseUrl}${path}`, {
+    method,
+    headers: {
+      "Content-Type": "application/json",
+      ...(auth ? { Authorization: `Bearer ${auth}` } : {}),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  return { status: res.status, body: await res.json() };
+}
+
+test("login with the right password gives a token", async () => {
+  const res = await call("/api/admin/login", {
+    method: "POST",
+    body: { username: "tester", password: "right-password" },
+  });
+  assert.equal(res.status, 200);
+  assert.equal(res.body.username, "tester");
+  token = res.body.token;
+  assert.ok(token);
+
+  const me = await call("/api/admin/me", { auth: token });
+  assert.deepEqual(me, { status: 200, body: { username: "tester" } });
+});
+
+test("login fails with a wrong password or username", async () => {
+  for (const body of [
+    { username: "tester", password: "wrong-password" },
+    { username: "someone", password: "right-password" },
+  ]) {
+    const res = await call("/api/admin/login", { method: "POST", body });
+    assert.deepEqual(res, { status: 401, body: { error: "Wrong username or password" } });
+  }
+  const empty = await call("/api/admin/login", { method: "POST", body: {} });
+  assert.equal(empty.status, 400);
+});
+
+test("admin routes need a valid token", async () => {
+  assert.equal((await call("/api/admin/me")).status, 401);
+  assert.equal((await call("/api/admin/me", { auth: "not-a-token" })).status, 401);
+  const res = await call(`/api/admin/matches/${MATCH}/undo`, { method: "POST" });
+  assert.deepEqual(res, { status: 401, body: { error: "Please log in" } });
+});
+
+test("bad input is rejected with 400", async () => {
+  const cases = [
+    [`/api/admin/matches/${MATCH}/kills`, "POST", { killerId: null }, "victimId is not a valid id"],
+    [`/api/admin/matches/${MATCH}/kills`, "POST", { killerId: "x", victimId: MATCH }, "killerId is not a valid id"],
+    [`/api/admin/matches/${MATCH}/placements`, "POST", { teamId: MATCH, placement: 0 }, "placement must be a whole number from 1 to 100"],
+    [`/api/admin/matches/${MATCH}`, "PATCH", { zonePhase: "3" }, "zonePhase must be a whole number from 0 to 15"],
+    [`/api/admin/matches/${MATCH}/player-stats`, "PUT", { stats: "x" }, "stats must be a list of at most 200 rows"],
+    [`/api/admin/matches/${MATCH}/player-stats`, "PUT", { stats: [{ playerId: MATCH, damage: -1 }] }, "damage must be a whole number from 0 to 100000"],
+    ["/api/admin/matches/abc/start", "POST", undefined, "id is not a valid id"],
+  ];
+  for (const [path, method, body, error] of cases) {
+    const res = await call(path, { method, body, auth: token });
+    assert.deepEqual(res, { status: 400, body: { error } }, `${method} ${path}`);
+  }
+});
+
+test("without admin settings, admin routes say how to set them up", async () => {
+  const url = await startApp({ username: "", passwordHash: "", jwtSecret: "" });
+  const res = await fetch(`${url}/api/admin/login`, { method: "POST" });
+  assert.equal(res.status, 503);
+  assert.match((await res.json()).error, /npm run create-admin/);
+});

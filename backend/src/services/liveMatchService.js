@@ -1,0 +1,243 @@
+import {
+  KillEvent,
+  Match,
+  MatchPlayerStat,
+  MatchTeamStat,
+  Player,
+  Team,
+  Tournament,
+} from "../models/index.js";
+import { groupBy } from "../utils/groupBy.js";
+import { HttpError } from "../utils/http.js";
+import {
+  canFinish,
+  checkKill,
+  checkPlacement,
+  pickLastAction,
+  rebuildMatchStats,
+} from "./liveRules.js";
+import { findMatch, getKillFeed, getMatch } from "./matchService.js";
+import { pickMvp } from "./matchTable.js";
+
+// Every live write goes through this file. The admin panel calls it today; a future
+// data API would call the same functions from an adapter in src/adapters/.
+// `source` ("admin" or "api") is saved on every write.
+
+const SQUAD_SIZE = 4;
+const FEED_LENGTH = 15;
+const DUPLICATE_KEY = 11000;
+
+const conflict = (message) => new HttpError(409, message);
+
+// What the admin control screen shows. Every write returns this.
+export async function getControlState(matchId) {
+  const [match, feed] = await Promise.all([getMatch(matchId), getKillFeed(matchId, FEED_LENGTH)]);
+  return { match, feed };
+}
+
+async function findLiveMatch(matchId) {
+  const match = await findMatch(matchId);
+  if (match.status !== "live") throw conflict("This match is not live");
+  return match;
+}
+
+// Gives the next action number. Fails if the match stopped being live meanwhile.
+async function nextActionSeq(matchId) {
+  const match = await Match.findOneAndUpdate(
+    { _id: matchId, status: "live" },
+    { $inc: { actionSeq: 1 } },
+    { returnDocument: "after" },
+  ).lean();
+  if (!match) throw conflict("This match is not live");
+  return match.actionSeq;
+}
+
+// Saves kills, alive flags and points again from the kill events.
+async function rebuildMatch(match, source) {
+  const matchId = match._id;
+  const [events, playerStats, teamStats, tournament] = await Promise.all([
+    KillEvent.find({ matchId }).lean(),
+    MatchPlayerStat.find({ matchId }).lean(),
+    MatchTeamStat.find({ matchId }).lean(),
+    Tournament.findById(match.tournamentId).select("pointsTable").lean(),
+  ]);
+  const { players, teams } = rebuildMatchStats({
+    events,
+    playerStats,
+    teamStats,
+    pointsTable: tournament.pointsTable,
+  });
+
+  const update = (rows, pick) =>
+    rows.map((row) => ({
+      updateOne: { filter: { _id: row._id }, update: { $set: { ...pick(row), source } } },
+    }));
+  await Promise.all([
+    MatchPlayerStat.bulkWrite(update(players, ({ kills, alive }) => ({ kills, alive }))),
+    MatchTeamStat.bulkWrite(
+      update(teams, ({ finishPts, positionPts, totalPts }) => ({ finishPts, positionPts, totalPts })),
+    ),
+  ]);
+}
+
+// upcoming → live. Adds every team of the tournament with up to 4 non-substitute players.
+export async function startMatch(matchId, source) {
+  const match = await Match.findOneAndUpdate(
+    { _id: matchId, status: "upcoming" },
+    { status: "live", startTime: new Date(), zonePhase: 1, actionSeq: 0, source },
+    { returnDocument: "after" },
+  ).lean();
+  if (!match) {
+    await findMatch(matchId); // 404 if it does not exist
+    throw conflict("Only an upcoming match can be started");
+  }
+
+  const tournament = await Tournament.findById(match.tournamentId).select("teamIds").lean();
+  const players = await Player.find({
+    teamId: { $in: tournament.teamIds },
+    role: { $ne: "Substitute" },
+  })
+    .sort({ createdAt: 1, _id: 1 })
+    .lean();
+  const playersByTeam = groupBy(players, (player) => player.teamId);
+
+  await MatchTeamStat.insertMany(tournament.teamIds.map((teamId) => ({ matchId, teamId, source })));
+  await MatchPlayerStat.insertMany(
+    tournament.teamIds.flatMap((teamId) =>
+      (playersByTeam.get(String(teamId)) ?? [])
+        .slice(0, SQUAD_SIZE)
+        .map((player) => ({ matchId, playerId: player._id, teamId, source })),
+    ),
+  );
+  return getControlState(matchId);
+}
+
+// One click on the killer, one on the victim. killerId null = died to the zone.
+export async function recordKill(matchId, { killerId, victimId }, source) {
+  const match = await findLiveMatch(matchId);
+  const playerStats = await MatchPlayerStat.find({ matchId }).lean();
+  const error = checkKill({ playerStats, killerId, victimId });
+  if (error) throw conflict(error);
+
+  const seq = await nextActionSeq(matchId);
+  const time = Math.max(0, Math.floor((Date.now() - match.startTime.getTime()) / 1000));
+  try {
+    await KillEvent.create({ matchId, killerId, victimId, time, seq, source });
+  } catch (createError) {
+    if (createError.code === DUPLICATE_KEY) throw conflict("The victim is already eliminated");
+    throw createError;
+  }
+  await rebuildMatch(match, source);
+  return getControlState(matchId);
+}
+
+export async function setPlacement(matchId, { teamId, placement }, source) {
+  const match = await findLiveMatch(matchId);
+  const [teamStats, playerStats] = await Promise.all([
+    MatchTeamStat.find({ matchId }).lean(),
+    MatchPlayerStat.find({ matchId }).lean(),
+  ]);
+  const error = checkPlacement({ teamStats, playerStats, teamId, placement });
+  if (error) throw conflict(error);
+
+  const seq = await nextActionSeq(matchId);
+  try {
+    const result = await MatchTeamStat.updateOne(
+      { matchId, teamId, placement: null },
+      { $set: { placement, placedSeq: seq, source } },
+    );
+    if (result.modifiedCount === 0) throw conflict("This team already has a placement");
+  } catch (updateError) {
+    if (updateError.code === DUPLICATE_KEY) throw conflict(`Another team is already #${placement}`);
+    throw updateError;
+  }
+  await rebuildMatch(match, source);
+  return getControlState(matchId);
+}
+
+// Removes the latest kill or placement, whichever came last.
+export async function undoLastAction(matchId, source) {
+  const match = await findLiveMatch(matchId);
+  const [lastEvent, lastPlaced] = await Promise.all([
+    KillEvent.findOne({ matchId }).sort({ seq: -1 }).lean(),
+    MatchTeamStat.findOne({ matchId, placedSeq: { $ne: null } }).sort({ placedSeq: -1 }).lean(),
+  ]);
+  const action = pickLastAction({ lastEvent, lastPlaced });
+  if (!action) throw conflict("Nothing to undo");
+
+  let undone;
+  if (action === "kill") {
+    await KillEvent.deleteOne({ _id: lastEvent._id });
+    const ids = [lastEvent.killerId, lastEvent.victimId].filter(Boolean);
+    const players = await Player.find({ _id: { $in: ids } }).select("ign").lean();
+    const ign = (id) => players.find((p) => p._id.equals(id))?.ign ?? "Unknown player";
+    const killer = lastEvent.killerId ? ign(lastEvent.killerId) : "Zone";
+    undone = `Undid kill: ${killer} → ${ign(lastEvent.victimId)}`;
+  } else {
+    await MatchTeamStat.updateOne(
+      { _id: lastPlaced._id },
+      { $set: { placement: null, placedSeq: null, source } },
+    );
+    const team = await Team.findById(lastPlaced.teamId).select("name").lean();
+    undone = `Undid placement: ${team?.name ?? "Team"} #${lastPlaced.placement}`;
+  }
+
+  await rebuildMatch(match, source);
+  return { ...(await getControlState(matchId)), undone };
+}
+
+export async function setZonePhase(matchId, zonePhase, source) {
+  const result = await Match.updateOne(
+    { _id: matchId, status: "live" },
+    { $set: { zonePhase, source } },
+  );
+  if (result.matchedCount === 0) {
+    await findMatch(matchId);
+    throw conflict("This match is not live");
+  }
+  return getControlState(matchId);
+}
+
+// live → finished. Every team needs a placement first.
+export async function finishMatch(matchId, source) {
+  await findLiveMatch(matchId);
+  const [teamStats, playerStats] = await Promise.all([
+    MatchTeamStat.find({ matchId }).lean(),
+    MatchPlayerStat.find({ matchId }).lean(),
+  ]);
+  if (!canFinish(teamStats)) throw conflict("Give every team a placement first");
+
+  const mvp = pickMvp(playerStats);
+  const result = await Match.updateOne(
+    { _id: matchId, status: "live" },
+    { $set: { status: "finished", mvpPlayerId: mvp?.playerId ?? null, source } },
+  );
+  if (result.modifiedCount === 0) throw conflict("This match is not live");
+  return getControlState(matchId);
+}
+
+// After the match: damage and knocks from the final results screen.
+export async function savePlayerResults(matchId, entries, source) {
+  const match = await findMatch(matchId);
+  if (match.status !== "finished") {
+    throw conflict("Damage can be entered only after the match is finished");
+  }
+  const playerStats = await MatchPlayerStat.find({ matchId }).lean();
+  const inMatch = new Set(playerStats.map((stat) => String(stat.playerId)));
+  const stranger = entries.find((entry) => !inMatch.has(entry.playerId));
+  if (stranger) throw new HttpError(400, "A player in the list did not play this match");
+
+  if (entries.length > 0) {
+    await MatchPlayerStat.bulkWrite(
+      entries.map(({ playerId, damage, knocks }) => ({
+        updateOne: { filter: { matchId, playerId }, update: { $set: { damage, knocks, source } } },
+      })),
+    );
+  }
+
+  // Damage breaks MVP ties, so pick the MVP again.
+  const updated = await MatchPlayerStat.find({ matchId }).lean();
+  const mvp = pickMvp(updated);
+  await Match.updateOne({ _id: matchId }, { $set: { mvpPlayerId: mvp?.playerId ?? null, source } });
+  return getControlState(matchId);
+}

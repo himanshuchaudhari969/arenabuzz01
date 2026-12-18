@@ -26,9 +26,10 @@ export function simulateMatch({ squads, pointsTable, random, stopAtTeams = 1, la
   const players = squads.flatMap(({ teamId, playerIds }) =>
     playerIds.map((playerId) => ({ playerId, teamId, kills: 0, alive: true })),
   );
-  const teams = squads.map(({ teamId }) => ({ teamId, placement: null }));
+  const teams = squads.map(({ teamId }) => ({ teamId, placement: null, placedSeq: null }));
   const deaths = [];
   let teamsAlive = teams.length;
+  let seq = 0; // action counter, as in the admin panel
 
   while (teamsAlive > stopAtTeams) {
     const alive = players.filter((player) => player.alive);
@@ -38,17 +39,24 @@ export function simulateMatch({ squads, pointsTable, random, stopAtTeams = 1, la
 
     victim.alive = false;
     if (killer) killer.kills += 1;
-    deaths.push({ killerId: killer?.playerId ?? null, victimId: victim.playerId });
+    seq += 1;
+    deaths.push({ killerId: killer?.playerId ?? null, victimId: victim.playerId, seq });
 
     const isTeamWiped = !players.some((p) => p.alive && p.teamId === victim.teamId);
     if (isTeamWiped) {
-      teams.find((team) => team.teamId === victim.teamId).placement = teamsAlive;
+      const team = teams.find((t) => t.teamId === victim.teamId);
+      seq += 1;
+      team.placement = teamsAlive;
+      team.placedSeq = seq;
       teamsAlive -= 1;
     }
   }
 
   if (isFinished) {
-    teams.find((team) => team.placement === null).placement = 1;
+    const winner = teams.find((team) => team.placement === null);
+    seq += 1;
+    winner.placement = 1;
+    winner.placedSeq = seq;
   }
 
   // Spread the deaths evenly over the match.
@@ -57,11 +65,11 @@ export function simulateMatch({ squads, pointsTable, random, stopAtTeams = 1, la
     time: Math.round((lastKillTime * (index + 1)) / deaths.length),
   }));
 
-  const teamStats = teams.map(({ teamId, placement }) => {
+  const teamStats = teams.map(({ teamId, placement, placedSeq }) => {
     const kills = players
       .filter((player) => player.teamId === teamId)
       .reduce((sum, player) => sum + player.kills, 0);
-    return { teamId, placement, ...calculateTeamPoints({ kills, placement, pointsTable }) };
+    return { teamId, placement, placedSeq, ...calculateTeamPoints({ kills, placement, pointsTable }) };
   });
 
   // Damage and knocks are only known after the match.
@@ -73,5 +81,11 @@ export function simulateMatch({ squads, pointsTable, random, stopAtTeams = 1, la
 
   const mvp = isFinished ? pickMvp(playerStats) : null;
 
-  return { killEvents, teamStats, playerStats, mvpPlayerId: mvp?.playerId ?? null };
+  return {
+    killEvents,
+    teamStats,
+    playerStats,
+    mvpPlayerId: mvp?.playerId ?? null,
+    actionSeq: seq,
+  };
 }

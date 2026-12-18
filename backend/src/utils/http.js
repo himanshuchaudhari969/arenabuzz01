@@ -17,7 +17,7 @@ const badRequest = (message) => new HttpError(400, message);
 const OBJECT_ID = /^[0-9a-f]{24}$/i;
 
 export function parseId(value, name = "id", { required = true } = {}) {
-  if (value === undefined && !required) return null;
+  if ((value === undefined || value === null) && !required) return null;
   if (typeof value !== "string" || !OBJECT_ID.test(value)) {
     throw badRequest(`${name} is not a valid id`);
   }
@@ -49,4 +49,24 @@ export function parseSearch(value) {
     throw badRequest("search must be text of at most 50 characters");
   }
   return value.trim();
+}
+
+export function parseInteger(value, name, { min, max }) {
+  if (!Number.isInteger(value) || value < min || value > max) {
+    throw badRequest(`${name} must be a whole number from ${min} to ${max}`);
+  }
+  return value;
+}
+
+// Like parseInteger, but null or a missing value means "not entered".
+export function parseOptionalInteger(value, name, range) {
+  if (value === undefined || value === null) return null;
+  return parseInteger(value, name, range);
+}
+
+export function parseText(value, name) {
+  if (typeof value !== "string" || value.length === 0 || value.length > 200) {
+    throw badRequest(`${name} is required`);
+  }
+  return value;
 }

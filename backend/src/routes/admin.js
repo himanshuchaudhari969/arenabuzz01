@@ -1,0 +1,118 @@
+import { Router } from "express";
+import { rateLimit } from "express-rate-limit";
+import { requireAdmin } from "../middleware/requireAdmin.js";
+import { isAdminConfigured, login } from "../services/authService.js";
+import {
+  finishMatch,
+  getControlState,
+  recordKill,
+  savePlayerResults,
+  setPlacement,
+  setZonePhase,
+  startMatch,
+  undoLastAction,
+} from "../services/liveMatchService.js";
+import {
+  HttpError,
+  parseId,
+  parseInteger,
+  parseOptionalInteger,
+  parseText,
+} from "../utils/http.js";
+
+const SOURCE = "admin";
+const MAX_RESULT_ROWS = 200;
+
+export function createAdminRouter(admin) {
+  const router = Router();
+
+  router.use((req, res, next) => {
+    if (!isAdminConfigured(admin)) {
+      throw new HttpError(503, "Admin login is not set up. Run: npm run create-admin");
+    }
+    next();
+  });
+
+  const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    handler: (req, res) => {
+      res.status(429).json({ error: "Too many login attempts. Try again in 15 minutes." });
+    },
+  });
+
+  // POST /api/admin/login  { username, password } → { token, username }
+  router.post("/login", loginLimiter, async (req, res) => {
+    const body = req.body ?? {};
+    const username = parseText(body.username, "username");
+    const password = parseText(body.password, "password");
+    res.json({ token: await login(admin, { username, password }), username });
+  });
+
+  // Everything below needs a token.
+  router.use(requireAdmin(admin));
+
+  router.get("/me", (req, res) => {
+    res.json({ username: req.admin.sub });
+  });
+
+  router.get("/matches/:id", async (req, res) => {
+    res.json(await getControlState(parseId(req.params.id)));
+  });
+
+  router.post("/matches/:id/start", async (req, res) => {
+    res.json(await startMatch(parseId(req.params.id), SOURCE));
+  });
+
+  // { killerId: id or null for a zone death, victimId }
+  router.post("/matches/:id/kills", async (req, res) => {
+    const matchId = parseId(req.params.id);
+    const body = req.body ?? {};
+    const killerId = parseId(body.killerId, "killerId", { required: false });
+    const victimId = parseId(body.victimId, "victimId");
+    res.json(await recordKill(matchId, { killerId, victimId }, SOURCE));
+  });
+
+  // { teamId, placement }
+  router.post("/matches/:id/placements", async (req, res) => {
+    const matchId = parseId(req.params.id);
+    const body = req.body ?? {};
+    const teamId = parseId(body.teamId, "teamId");
+    const placement = parseInteger(body.placement, "placement", { min: 1, max: 100 });
+    res.json(await setPlacement(matchId, { teamId, placement }, SOURCE));
+  });
+
+  router.post("/matches/:id/undo", async (req, res) => {
+    res.json(await undoLastAction(parseId(req.params.id), SOURCE));
+  });
+
+  // { zonePhase }
+  router.patch("/matches/:id", async (req, res) => {
+    const matchId = parseId(req.params.id);
+    const zonePhase = parseInteger(req.body?.zonePhase, "zonePhase", { min: 0, max: 15 });
+    res.json(await setZonePhase(matchId, zonePhase, SOURCE));
+  });
+
+  router.post("/matches/:id/finish", async (req, res) => {
+    res.json(await finishMatch(parseId(req.params.id), SOURCE));
+  });
+
+  // { stats: [{ playerId, damage, knocks }] }  damage/knocks may be null
+  router.put("/matches/:id/player-stats", async (req, res) => {
+    const matchId = parseId(req.params.id);
+    const rows = req.body?.stats;
+    if (!Array.isArray(rows) || rows.length > MAX_RESULT_ROWS) {
+      throw new HttpError(400, `stats must be a list of at most ${MAX_RESULT_ROWS} rows`);
+    }
+    const entries = rows.map((row) => ({
+      playerId: parseId(row?.playerId, "playerId"),
+      damage: parseOptionalInteger(row?.damage, "damage", { min: 0, max: 100000 }),
+      knocks: parseOptionalInteger(row?.knocks, "knocks", { min: 0, max: 100 }),
+    }));
+    res.json(await savePlayerResults(matchId, entries, SOURCE));
+  });
+
+  return router;
+}
