@@ -11,8 +11,10 @@ import teamsRouter from "./routes/teams.js";
 import tournamentsRouter from "./routes/tournaments.js";
 
 // Builds the Express app without starting it, so tests can use it directly.
-export function createApp({ clientOrigin, admin }) {
+export function createApp({ clientOrigin, admin, trustProxy = 0 }) {
   const app = express();
+  // Behind a proxy (Render), this makes req.ip the visitor's address, not the proxy's.
+  app.set("trust proxy", trustProxy);
 
   app.use(cors({ origin: clientOrigin }));
   app.use(express.json());

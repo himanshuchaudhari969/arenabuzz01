@@ -1,15 +1,22 @@
 import "dotenv/config";
 
+// "a, b" → ["a", "b"]
+const list = (value) =>
+  value
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+
 // All environment variables are read here, nowhere else.
 export const config = {
   port: Number(process.env.PORT) || 5000,
-  clientOrigin: process.env.CLIENT_ORIGIN || "http://localhost:3000",
+  // Website address(es) allowed to call the API, comma separated. No slash at the end.
+  clientOrigin: list(process.env.CLIENT_ORIGIN || "http://localhost:3000").map((url) => url.replace(/\/+$/, "")),
+  // Number of proxies in front of the server (Render has 1). Needed for the login rate limit.
+  trustProxy: Number(process.env.TRUST_PROXY) || 0,
   mongoUri: process.env.MONGODB_URI,
   // Optional. Only needed where Node cannot look up the Atlas address itself.
-  dnsServers: (process.env.DNS_SERVERS || "")
-    .split(",")
-    .map((server) => server.trim())
-    .filter(Boolean),
+  dnsServers: list(process.env.DNS_SERVERS || ""),
   // Set by `npm run create-admin`.
   admin: {
     username: process.env.ADMIN_USERNAME || "",
