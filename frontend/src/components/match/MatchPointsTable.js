@@ -1,0 +1,116 @@
+"use client";
+
+import Link from "next/link";
+import { Fragment, useState } from "react";
+import { ordinal } from "@/lib/format";
+import Helmets from "./Helmets";
+import WinnerBadge from "./WinnerBadge";
+
+/**
+ * Points table of ONE match (never earlier matches). The backend sends it sorted.
+ * Live: an Alive column with helmets. Finished: a Placement column and the winner badge.
+ * Click a team to see its players.
+ */
+export default function MatchPointsTable({ rows, game, isLive, limit }) {
+  const [openTeamId, setOpenTeamId] = useState(null);
+  const shown = limit ? rows.slice(0, limit) : rows;
+  const columns = 6;
+
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[600px] border-collapse text-sm">
+        <thead>
+          <tr className="text-left text-xs text-muted">
+            <th className="w-10 py-2.5 font-semibold">#</th>
+            <th className="font-semibold">Team</th>
+            <th className="font-semibold">{isLive ? "Alive" : "Placement"}</th>
+            <th className="text-right font-semibold">Finish</th>
+            <th className="text-right font-semibold">Position</th>
+            <th className="text-right font-semibold">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {shown.map((row) => {
+            const isOpen = openTeamId === row.team._id;
+            const isOut = isLive && row.aliveCount === 0;
+            const isWinner = !isLive && row.placement === 1;
+            return (
+              <Fragment key={row.team._id}>
+                <tr
+                  className={`border-t border-[#EEF1EF] ${isOut ? "text-[#6B7570]" : ""} ${
+                    isOpen || isWinner ? "bg-[#F1FAF5]" : ""
+                  }`}
+                >
+                  <td className="py-1">{row.rank}</td>
+                  <td>
+                    <button
+                      type="button"
+                      onClick={() => setOpenTeamId(isOpen ? null : row.team._id)}
+                      aria-expanded={isOpen}
+                      className="flex min-h-11 items-center gap-2 text-left font-semibold"
+                    >
+                      {row.team.name}
+                      {isWinner && <WinnerBadge game={game} />}
+                      <span className="text-[11px] text-brand" aria-hidden="true">
+                        {isOpen ? "▲" : "▼"}
+                      </span>
+                    </button>
+                  </td>
+                  <td>
+                    {isLive ? (
+                      <Helmets alive={row.aliveCount} total={row.players.length || 4} />
+                    ) : (
+                      <span className="text-[#3E4A44]">{row.placement ? ordinal(row.placement) : "—"}</span>
+                    )}
+                  </td>
+                  <td className="text-right">{row.finishPts}</td>
+                  <td className="text-right">{row.positionPts}</td>
+                  <td className="text-right font-extrabold">{row.totalPts}</td>
+                </tr>
+                {isOpen && (
+                  <tr className="bg-[#F6FAF8]">
+                    <td />
+                    <td colSpan={columns - 1} className="pt-1 pb-3.5">
+                      <PlayerCards players={row.players} game={game} isLive={isLive} />
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function PlayerCards({ players, game, isLive }) {
+  return (
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-2">
+      {players.map((line) => (
+        <Link
+          key={line.player._id}
+          href={`/${game.slug}/players/${line.player._id}`}
+          className="block rounded-lg border border-[#DCE2DE] bg-white px-3 py-2.5 text-ink hover:border-brand"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-bold">{line.player.ign}</span>
+            {isLive && (
+              <span
+                className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                  line.alive ? "bg-[#DDEFE6] text-brand" : "bg-[#FDE8E7] text-[#B42318]"
+                }`}
+              >
+                {line.alive ? "Alive" : "Eliminated"}
+              </span>
+            )}
+          </div>
+          <div className="mt-1 text-[13px] text-muted">
+            {line.kills} {line.kills === 1 ? "kill" : "kills"} ·{" "}
+            {line.damage === null ? "damage after match" : `${line.damage} dmg`}
+          </div>
+        </Link>
+      ))}
+    </div>
+  );
+}

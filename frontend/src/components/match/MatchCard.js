@@ -1,0 +1,53 @@
+import Link from "next/link";
+import { formatDateTime } from "@/lib/format";
+import WinnerBadge from "./WinnerBadge";
+
+// A card in the match strip. LIVE and result cards open the match; upcoming cards open the schedule.
+export default function MatchCard({ match, game }) {
+  const isLive = match.status === "live";
+  const isFinished = match.status === "finished";
+  const href = match.status === "upcoming" ? `/${game.slug}/schedule` : `/${game.slug}/matches/${match._id}`;
+
+  let status = { text: formatDateTime(match.startTime), className: "text-muted" };
+  if (isLive) status = { text: "LIVE", className: "text-live" };
+  if (isFinished) status = { text: "Result", className: "text-brand" };
+
+  return (
+    <Link
+      href={href}
+      className="block rounded-[10px] border border-[#DCE2DE] bg-white px-3.5 py-3 text-ink hover:border-brand"
+    >
+      <div className="mb-2 flex justify-between gap-2 text-xs text-muted">
+        <span className="truncate">
+          {match.tournament.name} · {match.stage?.name}
+        </span>
+        <span className={`shrink-0 font-bold ${status.className}`}>{status.text}</span>
+      </div>
+      <div className="mb-2 text-sm font-bold">
+        Match {match.number} · {match.map}
+      </div>
+
+      {match.topTeams.length > 0 ? (
+        match.topTeams.map((row) => (
+          <div key={row.team._id} className="flex justify-between py-0.5 text-[13px]">
+            <span>{row.team.name}</span>
+            <span className="font-bold">{row.totalPts} pts</span>
+          </div>
+        ))
+      ) : (
+        <p className="py-0.5 text-[13px] text-muted">Teams will show when the match starts.</p>
+      )}
+
+      <div className="mt-2 flex min-h-5 items-center gap-1.5 text-xs font-semibold text-brand">
+        {isLive && `${match.teamsAlive} teams alive`}
+        {isFinished && match.winner && (
+          <>
+            {match.winner.name}
+            <WinnerBadge game={game} className="h-5 w-8" />
+          </>
+        )}
+        {match.status === "upcoming" && "Upcoming"}
+      </div>
+    </Link>
+  );
+}

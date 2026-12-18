@@ -1,0 +1,168 @@
+import Link from "next/link";
+import { Suspense } from "react";
+import Helmets from "@/components/match/Helmets";
+import MatchCard from "@/components/match/MatchCard";
+import AutoRefresh from "@/components/match/AutoRefresh";
+import StandingsMini from "@/components/standings/StandingsMini";
+import TopFraggers from "@/components/standings/TopFraggers";
+import { SkeletonBox } from "@/components/ui/Skeleton";
+import { apiGet } from "@/lib/api";
+import { gameOrNotFound } from "@/lib/data";
+
+// Home (Live Scores) of one game.
+export default async function GameHomePage({ params }) {
+  const game = gameOrNotFound((await params).game);
+
+  return (
+    <Suspense fallback={<HomeSkeleton />}>
+      <HomeContent game={game} />
+    </Suspense>
+  );
+}
+
+async function HomeContent({ game }) {
+  const list = (status, limit) =>
+    apiGet(`/matches?game=${game.code}&status=${status}&limit=${limit}`).then((d) => d.matches);
+  const [live, upcoming, finished] = await Promise.all([
+    list("live", 4),
+    list("upcoming", 2),
+    list("finished", 3),
+  ]);
+
+  const strip = [...live, ...upcoming.slice(0, 1), ...finished].slice(0, 4);
+  const featured = live[0] ?? null;
+  const tournamentId = (featured ?? finished[0])?.tournament._id;
+
+  return (
+    <>
+      {featured && <AutoRefresh seconds={15} />}
+      <section className="border-b border-line bg-white">
+        <div className="mx-auto max-w-6xl px-4 pt-3.5 pb-4.5 sm:px-6">
+          <h2 className="mb-3 text-[13px] font-bold text-[#3E4A44]">{game.name} matches</h2>
+          {strip.length === 0 ? (
+            <p className="text-sm text-muted">No matches yet.</p>
+          ) : (
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-3">
+              {strip.map((match) => (
+                <MatchCard key={match._id} match={match} game={game} />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <div className="mx-auto flex max-w-6xl flex-wrap gap-5 px-4 pt-5 pb-10 sm:px-6">
+        <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-5">
+          {featured ? (
+            <FeaturedLive matchId={featured._id} game={game} />
+          ) : (
+            <section className="rounded-card border border-line bg-white px-6 py-5">
+              <h1 className="text-xl font-bold">No live {game.name} match right now</h1>
+              <p className="mt-1 text-muted">
+                See the{" "}
+                <Link href={`/${game.slug}/schedule`} className="font-semibold text-brand">
+                  schedule
+                </Link>{" "}
+                for the next match.
+              </p>
+            </section>
+          )}
+        </div>
+        <aside className="flex flex-[1_1_300px] flex-col gap-5">
+          {tournamentId && <Sidebar tournamentId={tournamentId} game={game} />}
+        </aside>
+      </div>
+    </>
+  );
+}
+
+// Top 5 teams of the live match (this match only).
+async function FeaturedLive({ matchId, game }) {
+  const match = await apiGet(`/matches/${matchId}`);
+  return (
+    <section className="overflow-hidden rounded-card border border-line bg-white">
+      <div className="bg-ink px-6 py-5 text-white">
+        <p className="flex items-center gap-2 text-xs font-bold tracking-wider">
+          <span className="h-2 w-2 rounded-full bg-[#FF5A4E]" aria-hidden="true" />
+          LIVE · {game.name.toUpperCase()} · {match.tournament.name.toUpperCase()} · {match.stage?.name.toUpperCase()}
+        </p>
+        <h1 className="mt-2 mb-1 text-[26px] font-extrabold">
+          Match {match.number} · {match.map}
+        </h1>
+        <p className="text-sm text-[#B9C6BF]">
+          Zone phase {match.zonePhase} · {match.teamsAlive} teams alive · {match.playersAlive} players alive
+        </p>
+      </div>
+      <div className="overflow-x-auto px-6 pt-2 pb-4">
+        <p className="pt-2 pb-1 text-xs text-muted">This match only · top 5</p>
+        <table className="w-full min-w-[520px] border-collapse text-sm">
+          <thead>
+            <tr className="text-left text-xs text-muted">
+              <th className="py-2.5 font-semibold">#</th>
+              <th className="font-semibold">Team</th>
+              <th className="font-semibold">Alive</th>
+              <th className="text-right font-semibold">Finish</th>
+              <th className="text-right font-semibold">Position</th>
+              <th className="text-right font-semibold">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {match.table.slice(0, 5).map((row) => (
+              <tr
+                key={row.team._id}
+                className={`border-t border-[#EEF1EF] ${row.aliveCount === 0 ? "text-[#6B7570]" : ""}`}
+              >
+                <td className="py-2.5">{row.rank}</td>
+                <td className="font-semibold">{row.team.name}</td>
+                <td>
+                  <Helmets alive={row.aliveCount} total={row.players.length || 4} />
+                </td>
+                <td className="text-right">{row.finishPts}</td>
+                <td className="text-right">{row.positionPts}</td>
+                <td className="text-right font-extrabold">{row.totalPts}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <Link
+          href={`/${game.slug}/matches/${match._id}`}
+          className="mt-3 inline-block text-sm font-semibold text-brand hover:text-brand-dark"
+        >
+          Full live points table →
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+async function Sidebar({ tournamentId, game }) {
+  const [standings, fraggers] = await Promise.all([
+    apiGet(`/tournaments/${tournamentId}/standings`),
+    apiGet(`/tournaments/${tournamentId}/top-fraggers?limit=4`).then((d) => d.players),
+  ]);
+  return (
+    <>
+      <StandingsMini standings={standings} game={game} />
+      <TopFraggers players={fraggers} game={game} />
+    </>
+  );
+}
+
+function HomeSkeleton() {
+  return (
+    <div aria-busy="true">
+      <span className="sr-only">Loading…</span>
+      <div className="border-b border-line bg-white">
+        <div className="mx-auto grid max-w-6xl grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-3 px-4 py-4 sm:px-6">
+          {[0, 1, 2, 3].map((i) => (
+            <SkeletonBox key={i} className="h-36" />
+          ))}
+        </div>
+      </div>
+      <div className="mx-auto flex max-w-6xl flex-wrap gap-5 px-4 py-5 sm:px-6">
+        <SkeletonBox className="h-96 flex-[999_1_560px]" />
+        <SkeletonBox className="h-96 flex-[1_1_300px]" />
+      </div>
+    </div>
+  );
+}
