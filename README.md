@@ -52,6 +52,29 @@ npm run dev
 
 Open http://localhost:3000. It should say "Backend connected".
 
+## API
+
+All routes start with `/api`. `game` is `BGMI` or `FREE_FIRE`. All points are calculated by the backend.
+
+| Route | What it returns |
+| --- | --- |
+| `GET /games` | Both games |
+| `GET /matches?game=&status=&tournamentId=&limit=` | Match cards: top 3 teams, winner, MVP, teams alive |
+| `GET /matches/:id` | One match: points table with players, MVP, alive counts |
+| `GET /matches/:id/kill-feed?limit=` | Kill feed, newest first, with team eliminations |
+| `GET /tournaments?game=&status=` | Tournaments with stages and champion |
+| `GET /tournaments/:id` | One tournament with its teams |
+| `GET /tournaments/:id/standings?stageId=` | Overall points table of a stage (finished matches only) |
+| `GET /tournaments/:id/top-fraggers?stageId=&limit=` | Most kills |
+| `GET /teams?game=` or `?tournamentId=` | Teams with their players |
+| `GET /teams/:id` | Team profile with recent matches |
+| `GET /players?game=&search=` or `?teamId=` | Players |
+| `GET /players/:id` | Player profile: biodata, career, tournament history |
+
+Sorting rules:
+- **Match points:** total, then finish points. Eliminated teams stay in the table.
+- **Overall table:** total, then wins, then finish points.
+
 ## Checks
 
 ```bash

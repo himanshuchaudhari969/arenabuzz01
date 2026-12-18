@@ -1,3 +1,4 @@
+import { pickMvp } from "../services/matchTable.js";
 import { calculateTeamPoints } from "../services/scoring.js";
 
 const ZONE_DEATH_CHANCE = 0.06;
@@ -70,9 +71,7 @@ export function simulateMatch({ squads, pointsTable, random, stopAtTeams = 1, la
     knocks: isFinished ? player.kills + Math.floor(random() * 2) : null,
   }));
 
-  const mvp = isFinished
-    ? [...playerStats].sort((a, b) => b.kills - a.kills || b.damage - a.damage)[0]
-    : null;
+  const mvp = isFinished ? pickMvp(playerStats) : null;
 
   return { killEvents, teamStats, playerStats, mvpPlayerId: mvp?.playerId ?? null };
 }
