@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import AutoRefresh from "@/components/match/AutoRefresh";
 import KillFeed from "@/components/match/KillFeed";
 import LiveClock from "@/components/match/LiveClock";
+import LiveUpdates from "@/components/match/LiveUpdates";
 import MatchPointsTable from "@/components/match/MatchPointsTable";
 import MatchTabs from "@/components/match/MatchTabs";
 import WinnerBadge from "@/components/match/WinnerBadge";
@@ -28,12 +28,22 @@ async function MatchContent({ game, id }) {
   const match = await getOrNotFound(`/matches/${id}`);
   if (match.game.code !== game.code) notFound();
 
-  if (match.status === "live") {
+  // Every status listens: an upcoming match can start, a live one changes all the time,
+  // and a finished one gets damage and MVP after the match. Only live pages poll when offline.
+  const isLive = match.status === "live";
+  let page = <UpcomingMatch match={match} game={game} />;
+  if (isLive) {
     const { events } = await apiGet(`/matches/${id}/kill-feed?limit=10`);
-    return <LiveMatch match={match} feed={events} game={game} />;
+    page = <LiveMatch match={match} feed={events} game={game} />;
   }
-  if (match.status === "finished") return <MatchResult match={match} game={game} />;
-  return <UpcomingMatch match={match} game={game} />;
+  if (match.status === "finished") page = <MatchResult match={match} game={game} />;
+
+  return (
+    <>
+      <LiveUpdates matchId={match._id} fallbackSeconds={isLive ? 20 : 0} />
+      {page}
+    </>
+  );
 }
 
 const titleLine = (game, match) => `${game.name} · ${match.tournament.name} · ${match.stage?.name}`;
@@ -48,7 +58,6 @@ function LiveMatch({ match, feed, game }) {
 
   return (
     <>
-      <AutoRefresh seconds={15} />
       <section className="bg-ink text-white">
         <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
           <p className="flex items-center gap-2 text-xs font-bold tracking-wider">

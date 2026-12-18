@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import LiveUpdates from "@/components/match/LiveUpdates";
 import WinnerBadge from "@/components/match/WinnerBadge";
 import PillTabs from "@/components/ui/PillTabs";
 import { SkeletonBox } from "@/components/ui/Skeleton";
@@ -34,6 +35,8 @@ async function Schedule({ game, showResults }) {
 
   return (
     <>
+      {/* A match starting or finishing moves it between the lists. */}
+      <LiveUpdates game={game.code} />
       <h1 className="mb-4 text-2xl font-extrabold">{game.name} schedule</h1>
       <PillTabs tabs={tabs} label="Schedule" />
 

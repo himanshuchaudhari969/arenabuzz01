@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import Helmets from "@/components/match/Helmets";
 import MatchCard from "@/components/match/MatchCard";
-import AutoRefresh from "@/components/match/AutoRefresh";
+import LiveUpdates from "@/components/match/LiveUpdates";
 import StandingsMini from "@/components/standings/StandingsMini";
 import TopFraggers from "@/components/standings/TopFraggers";
 import { SkeletonBox } from "@/components/ui/Skeleton";
@@ -35,7 +35,8 @@ async function HomeContent({ game }) {
 
   return (
     <>
-      {featured && <AutoRefresh seconds={15} />}
+      {/* Any match of this game changing (or starting) updates the strip and the featured match. */}
+      <LiveUpdates game={game.code} fallbackSeconds={featured ? 20 : 0} />
       <section className="border-b border-line bg-white">
         <div className="mx-auto max-w-6xl px-4 pt-3.5 pb-4.5 sm:px-6">
           <h2 className="mb-3 text-[13px] font-bold text-[#3E4A44]">{game.name} matches</h2>

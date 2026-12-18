@@ -9,10 +9,9 @@ Live scores, points tables and player stats for BGMI and Free Fire esports tourn
 | Part | Built with |
 | --- | --- |
 | Frontend | Next.js (App Router), Tailwind CSS |
-| Backend | Node.js, Express |
+| Backend | Node.js, Express, Socket.io |
 | Database | MongoDB Atlas, Mongoose |
 | Admin login | JWT, bcrypt |
-| Planned | Socket.io live updates |
 
 ## Folders
 
@@ -93,6 +92,17 @@ All routes start with `/api`. `game` is `BGMI` or `FREE_FIRE`. All points are ca
 Sorting rules:
 - **Match points:** total, then finish points. Eliminated teams stay in the table.
 - **Overall table:** total, then wins, then finish points.
+
+## Live updates (Socket.io)
+
+Socket.io runs on the same port as the API. Viewers only listen:
+
+1. A page sends `watch` with `{ matchId }` (match page) or `{ game: "BGMI" }` (home, schedule).
+2. Every live write (kill, placement, undo, zone, start, finish, damage) goes through `backend/src/services/liveMatchService.js`, which announces the change on an internal event bus (`backend/src/realtime/matchEvents.js`).
+3. The socket server sends `match:updated` to that match's room and that game's room.
+4. The page reloads its data from the API, so every point still comes from the backend. Quick clicks are batched into one reload every 2 seconds. If the socket is down, live pages reload every 20 seconds instead.
+
+A future data API adapter writes through the same service, so it gets live updates without any frontend change.
 
 ## Checks
 

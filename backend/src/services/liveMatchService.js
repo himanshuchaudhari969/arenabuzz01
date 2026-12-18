@@ -18,6 +18,7 @@ import {
 } from "./liveRules.js";
 import { findMatch, getKillFeed, getMatch } from "./matchService.js";
 import { pickMvp } from "./matchTable.js";
+import { announceMatchChange } from "../realtime/matchEvents.js";
 
 // Every live write goes through this file. The admin panel calls it today; a future
 // data API would call the same functions from an adapter in src/adapters/.
@@ -33,6 +34,13 @@ const conflict = (message) => new HttpError(409, message);
 export async function getControlState(matchId) {
   const [match, feed] = await Promise.all([getMatch(matchId), getKillFeed(matchId, FEED_LENGTH)]);
   return { match, feed };
+}
+
+// After every write: tell viewers (through Socket.io) and give the admin the new state.
+async function afterChange(matchId) {
+  const state = await getControlState(matchId);
+  announceMatchChange({ matchId, gameCode: state.match.game.code, status: state.match.status });
+  return state;
 }
 
 async function findLiveMatch(matchId) {
@@ -109,7 +117,7 @@ export async function startMatch(matchId, source) {
         .map((player) => ({ matchId, playerId: player._id, teamId, source })),
     ),
   );
-  return getControlState(matchId);
+  return afterChange(matchId);
 }
 
 // One click on the killer, one on the victim. killerId null = died to the zone.
@@ -128,7 +136,7 @@ export async function recordKill(matchId, { killerId, victimId }, source) {
     throw createError;
   }
   await rebuildMatch(match, source);
-  return getControlState(matchId);
+  return afterChange(matchId);
 }
 
 export async function setPlacement(matchId, { teamId, placement }, source) {
@@ -152,7 +160,7 @@ export async function setPlacement(matchId, { teamId, placement }, source) {
     throw updateError;
   }
   await rebuildMatch(match, source);
-  return getControlState(matchId);
+  return afterChange(matchId);
 }
 
 // Removes the latest kill or placement, whichever came last.
@@ -183,7 +191,7 @@ export async function undoLastAction(matchId, source) {
   }
 
   await rebuildMatch(match, source);
-  return { ...(await getControlState(matchId)), undone };
+  return { ...(await afterChange(matchId)), undone };
 }
 
 export async function setZonePhase(matchId, zonePhase, source) {
@@ -195,7 +203,7 @@ export async function setZonePhase(matchId, zonePhase, source) {
     await findMatch(matchId);
     throw conflict("This match is not live");
   }
-  return getControlState(matchId);
+  return afterChange(matchId);
 }
 
 // live → finished. Every team needs a placement first.
@@ -213,7 +221,7 @@ export async function finishMatch(matchId, source) {
     { $set: { status: "finished", mvpPlayerId: mvp?.playerId ?? null, source } },
   );
   if (result.modifiedCount === 0) throw conflict("This match is not live");
-  return getControlState(matchId);
+  return afterChange(matchId);
 }
 
 // After the match: damage and knocks from the final results screen.
@@ -239,5 +247,5 @@ export async function savePlayerResults(matchId, entries, source) {
   const updated = await MatchPlayerStat.find({ matchId }).lean();
   const mvp = pickMvp(updated);
   await Match.updateOne({ _id: matchId }, { $set: { mvpPlayerId: mvp?.playerId ?? null, source } });
-  return getControlState(matchId);
+  return afterChange(matchId);
 }
