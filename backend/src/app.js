@@ -2,6 +2,7 @@ import cors from "cors";
 import express from "express";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { createAdminRouter } from "./routes/admin.js";
+import { newsRouter, videosRouter } from "./routes/content.js";
 import gamesRouter from "./routes/games.js";
 import healthRouter from "./routes/health.js";
 import matchesRouter from "./routes/matches.js";
@@ -22,6 +23,8 @@ export function createApp({ clientOrigin, admin }) {
   app.use("/api/tournaments", tournamentsRouter);
   app.use("/api/teams", teamsRouter);
   app.use("/api/players", playersRouter);
+  app.use("/api/news", newsRouter);
+  app.use("/api/videos", videosRouter);
   app.use("/api/admin", createAdminRouter(admin));
 
   app.use((req, res) => {

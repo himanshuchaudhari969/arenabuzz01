@@ -84,3 +84,20 @@ test("all sample documents pass model validation", async () => {
     await Promise.all(rows.map((row) => new model(row).validate()));
   }
 });
+
+test("sample news and videos belong to a game and never say WWCD", () => {
+  const gameIds = docs.games.map((game) => game._id);
+  for (const item of [...docs.news, ...docs.videos]) {
+    assert.ok(gameIds.includes(item.gameId));
+    assert.doesNotMatch(`${item.title} ${item.summary ?? ""}`, /wwcd/i);
+  }
+  for (const game of docs.games) {
+    const featured = docs.news.filter((n) => n.gameId === game._id && n.featured);
+    assert.equal(featured.length, 1);
+  }
+  const linked = docs.videos.filter((v) => v.tournamentId);
+  assert.ok(linked.length > 0);
+  for (const video of linked) {
+    assert.ok(docs.tournaments.some((t) => t._id === video.tournamentId && t.gameId === video.gameId));
+  }
+});

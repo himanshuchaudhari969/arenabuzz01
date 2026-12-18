@@ -40,7 +40,7 @@ npm run seed    # add sample data (only works on an empty database)
 npm run dev
 ```
 
-`npm run seed -- --reset` **deletes all data** and adds fresh sample data. If you see `querySrv ECONNREFUSED`, set `DNS_SERVERS` in `.env` (see `.env.example`).
+`npm run seed -- --reset` **deletes all data** and adds fresh sample data. `npm run seed:content` adds only the sample news and videos to an existing database (matches and teams are not touched). If you see `querySrv ECONNREFUSED`, set `DNS_SERVERS` in `.env` (see `.env.example`).
 
 **2. Frontend** (http://localhost:3000)
 
@@ -78,11 +78,13 @@ All routes start with `/api`. `game` is `BGMI` or `FREE_FIRE`. All points are ca
 | `GET /tournaments?game=&status=` | Tournaments with stages and champion |
 | `GET /tournaments/:id` | One tournament with its teams |
 | `GET /tournaments/:id/standings?stageId=` | Overall points table of a stage (finished matches only) |
-| `GET /tournaments/:id/top-fraggers?stageId=&limit=` | Most kills |
+| `GET /tournaments/:id/top-fraggers?stageId=&limit=` | Most kills, with average damage and knocks |
 | `GET /teams?game=` or `?tournamentId=` | Teams with their players |
 | `GET /teams/:id` | Team profile with recent matches |
 | `GET /players?game=&search=` or `?teamId=` | Players |
 | `GET /players/:id` | Player profile: biodata, career, tournament history |
+| `GET /news?game=&limit=` | News, featured story first |
+| `GET /videos?game=&category=&limit=` | Videos: `highlights`, `full-match` or `interview` |
 | `POST /admin/login` | Admin token (all other `/admin` routes need it) |
 | `POST /admin/matches/:id/start` · `/kills` · `/placements` · `/undo` · `/finish` | Live match control |
 | `PATCH /admin/matches/:id` | Zone phase |

@@ -37,6 +37,8 @@ async function seed() {
     [models.MatchTeamStat, docs.teamStats],
     [models.MatchPlayerStat, docs.playerStats],
     [models.KillEvent, docs.killEvents],
+    [models.News, docs.news],
+    [models.Video, docs.videos],
   ];
   for (const [model, rows] of inserts) {
     await model.insertMany(rows);

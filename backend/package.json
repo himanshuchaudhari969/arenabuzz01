@@ -9,6 +9,7 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "seed": "node src/seed/index.js",
+    "seed:content": "node src/seed/content.js",
     "create-admin": "node src/scripts/createAdmin.js",
     "test": "node --test"
   },

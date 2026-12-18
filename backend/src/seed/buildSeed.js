@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { buildContent } from "./buildContent.js";
 import { devices, games, hometowns, roles } from "./data.js";
 import { createRandom, simulateMatch } from "./simulateMatch.js";
 
@@ -23,6 +24,7 @@ export function buildSeed(now = new Date()) {
     killEvents: [],
   };
   for (const game of games) addGame(docs, game, now, random);
+  Object.assign(docs, buildContent({ games: docs.games, tournaments: docs.tournaments, now }));
   return docs;
 }
 

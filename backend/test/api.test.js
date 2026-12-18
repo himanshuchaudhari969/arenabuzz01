@@ -50,6 +50,9 @@ const badRequests = [
   ["/api/teams", GAME_ERROR],
   ["/api/players", GAME_ERROR],
   [`/api/players?game=BGMI&search=${"a".repeat(51)}`, "search must be text of at most 50 characters"],
+  ["/api/news", GAME_ERROR],
+  ["/api/news?game=BGMI&limit=51", "limit must be a whole number from 1 to 50"],
+  ["/api/videos?game=FREE_FIRE&category=shorts", "category must be one of: highlights, full-match, interview"],
 ];
 
 for (const [path, message] of badRequests) {

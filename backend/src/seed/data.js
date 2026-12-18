@@ -55,3 +55,54 @@ export const roles = ["Assaulter", "IGL", "Support", "Sniper"];
 export const hometowns = ["Delhi", "Mumbai", "Jaipur", "Lucknow", "Pune", "Indore"];
 
 export const devices = ["Phone · 4 finger claw", "Phone · 3 finger claw", "Phone · Thumbs"];
+
+// Sample news and videos per game. `hoursAgo` is turned into a date when seeding.
+// `tournament` names a tournament above; the video is linked to it.
+// Never write "WWCD" here: the site says chicken dinner (BGMI) or Booyah! (Free Fire).
+export const content = {
+  BGMI: {
+    news: [
+      {
+        tag: "Top story",
+        title: "Team Phoenix stay on top going into the last matches of the Pro Series finals",
+        summary: "Two chicken dinners in the last four matches have given them a clear lead over Velocity Esports.",
+        hoursAgo: 0.5,
+        featured: true,
+      },
+      { tag: "Transfers", title: "Velocity Esports sign a new IGL ahead of the finals", hoursAgo: 5 },
+      { tag: "Schedule", title: "Campus Cup Grand Finals start in three days", hoursAgo: 8 },
+      { tag: "Results", title: "Iron Wolves win a Miramar match with 12 finishes", hoursAgo: 26 },
+      { tag: "Interviews", title: "Skyline on playing assaulter for Team Phoenix", hoursAgo: 50 },
+      { tag: "Recap", title: "Winter Showdown: how Team Phoenix took the title", hoursAgo: 480 },
+    ],
+    videos: [
+      { category: "highlights", title: "Grand Finals day 1 highlights", minutes: 9.1, hoursAgo: 20, tournament: "ArenaBuzz Pro Series" },
+      { category: "highlights", title: "Skyline 5-finish clutch on Erangel", minutes: 1.8, hoursAgo: 46, tournament: "ArenaBuzz Pro Series" },
+      { category: "highlights", title: "Iron Wolves chicken dinner on Miramar", minutes: 4.2, hoursAgo: 26, tournament: "ArenaBuzz Pro Series" },
+      { category: "full-match", title: "Semi Finals Match 4 · full match", minutes: 31, hoursAgo: 110, tournament: "ArenaBuzz Pro Series" },
+      { category: "full-match", title: "Winter Showdown final match · full match", minutes: 33, hoursAgo: 490, tournament: "Winter Showdown" },
+      { category: "interview", title: "Raze on calling zones as IGL", minutes: 7.7, hoursAgo: 70 },
+    ],
+  },
+  FREE_FIRE: {
+    news: [
+      {
+        tag: "Top story",
+        title: "Storm Clan grab another Booyah! in the Clash League finals",
+        summary: "Their third Booyah! of the week puts them in front with matches to spare.",
+        hoursAgo: 1,
+        featured: true,
+      },
+      { tag: "Schedule", title: "Rush Masters finals lineup confirmed", hoursAgo: 6 },
+      { tag: "Transfers", title: "Zero Lag bring in a new rusher from Pixel Army", hoursAgo: 30 },
+      { tag: "Interviews", title: "Thunder on Storm Clan's Bermuda rotations", hoursAgo: 54 },
+      { tag: "Recap", title: "Booyah Bash: the final day in numbers", hoursAgo: 470 },
+    ],
+    videos: [
+      { category: "highlights", title: "Clash League best plays of the week", minutes: 6.5, hoursAgo: 4, tournament: "Clash League" },
+      { category: "highlights", title: "Storm Clan Booyah! on Purgatory", minutes: 3.4, hoursAgo: 9, tournament: "Clash League" },
+      { category: "full-match", title: "Clash League Semi Finals Match 2 · full match", minutes: 22, hoursAgo: 100, tournament: "Clash League" },
+      { category: "interview", title: "Pulsar on leading Nova FF", minutes: 5.2, hoursAgo: 60 },
+    ],
+  },
+};

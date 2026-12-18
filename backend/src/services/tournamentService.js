@@ -114,6 +114,8 @@ export async function getTopFraggers(tournamentId, { stageId, limit }) {
         kills: { $sum: "$kills" },
         totalDamage: { $sum: "$damage" },
         damageMatches: { $sum: { $cond: [{ $eq: ["$damage", null] }, 0, 1] } },
+        knocks: { $sum: "$knocks" },
+        knockMatches: { $sum: { $cond: [{ $eq: ["$knocks", null] }, 0, 1] } },
       },
     },
     { $sort: { kills: -1, totalDamage: -1, _id: 1 } },
@@ -133,5 +135,6 @@ export async function getTopFraggers(tournamentId, { stageId, limit }) {
     matches: row.matches,
     kills: row.kills,
     avgDamage: row.damageMatches > 0 ? Math.round(row.totalDamage / row.damageMatches) : null,
+    knocks: row.knockMatches > 0 ? row.knocks : null, // null until knocks are entered
   }));
 }

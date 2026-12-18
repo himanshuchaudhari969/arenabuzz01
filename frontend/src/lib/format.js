@@ -75,3 +75,23 @@ export function groupByDay(matches) {
   }
   return groups;
 }
+
+// "2026"
+export function formatYear(value) {
+  return new Date(value).toLocaleDateString("en-IN", { timeZone: TIME_ZONE, year: "numeric" });
+}
+
+// "1 Mar 2002"
+export function formatDate(value) {
+  return new Date(value).toLocaleDateString("en-IN", {
+    timeZone: TIME_ZONE,
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+// 252 → "4:12"
+export function formatDuration(seconds) {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}
