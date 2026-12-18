@@ -42,7 +42,7 @@ export default function MatchCard({ match, game }) {
         {isLive && `${match.teamsAlive} teams alive`}
         {isFinished && match.winner && (
           <>
-            {match.winner.name}
+            {match.winner.team.name}
             <WinnerBadge game={game} className="h-5 w-8" />
           </>
         )}

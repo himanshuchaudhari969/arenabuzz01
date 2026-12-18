@@ -49,3 +49,29 @@ export function ordinal(n) {
   const suffix = teen ? "th" : { 1: "st", 2: "nd", 3: "rd" }[n % 10] ?? "th";
   return `${n}${suffix}`;
 }
+
+// "10–19 Dec" or "28 Nov – 3 Dec"
+export function formatDateRange(start, end) {
+  const part = (value, options) =>
+    new Date(value).toLocaleDateString("en-IN", { timeZone: TIME_ZONE, ...options });
+  const sameMonth = part(start, { month: "short" }) === part(end, { month: "short" });
+  if (sameMonth) return `${part(start, { day: "numeric" })}–${part(end, { day: "numeric", month: "short" })}`;
+  return `${part(start, { day: "numeric", month: "short" })} – ${part(end, { day: "numeric", month: "short" })}`;
+}
+
+// "Aug 2026"
+export function formatMonthYear(value) {
+  return new Date(value).toLocaleDateString("en-IN", { timeZone: TIME_ZONE, month: "short", year: "numeric" });
+}
+
+// Groups matches by their day in India time, keeping their order: [{ day, items }]
+export function groupByDay(matches) {
+  const groups = [];
+  for (const match of matches) {
+    const day = formatDay(match.startTime);
+    const last = groups.at(-1);
+    if (last?.day === day) last.items.push(match);
+    else groups.push({ day, items: [match] });
+  }
+  return groups;
+}

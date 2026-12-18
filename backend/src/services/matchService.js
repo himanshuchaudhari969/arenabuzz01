@@ -41,7 +41,7 @@ const playerLine = (stat) => ({
   alive: stat.alive,
 });
 
-// Match cards: top 3 teams, winner (finished) and teams alive (live).
+// Match cards: top 3 teams, winner with points (finished) and teams alive (live).
 export async function listMatches({ gameId, status, tournamentId, limit }) {
   const tournaments = await Tournament.find(tournamentId ? { _id: tournamentId, gameId } : { gameId })
     .select("name stages")
@@ -71,12 +71,12 @@ export async function listMatches({ gameId, status, tournamentId, limit }) {
     const key = String(match._id);
     const rows = sortMatchTable(statsByMatch.get(key) ?? []);
     const alive = aliveByMatch.get(key) ?? [];
-    const isFinished = match.status === "finished";
+    const winnerRow = match.status === "finished" ? rows.find((row) => row.placement === 1) : null;
     return {
       ...matchSummary(match, tournamentById.get(String(match.tournamentId))),
       mvp: match.mvpPlayerId,
       topTeams: rows.slice(0, 3).map(teamPoints),
-      winner: isFinished ? (rows.find((row) => row.placement === 1)?.teamId ?? null) : null,
+      winner: winnerRow ? teamPoints(winnerRow) : null,
       teamsAlive: match.status === "live" ? new Set(alive.map((p) => String(p.teamId))).size : null,
     };
   });

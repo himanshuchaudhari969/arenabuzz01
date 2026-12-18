@@ -1,0 +1,140 @@
+import Link from "next/link";
+import { Suspense } from "react";
+import WinnerBadge from "@/components/match/WinnerBadge";
+import PillTabs from "@/components/ui/PillTabs";
+import { SkeletonBox } from "@/components/ui/Skeleton";
+import { apiGet } from "@/lib/api";
+import { gameOrNotFound } from "@/lib/data";
+import { formatTime, groupByDay } from "@/lib/format";
+
+// Schedule: Upcoming (live matches first) or Results (?tab=results), grouped by day.
+export default function SchedulePage({ params, searchParams }) {
+  return (
+    <div className="mx-auto max-w-4xl px-4 pt-6 pb-10 sm:px-6">
+      <Suspense fallback={<ScheduleSkeleton />}>
+        {Promise.all([params, searchParams]).then(([{ game }, query]) => (
+          <Schedule game={gameOrNotFound(game)} showResults={query.tab === "results"} />
+        ))}
+      </Suspense>
+    </div>
+  );
+}
+
+async function Schedule({ game, showResults }) {
+  const list = (status, limit) =>
+    apiGet(`/matches?game=${game.code}&status=${status}&limit=${limit}`).then((d) => d.matches);
+  const matches = showResults
+    ? await list("finished", 30)
+    : (await Promise.all([list("live", 10), list("upcoming", 30)])).flat();
+
+  const tabs = [
+    { label: "Upcoming", href: `/${game.slug}/schedule`, active: !showResults },
+    { label: "Results", href: `/${game.slug}/schedule?tab=results`, active: showResults },
+  ];
+
+  return (
+    <>
+      <h1 className="mb-4 text-2xl font-extrabold">{game.name} schedule</h1>
+      <PillTabs tabs={tabs} label="Schedule" />
+
+      {matches.length === 0 && (
+        <p className="rounded-card border border-line bg-white px-6 py-5 text-muted">
+          {showResults ? "No finished matches yet." : "No upcoming matches right now."}
+        </p>
+      )}
+
+      {groupByDay(matches).map(({ day, items }) => (
+        <section key={day} className="mb-5">
+          <h2 className="mb-2 text-[13px] font-bold text-[#3E4A44]">{day}</h2>
+          <ul className="overflow-hidden rounded-card border border-line bg-white">
+            {items.map((match) => (
+              <li key={match._id} className="border-t border-[#EEF1EF] first:border-t-0">
+                {match.status === "finished" ? (
+                  <ResultRow match={match} game={game} />
+                ) : (
+                  <UpcomingRow match={match} game={game} />
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </>
+  );
+}
+
+function MatchTitle({ match }) {
+  return (
+    <span className="min-w-0 flex-1">
+      <span className="block font-bold">
+        Match {match.number} · {match.map}
+      </span>
+      <span className="block truncate text-xs text-muted">
+        {match.tournament.name} · {match.stage?.name}
+      </span>
+    </span>
+  );
+}
+
+// Live rows open the live page. Upcoming rows have no page yet, so they are plain text.
+function UpcomingRow({ match, game }) {
+  if (match.status === "live") {
+    return (
+      <Link
+        href={`/${game.slug}/matches/${match._id}`}
+        className="flex items-center gap-4 px-5 py-3.5 text-sm hover:bg-[#F7F9F8]"
+      >
+        <span className="w-16 shrink-0 text-xs font-bold text-live">● LIVE</span>
+        <MatchTitle match={match} />
+        <span className="shrink-0 text-xs font-semibold text-brand">{match.teamsAlive} teams alive →</span>
+      </Link>
+    );
+  }
+  return (
+    <div className="flex items-center gap-4 px-5 py-3.5 text-sm">
+      <span className="w-16 shrink-0 text-xs font-bold text-muted">{formatTime(match.startTime)}</span>
+      <MatchTitle match={match} />
+    </div>
+  );
+}
+
+// Finished match: winner with its badge and points, MVP, and a link to the result.
+function ResultRow({ match, game }) {
+  return (
+    <Link
+      href={`/${game.slug}/matches/${match._id}`}
+      className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5 text-sm hover:bg-[#F7F9F8]"
+    >
+      <MatchTitle match={match} />
+      <span className="flex shrink-0 items-center gap-3">
+        {match.winner && (
+          <span className="flex items-center gap-1.5">
+            <WinnerBadge game={game} className="h-6 w-9" />
+            <span>
+              <span className="block font-bold">{match.winner.team.name}</span>
+              <span className="block text-xs text-muted">
+                {match.winner.totalPts} pts · {match.winner.finishPts} finishes
+              </span>
+            </span>
+          </span>
+        )}
+        {match.mvp && (
+          <span className="text-xs text-muted">
+            MVP <span className="font-semibold text-ink">{match.mvp.ign}</span>
+          </span>
+        )}
+        <span className="text-xs font-semibold text-brand">Points table →</span>
+      </span>
+    </Link>
+  );
+}
+
+function ScheduleSkeleton() {
+  return (
+    <div aria-busy="true">
+      <span className="sr-only">Loading…</span>
+      <SkeletonBox className="mb-4 h-8 w-56" />
+      <SkeletonBox className="h-96" />
+    </div>
+  );
+}

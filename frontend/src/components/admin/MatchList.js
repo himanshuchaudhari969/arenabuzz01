@@ -117,7 +117,7 @@ export default function MatchList() {
               <Row
                 key={m._id}
                 title={matchTitle(m)}
-                sub={`${m.map} · Winner ${m.winner?.name ?? "—"} · MVP ${m.mvp?.ign ?? "—"}`}
+                sub={`${m.map} · Winner ${m.winner?.team.name ?? "—"} · MVP ${m.mvp?.ign ?? "—"}`}
               >
                 <Link
                   href={`/admin/matches/${m._id}/results`}
