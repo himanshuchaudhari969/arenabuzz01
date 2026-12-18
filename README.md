@@ -1,28 +1,113 @@
 # ArenaBuzz
 
-Live scores, points tables and player stats for BGMI and Free Fire esports tournaments.
+Live scores, points tables and player stats for **BGMI** and **Free Fire** esports tournaments, in the style of Cricbuzz.
 
-> Work in progress. The project setup is done; features are being added step by step.
+**Live site:** https://arenabuzz.vercel.app · **API:** https://arenabuzz01.onrender.com/api/health
+
+> The API runs on Render's free plan and sleeps after 15 minutes without visitors. The first page can take up to a minute to load; after that it is fast. All teams and players are sample data.
+
+![Home page with the match strip and overall standings](docs/screenshots/home.png)
+
+## Features
+
+- **Live match points:** the points of the match being played (this match only), sorted by total points with eliminated teams kept in the table. Four helmets per team show who is alive. Click a team to see its players.
+- **Live updates without reloading:** when the admin records a kill, viewers see the new points, helmets and kill feed within about 2 seconds (Socket.io).
+- **Match result:** the winner with a chicken dinner (BGMI) or Booyah! (Free Fire) badge, the match MVP and the final points table.
+- **Overall points table:** all matches of a stage added together, with wins, finish points, position points and the last 5 placements. Tabs for Grand Finals, Semi Finals and League Stage.
+- **Schedule, tournaments, squads, team and player profiles, news and videos.**
+- **Admin panel** that one person can run during a live match: click the killer, then the victim. Undo, keyboard shortcuts, one-click placement, and damage entry after the match.
+- **Points are calculated only in the backend.** Each tournament has its own position-points table, because organizers and the two games use different ones.
+- Works on phones. Wide tables scroll inside their box.
+
+| Match result | Overall points table |
+| --- | --- |
+| ![Match result with winner and MVP](docs/screenshots/match-result.png) | ![Overall points table with stage tabs](docs/screenshots/overall-table.png) |
+
+| Player profile | On a phone |
+| --- | --- |
+| ![Player profile with biodata and career](docs/screenshots/player-profile.png) | <img src="docs/screenshots/mobile-result.png" alt="Match result on a phone" width="260"> |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  viewer["Viewer's browser"]
+  admin["Admin's browser"]
+
+  subgraph vercel["Vercel"]
+    next["Next.js website<br/>(App Router, server components)"]
+  end
+
+  subgraph render["Render"]
+    api["Express REST API<br/>/api/..."]
+    service["Live match service<br/>(all points calculated here)"]
+    bus(("Match events"))
+    sockets["Socket.io server"]
+  end
+
+  db[("MongoDB Atlas")]
+  future["Future data API adapter"]
+
+  viewer -- "pages" --> next
+  next -- "REST" --> api
+  admin -- "kill, placement, undo (JWT)" --> api
+  api --> service
+  future -. "same service" .-> service
+  service -- "KillEvent, stats" --> db
+  api -- "read" --> db
+  service --> bus --> sockets
+  sockets -- "match:updated" --> viewer
+```
+
+- The frontend only talks to our own backend, never to a data source directly.
+- **`KillEvent` is the source of truth.** After every kill, placement or undo, the match stats and points are rebuilt from the kill events. This makes Undo simple and keeps the numbers consistent.
+- **Adapter pattern:** there is no affordable public API for BGMI or Free Fire live data, so v1 uses the admin panel. A future data API only needs one adapter file in `backend/src/adapters/` that calls the same live match service. It then gets points, stats and live updates with no frontend change.
+- Every write is saved with `source: "admin"` or `"api"`.
+
+### How a live update reaches viewers
+
+1. A page sends `watch` with `{ matchId }` (match page) or `{ game: "BGMI" }` (home, schedule).
+2. Every live write (kill, placement, undo, zone, start, finish, damage) goes through `backend/src/services/liveMatchService.js`, which announces the change on an internal event bus (`backend/src/realtime/matchEvents.js`).
+3. The socket server sends `match:updated` to that match's room and that game's room.
+4. The page loads fresh data from the API, so every point still comes from the backend. Quick clicks are batched into one reload every 2 seconds. If the socket is down, live pages reload every 20 seconds instead.
 
 ## Tech stack
 
-| Part | Built with |
-| --- | --- |
-| Frontend | Next.js (App Router), Tailwind CSS |
-| Backend | Node.js, Express, Socket.io |
-| Database | MongoDB Atlas, Mongoose |
-| Admin login | JWT, bcrypt |
+| Part | Built with | Hosted on |
+| --- | --- | --- |
+| Frontend | Next.js (App Router), React, Tailwind CSS | Vercel |
+| Backend | Node.js, Express, Socket.io | Render |
+| Database | MongoDB, Mongoose | MongoDB Atlas (free tier) |
+| Admin login | JWT, bcrypt, rate-limited login | |
+| Tests | Node's built-in test runner (55 tests) | |
+
+## Scoring rules
+
+- **Finish points:** 1 per kill.
+- **Position points (BGMI default):** 1st 10, 2nd 6, 3rd 5, 4th 4, 5th 3, 6th 2, 7th 1, 8th 1, 9th and lower 0. Free Fire's sample tournaments use 12, 9, 8, 7, 6, 5, 4, 3, 2, 1.
+- Position points are given when a team is eliminated (its placement is known) or wins.
+- **Match points table:** total, then finish points.
+- **Overall table:** total, then wins, then finish points.
 
 ## Folders
 
 ```
-frontend/   Next.js website
-backend/    Express API
+frontend/              Next.js website
+  src/app/[game]/      pages for /bgmi and /free-fire
+  src/app/admin/       admin panel
+  src/components/      UI parts (match, standings, site header...)
+backend/               Express API and Socket.io
+  src/models/          Mongoose models (Match, KillEvent, MatchTeamStat...)
+  src/services/        points, standings and live match logic
+  src/realtime/        match events and the Socket.io server
+  src/seed/            sample data
+  test/                tests
+docs/screenshots/      images in this README
 ```
 
 ## Run locally
 
-You need Node.js 22.13 or newer (24 LTS recommended). Use two terminals, both starting in the project root.
+You need Node.js 22.13 or newer (24 LTS recommended) and a free MongoDB Atlas database. Use two terminals, both starting in the project root.
 
 **1. Backend** (http://localhost:5000)
 
@@ -39,7 +124,9 @@ npm run seed    # add sample data (only works on an empty database)
 npm run dev
 ```
 
-`npm run seed -- --reset` **deletes all data** and adds fresh sample data. `npm run seed:content` adds only the sample news and videos to an existing database (matches and teams are not touched). If you see `querySrv ECONNREFUSED`, set `DNS_SERVERS` in `.env` (see `.env.example`).
+- `npm run seed -- --reset` **deletes all data** and adds fresh sample data.
+- `npm run seed:content` adds only the sample news and videos to an existing database (matches and teams are not touched).
+- If you see `querySrv ECONNREFUSED`, set `DNS_SERVERS` in `.env` (see `.env.example`).
 
 **2. Frontend** (http://localhost:3000)
 
@@ -50,13 +137,13 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open http://localhost:3000. It should say "Backend connected".
+Open http://localhost:3000. It opens the BGMI home page.
 
 ## Admin panel
 
-Live data is entered by one admin at http://localhost:3000/admin.
+Live data is entered by one admin at `/admin`.
 
-1. Create the admin login once (in `backend/`): `npm run create-admin`. It asks for a username and password and saves them in `backend/.env` (the password only as a hash). Restart the backend after it.
+1. Create the admin login once (in `backend/`): `npm run create-admin`. It asks for a username and password and saves them in `backend/.env` (the password only as a bcrypt hash). Restart the backend after it.
 2. Log in at `/admin/login`.
 3. **Live control:** click the killer, then the victim. The killer gets +1 kill and the victim is eliminated.
    - `Z` = zone death, `U` or `Ctrl+Z` = undo the last action, `Esc` = cancel.
@@ -64,9 +151,19 @@ Live data is entered by one admin at http://localhost:3000/admin.
    - When one team is left, click **Mark winner**, then **Finish match**.
 4. **Damage entry:** after the match, type damage and knocks from the game's results screen.
 
+## Deployment
+
+| Service | Settings |
+| --- | --- |
+| **MongoDB Atlas** | Network Access allows `0.0.0.0/0`, because Render's free plan has no fixed IP. The database user has a strong password. |
+| **Render** (backend) | Web Service, root directory `backend`, build `npm ci`, start `npm start`, health check `/api/health`. Environment: `MONGODB_URI`, `CLIENT_ORIGIN` (the Vercel URL), `TRUST_PROXY=1`, `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`, `JWT_SECRET`. |
+| **Vercel** (frontend) | Root directory `frontend`, framework Next.js. Environment: `NEXT_PUBLIC_API_URL` (the Render URL). |
+
+Secrets live only in `.env` files and in the hosts' settings. They are never committed; see the `.env.example` files.
+
 ## API
 
-All routes start with `/api`. `game` is `BGMI` or `FREE_FIRE`. All points are calculated by the backend.
+All routes start with `/api`. `game` is `BGMI` or `FREE_FIRE`.
 
 | Route | What it returns |
 | --- | --- |
@@ -89,24 +186,15 @@ All routes start with `/api`. `game` is `BGMI` or `FREE_FIRE`. All points are ca
 | `PATCH /admin/matches/:id` | Zone phase |
 | `PUT /admin/matches/:id/player-stats` | Damage and knocks after the match |
 
-Sorting rules:
-- **Match points:** total, then finish points. Eliminated teams stay in the table.
-- **Overall table:** total, then wins, then finish points.
-
-## Live updates (Socket.io)
-
-Socket.io runs on the same port as the API. Viewers only listen:
-
-1. A page sends `watch` with `{ matchId }` (match page) or `{ game: "BGMI" }` (home, schedule).
-2. Every live write (kill, placement, undo, zone, start, finish, damage) goes through `backend/src/services/liveMatchService.js`, which announces the change on an internal event bus (`backend/src/realtime/matchEvents.js`).
-3. The socket server sends `match:updated` to that match's room and that game's room.
-4. The page reloads its data from the API, so every point still comes from the backend. Quick clicks are batched into one reload every 2 seconds. If the socket is down, live pages reload every 20 seconds instead.
-
-A future data API adapter writes through the same service, so it gets live updates without any frontend change.
-
 ## Checks
 
 ```bash
 cd backend && npm test
 cd frontend && npm run lint && npm run build
 ```
+
+The backend tests cover the scoring rules, table sorting, live match rules (kills, placements, undo), the admin API, input validation, the seed data and the Socket.io rooms.
+
+## Credits
+
+The helmet, chicken dinner and Booyah! images are game assets owned by Krafton and Garena, used here only for a non-commercial student demo. They would be replaced with original icons before any public launch. BGMI and Free Fire belong to their publishers.
