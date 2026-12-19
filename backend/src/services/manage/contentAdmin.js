@@ -27,7 +27,14 @@ async function assertTournamentOfGame(tournamentId, gameId) {
   if (!tournament.gameId.equals(gameId)) throw new HttpError(409, "That tournament belongs to another game");
 }
 
-export const getContent = (kind, id) => findItem(kind, id);
+// One item for the edit form, with its game ({ _id, code, name }) in place of gameId.
+export async function getContent(kind, id) {
+  const { Model, label } = KINDS[kind];
+  const item = await Model.findById(id).select(HIDDEN).populate("gameId", "code name").lean();
+  if (!item) throw notFound(label);
+  const { gameId: game, ...rest } = item;
+  return { ...rest, game };
+}
 
 export async function createContent(kind, gameCode, input, tournamentId) {
   const game = await findGameByCode(gameCode);
