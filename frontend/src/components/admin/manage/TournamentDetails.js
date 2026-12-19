@@ -1,0 +1,90 @@
+"use client";
+
+import { useState } from "react";
+import { useAdminApi } from "@/lib/adminSession";
+import FormField, { FormError, dateInputValue, inputClass, primaryButton } from "./FormField";
+import { StageRows, parsePoints, stageRow, stagesForApi } from "./tournamentFields";
+
+// Details section: name, dates, prize pool, points table (locked after a match starts), stages.
+export default function TournamentDetails({ data, reload }) {
+  const { request } = useAdminApi();
+  const { tournament, pointsTableLocked } = data;
+  const [stages, setStages] = useState(() => tournament.stages.map(stageRow));
+  const [error, setError] = useState(null);
+  const [saved, setSaved] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  async function onSave(event) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const body = {
+      name: form.get("name"),
+      startDate: form.get("startDate"),
+      endDate: form.get("endDate"),
+      prizePool: form.get("prizePool"),
+      stages: stagesForApi(stages),
+    };
+    if (!pointsTableLocked) body.pointsTable = parsePoints(form.get("pointsTable"));
+    setBusy(true);
+    setError(null);
+    setSaved(false);
+    try {
+      await request(`/admin/tournaments/${tournament._id}`, { method: "PATCH", body });
+      setSaved(true);
+      reload();
+    } catch (saveError) {
+      setError(saveError.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={onSave} className="flex flex-col gap-5">
+      <section className="grid gap-4 rounded-card border border-line bg-white p-5 sm:grid-cols-2">
+        <FormField label="Name">
+          <input name="name" required maxLength={80} defaultValue={tournament.name} className={inputClass} />
+        </FormField>
+        <FormField label="Prize pool">
+          <input name="prizePool" maxLength={40} defaultValue={tournament.prizePool} className={inputClass} />
+        </FormField>
+        <FormField label="Start date">
+          <input name="startDate" type="date" required defaultValue={dateInputValue(tournament.startDate)} className={inputClass} />
+        </FormField>
+        <FormField label="End date">
+          <input name="endDate" type="date" required defaultValue={dateInputValue(tournament.endDate)} className={inputClass} />
+        </FormField>
+        <div className="sm:col-span-2">
+          <FormField
+            label="Position points"
+            hint={
+              pointsTableLocked
+                ? "Locked because a match has started. Points already given used this table."
+                : "Points for 1st, 2nd, 3rd … place, separated by commas."
+            }
+          >
+            <input
+              name="pointsTable"
+              defaultValue={tournament.pointsTable.join(", ")}
+              readOnly={pointsTableLocked}
+              required
+              className={`${inputClass} ${pointsTableLocked ? "bg-[#F2F4F3] text-muted" : ""}`}
+            />
+          </FormField>
+        </div>
+      </section>
+      <section className="rounded-card border border-line bg-white p-5">
+        <h2 className="font-bold">Stages</h2>
+        <p className="mb-3 text-xs text-muted">A stage that has matches cannot be removed.</p>
+        <StageRows rows={stages} onChange={setStages} />
+      </section>
+      <FormError message={error} />
+      {saved && <p role="status" className="text-sm font-medium text-brand">Saved.</p>}
+      <div>
+        <button type="submit" disabled={busy} className={primaryButton}>
+          {busy ? "Saving…" : "Save details"}
+        </button>
+      </div>
+    </form>
+  );
+}

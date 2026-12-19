@@ -6,6 +6,7 @@ import { useAdminToken } from "@/lib/adminSession";
 
 const TABS = [
   { label: "Matches", href: "/admin", match: (path) => path === "/admin" || path.startsWith("/admin/matches") },
+  { label: "Tournaments", href: "/admin/tournaments", match: (path) => path.startsWith("/admin/tournaments") },
   { label: "Teams", href: "/admin/teams", match: (path) => path.startsWith("/admin/teams") },
   { label: "Players", href: "/admin/players", match: (path) => path.startsWith("/admin/players") },
 ];

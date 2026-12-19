@@ -11,14 +11,14 @@ export const PLAYER_ROLES = ["IGL", "Assaulter", "Support", "Sniper", "Substitut
 const MAX_SQUAD = 5;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-function requiredText(value, name, max = 60) {
+export function requiredText(value, name, max = 60) {
   if (typeof value !== "string" || value.trim() === "" || value.trim().length > max) {
     throw badRequest(`${name} is required`);
   }
   return value.trim();
 }
 
-function optionalText(value, name, max = 100) {
+export function optionalText(value, name, max = 100) {
   if (value === undefined || value === null) return "";
   if (typeof value !== "string" || value.trim().length > max) {
     throw badRequest(`${name} must be text of at most ${max} characters`);
@@ -48,7 +48,7 @@ function optionalYear(value, name) {
 }
 
 // Only the fields present in the body (partial) or all of them, through their parser.
-function pick(body, parsers, partial) {
+export function pick(body, parsers, partial) {
   const input = body ?? {};
   const result = {};
   for (const [field, parse] of Object.entries(parsers)) {
@@ -68,7 +68,7 @@ function parseAchievements(value) {
   }));
 }
 
-function requiredDate(value, name) {
+export function requiredDate(value, name) {
   const date = parseOptionalDate(value, name);
   if (!date) throw badRequest(`${name} is required`);
   return date;

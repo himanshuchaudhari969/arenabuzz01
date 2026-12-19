@@ -146,6 +146,7 @@ export default function LiveControl() {
 
   // Fixed order, so cards never move while the admin is clicking.
   const teams = [...match.table].sort((a, b) => a.team.name.localeCompare(b.team.name));
+  const compact = teams.length > 12; // 16-team lobbies must fit on one screen
   const unplaced = match.table.filter((row) => row.placement === null).length;
   const teamsWithAlive = match.table.filter((row) => row.aliveCount > 0);
 
@@ -219,11 +220,16 @@ export default function LiveControl() {
       </div>
 
       <div className="mt-3 flex flex-col gap-3 lg:flex-row">
-        <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div
+          className={`grid flex-1 grid-cols-1 sm:grid-cols-2 ${
+            compact ? "gap-2 lg:grid-cols-4 2xl:grid-cols-6" : "gap-3 xl:grid-cols-4"
+          }`}
+        >
           {teams.map((row) => (
             <TeamCard
               key={row.team._id}
               row={row}
+              compact={compact}
               selection={selection}
               busy={busy}
               suggestedPlacement={unplaced}
@@ -239,7 +245,8 @@ export default function LiveControl() {
   );
 }
 
-function TeamCard({ row, selection, busy, suggestedPlacement, isLastTeamAlive, onPlayerClick, onPlace }) {
+// compact: more than 12 teams, so 16 cards fit on one laptop screen (players in one row).
+function TeamCard({ row, compact, selection, busy, suggestedPlacement, isLastTeamAlive, onPlayerClick, onPlace }) {
   const { team } = row;
   const isWiped = row.aliveCount === 0;
 
@@ -264,7 +271,7 @@ function TeamCard({ row, selection, busy, suggestedPlacement, isLastTeamAlive, o
         <span className="font-bold text-ink">Total {row.totalPts}</span>
       </div>
 
-      <div className="mt-2 grid grid-cols-2 gap-1.5">
+      <div className={`mt-1.5 grid gap-1 ${compact ? "grid-cols-4" : "grid-cols-2 gap-1.5"}`}>
         {row.players.map((line) => {
           const isSelected = selection?.playerId === line.player._id;
           let style = "border-line bg-white hover:border-brand";
@@ -277,7 +284,10 @@ function TeamCard({ row, selection, busy, suggestedPlacement, isLastTeamAlive, o
               disabled={!line.alive || busy}
               aria-pressed={isSelected}
               onClick={() => onPlayerClick(line, team)}
-              className={`flex min-h-11 items-center justify-between gap-1 rounded-lg border px-2 text-left text-sm ${style}`}
+              title={`${line.player.ign} · ${line.kills} kills`}
+              className={`flex items-center justify-between gap-1 rounded-lg border text-left ${
+                compact ? "min-h-9 px-1 text-xs" : "min-h-11 px-2 text-sm"
+              } ${style}`}
             >
               <span className="truncate font-semibold">{line.player.ign}</span>
               <span className="text-xs">{line.kills}</span>

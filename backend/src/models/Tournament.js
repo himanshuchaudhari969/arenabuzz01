@@ -5,6 +5,8 @@ import { optionalRef, requiredRef } from "./fields.js";
 const stageSchema = new mongoose.Schema({
   name: { type: String, required: true }, // e.g. "Grand Finals"
   order: { type: Number, required: true }, // 1 = first stage played
+  // Teams of this stage. Empty = all the tournament's teams.
+  teamIds: { type: [requiredRef("Team")], default: [] },
 });
 
 const tournamentSchema = new mongoose.Schema(
