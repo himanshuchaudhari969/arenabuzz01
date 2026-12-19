@@ -6,6 +6,12 @@ import {
   updatePlayer,
 } from "../services/manage/playerAdmin.js";
 import {
+  createContent,
+  deleteContent,
+  getContent,
+  updateContent,
+} from "../services/manage/contentAdmin.js";
+import {
   deleteScheduledMatch,
   scheduleMatches,
   updateScheduledMatch,
@@ -20,6 +26,7 @@ import {
   updateTournament,
 } from "../services/manage/tournamentAdmin.js";
 import { HttpError, parseGameCode, parseId } from "../utils/http.js";
+import { parseNewsInput, parseVideoInput } from "../utils/contentInput.js";
 import { parsePlayerInput, parseSquad, parseTeamInput } from "../utils/manageInput.js";
 import {
   parseMatchEdit,
@@ -28,7 +35,11 @@ import {
   parseTournamentInput,
 } from "../utils/tournamentInput.js";
 
-// Admin routes for managing teams and players. Mounted inside the admin router,
+// The tournament link of a story or video: undefined when not sent, null to remove it.
+const tournamentLink = (body) =>
+  "tournamentId" in body ? parseId(body.tournamentId, "tournamentId", { required: false }) : undefined;
+
+// Admin routes for managing teams, players, tournaments, matches, news and videos. Mounted inside the admin router,
 // after the login check, so every route here needs a token.
 export function createManageRouter() {
   const router = Router();
@@ -124,6 +135,31 @@ export function createManageRouter() {
   router.delete("/matches/:id", async (req, res) => {
     res.json(await deleteScheduledMatch(parseId(req.params.id)));
   });
+
+  // News and videos: { game, tournamentId?, ...fields }. Same four routes for both.
+  const contentParsers = { news: parseNewsInput, videos: parseVideoInput };
+  for (const [kind, parse] of Object.entries(contentParsers)) {
+    router.get(`/${kind}/:id`, async (req, res) => {
+      res.json(await getContent(kind, parseId(req.params.id)));
+    });
+
+    router.post(`/${kind}`, async (req, res) => {
+      const body = req.body ?? {};
+      const game = parseGameCode(body.game);
+      const input = parse(body, { partial: false });
+      res.status(201).json(await createContent(kind, game, input, tournamentLink(body) ?? null));
+    });
+
+    router.patch(`/${kind}/:id`, async (req, res) => {
+      const id = parseId(req.params.id);
+      const body = req.body ?? {};
+      res.json(await updateContent(kind, id, parse(body, { partial: true }), tournamentLink(body)));
+    });
+
+    router.delete(`/${kind}/:id`, async (req, res) => {
+      res.json(await deleteContent(kind, parseId(req.params.id)));
+    });
+  }
 
   return router;
 }

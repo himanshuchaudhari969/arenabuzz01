@@ -177,3 +177,32 @@ test("match schedule admin: checks input before saving", async () => {
   const noToken = await call(`/api/admin/matches/${MATCH}`, { method: "DELETE" });
   assert.equal(noToken.status, 401);
 });
+
+test("news and video admin: needs a token and checks input before saving", async () => {
+  assert.equal((await call("/api/admin/news", { method: "POST", body: {} })).status, 401);
+  const post = (path, body) => call(path, { method: "POST", body, auth: token });
+
+  assert.deepEqual(await post("/api/admin/news", { game: "BGMI" }), {
+    status: 400,
+    body: { error: "title is required" },
+  });
+  assert.equal((await post("/api/admin/news", { game: "PUBG", title: "t" })).status, 400);
+  assert.deepEqual(await post("/api/admin/news", { game: "BGMI", title: "t", tournamentId: "bad" }), {
+    status: 400,
+    body: { error: "tournamentId is not a valid id" },
+  });
+
+  const badId = await call("/api/admin/videos/not-an-id", { method: "PATCH", auth: token, body: {} });
+  assert.deepEqual(badId, { status: 400, body: { error: "id is not a valid id" } });
+  assert.deepEqual(await post("/api/admin/videos", { game: "BGMI", title: "t", category: "shorts" }), {
+    status: 400,
+    body: { error: "category must be one of: highlights, full-match, interview" },
+  });
+  assert.equal((await call("/api/admin/news/bad", { method: "DELETE", auth: token })).status, 400);
+  assert.equal((await call("/api/admin/videos/bad", { auth: token })).status, 400);
+});
+
+test("public news can be filtered by tournament; a bad id is refused", async () => {
+  const res = await call("/api/news?game=BGMI&tournamentId=bad");
+  assert.deepEqual(res, { status: 400, body: { error: "tournamentId is not a valid id" } });
+});
