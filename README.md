@@ -1,5 +1,7 @@
 # ArenaBuzz
 
+[![CI](https://github.com/himanshuchaudhari969/arenabuzz01/actions/workflows/ci.yml/badge.svg)](https://github.com/himanshuchaudhari969/arenabuzz01/actions/workflows/ci.yml)
+
 Live scores, points tables and player stats for **BGMI** and **Free Fire** esports tournaments, in the style of Cricbuzz.
 
 **Live site:** https://arenabuzz.vercel.app · **API:** https://arenabuzz01.onrender.com/api/health
@@ -211,6 +213,8 @@ All routes start with `/api`. `game` is `BGMI` or `FREE_FIRE`.
 | `POST /admin/videos` · `GET` / `PATCH` / `DELETE /admin/videos/:id` | Add, read, edit, delete a video |
 
 ## Checks
+
+GitHub Actions runs these on every push to `main` and on every pull request (`.github/workflows/ci.yml`).
 
 ```bash
 cd backend && npm test
