@@ -5,9 +5,17 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAdminApi } from "@/lib/adminSession";
 import TournamentDetails from "./TournamentDetails";
+import TournamentFinish from "./TournamentFinish";
+import TournamentMatches from "./TournamentMatches";
+import TournamentTeams from "./TournamentTeams";
 import { StatusBadge } from "./tournamentFields";
 
-const SECTIONS = [{ key: "details", label: "Details", Component: TournamentDetails }];
+const SECTIONS = [
+  { key: "details", label: "Details", Component: TournamentDetails },
+  { key: "teams", label: "Teams", Component: TournamentTeams },
+  { key: "matches", label: "Matches", Component: TournamentMatches },
+  { key: "finish", label: "Finish", Component: TournamentFinish },
+];
 
 // One tournament, in sections. Every section gets the same data and reload().
 export default function TournamentEditor() {
