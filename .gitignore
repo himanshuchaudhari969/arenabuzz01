@@ -159,3 +159,6 @@ vite.config.ts.timestamp-*
 # YouTube adapter (backend/ADAPTER.md): OCR language file and test pictures
 *.traineddata
 adapter-snapshot.png
+
+# Claude Code personal settings
+.claude/settings.local.json
