@@ -23,6 +23,15 @@ import {
 const SOURCE = "admin";
 const MAX_RESULT_ROWS = 200;
 
+// Kills and placements may come from the admin panel or from a data adapter
+// (src/adapters/). The adapter sends { source: "api" } so we can tell them apart.
+const WRITE_SOURCES = new Set(["admin", "api"]);
+function parseSource(value) {
+  if (value === undefined) return SOURCE;
+  if (!WRITE_SOURCES.has(value)) throw new HttpError(400, 'source must be "admin" or "api"');
+  return value;
+}
+
 export function createAdminRouter(admin) {
   const router = Router();
 
@@ -66,22 +75,24 @@ export function createAdminRouter(admin) {
     res.json(await startMatch(parseId(req.params.id), SOURCE));
   });
 
-  // { killerId: id or null for a zone death, victimId }
+  // { killerId: id or null for a zone death, victimId, source?: "admin" | "api" }
   router.post("/matches/:id/kills", async (req, res) => {
     const matchId = parseId(req.params.id);
     const body = req.body ?? {};
     const killerId = parseId(body.killerId, "killerId", { required: false });
     const victimId = parseId(body.victimId, "victimId");
-    res.json(await recordKill(matchId, { killerId, victimId }, SOURCE));
+    const source = parseSource(body.source);
+    res.json(await recordKill(matchId, { killerId, victimId }, source));
   });
 
-  // { teamId, placement }
+  // { teamId, placement, source?: "admin" | "api" }
   router.post("/matches/:id/placements", async (req, res) => {
     const matchId = parseId(req.params.id);
     const body = req.body ?? {};
     const teamId = parseId(body.teamId, "teamId");
     const placement = parseInteger(body.placement, "placement", { min: 1, max: 100 });
-    res.json(await setPlacement(matchId, { teamId, placement }, SOURCE));
+    const source = parseSource(body.source);
+    res.json(await setPlacement(matchId, { teamId, placement }, source));
   });
 
   router.post("/matches/:id/undo", async (req, res) => {

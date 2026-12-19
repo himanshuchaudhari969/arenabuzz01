@@ -80,7 +80,9 @@ test("bad input is rejected with 400", async () => {
   const cases = [
     [`/api/admin/matches/${MATCH}/kills`, "POST", { killerId: null }, "victimId is not a valid id"],
     [`/api/admin/matches/${MATCH}/kills`, "POST", { killerId: "x", victimId: MATCH }, "killerId is not a valid id"],
+    [`/api/admin/matches/${MATCH}/kills`, "POST", { victimId: MATCH, source: "hacker" }, 'source must be "admin" or "api"'],
     [`/api/admin/matches/${MATCH}/placements`, "POST", { teamId: MATCH, placement: 0 }, "placement must be a whole number from 1 to 100"],
+    [`/api/admin/matches/${MATCH}/placements`, "POST", { teamId: MATCH, placement: 2, source: 1 }, 'source must be "admin" or "api"'],
     [`/api/admin/matches/${MATCH}`, "PATCH", { zonePhase: "3" }, "zonePhase must be a whole number from 0 to 15"],
     [`/api/admin/matches/${MATCH}/player-stats`, "PUT", { stats: "x" }, "stats must be a list of at most 200 rows"],
     [`/api/admin/matches/${MATCH}/player-stats`, "PUT", { stats: [{ playerId: MATCH, damage: -1 }] }, "damage must be a whole number from 0 to 100000"],
