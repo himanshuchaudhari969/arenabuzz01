@@ -3,7 +3,7 @@ import { Game, MatchTeamStat, Player, Team, Tournament } from "../../models/inde
 import { HttpError, notFound } from "../../utils/http.js";
 import { findGameByCode } from "../gameService.js";
 import { assertIgnsFree, assertTeamNameFree } from "./lookups.js";
-import { teamDeleteBlock } from "./rosterRules.js";
+import { teamArchiveBlock, teamDeleteBlock, transferCareer } from "./rosterRules.js";
 
 // Creating, editing and deleting teams from the admin panel.
 
@@ -57,4 +57,37 @@ export async function deleteTeam(teamId) {
   if (block) throw new HttpError(409, block);
   await Team.deleteOne({ _id: teamId });
   return { deleted: true };
+}
+
+// Archive a team that no longer plays. Its players are released (free agents) in the same step.
+export async function archiveTeam(teamId) {
+  const team = await findTeam(teamId);
+  const open = await Tournament.find({ teamIds: teamId, status: { $in: ["upcoming", "ongoing"] } })
+    .select("name")
+    .lean();
+  const block = teamArchiveBlock({
+    name: team.name,
+    archived: team.archived,
+    openTournamentNames: open.map((t) => t.name),
+  });
+  if (block) throw new HttpError(409, block);
+
+  const now = new Date();
+  const players = await Player.find({ teamId }).select("role careerHistory").lean();
+  await mongoose.connection.transaction(async (session) => {
+    for (const player of players) {
+      const careerHistory = transferCareer(player.careerHistory, { toTeamId: null, role: player.role, now });
+      await Player.updateOne({ _id: player._id }, { teamId: null, careerHistory }, { session });
+    }
+    await Team.updateOne({ _id: teamId }, { archived: true, archivedAt: now }, { session });
+  });
+  return { ...(await findTeam(teamId)), releasedCount: players.length };
+}
+
+// Bring an archived team back into the pickers. Released players stay free agents.
+export async function restoreTeam(teamId) {
+  const team = await findTeam(teamId);
+  if (!team.archived) throw new HttpError(409, `${team.name} is not archived`);
+  await Team.updateOne({ _id: teamId }, { archived: false, archivedAt: null });
+  return findTeam(teamId);
 }

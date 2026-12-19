@@ -206,3 +206,10 @@ test("public news can be filtered by tournament; a bad id is refused", async () 
   const res = await call("/api/news?game=BGMI&tournamentId=bad");
   assert.deepEqual(res, { status: 400, body: { error: "tournamentId is not a valid id" } });
 });
+
+test("team archive: needs a token and a valid id", async () => {
+  assert.equal((await call(`/api/admin/teams/${MATCH}/archive`, { method: "POST" })).status, 401);
+  const bad = await call("/api/admin/teams/bad/archive", { method: "POST", auth: token });
+  assert.deepEqual(bad, { status: 400, body: { error: "id is not a valid id" } });
+  assert.equal((await call("/api/admin/teams/bad/restore", { method: "POST", auth: token })).status, 400);
+});

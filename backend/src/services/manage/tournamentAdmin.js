@@ -53,7 +53,11 @@ export async function getTournamentAdmin(tournamentId) {
   const gameId = tournament.gameId._id;
 
   const [teams, starters, matches, played] = await Promise.all([
-    Team.find({ gameId }).select("name shortName logo").sort({ name: 1 }).lean(),
+    // Archived teams only show when they are already in this tournament.
+    Team.find({ gameId, $or: [{ archived: { $ne: true } }, { _id: { $in: tournament.teamIds } }] })
+      .select("name shortName logo archived")
+      .sort({ name: 1 })
+      .lean(),
     Player.find({ gameId, teamId: { $ne: null }, role: { $ne: "Substitute" } }).select("teamId").lean(),
     Match.find({ tournamentId }).select("stageId number map startTime status teamIds").sort({ startTime: 1, number: 1 }).lean(),
     playedTeamIdsByStage(tournamentId),
@@ -137,7 +141,7 @@ export async function setTournamentTeams(tournamentId, lists) {
   }));
 
   const allIds = [...new Set([...series, ...ids(tournament.teamIds)])];
-  const teams = await Team.find({ _id: { $in: allIds } }).select("name gameId").lean();
+  const teams = await Team.find({ _id: { $in: allIds } }).select("name gameId archived").lean();
   const teamById = new Map(teams.map((t) => [String(t._id), t]));
   const missing = series.find((id) => !teamById.has(id));
   if (missing) throw notFound("Team");
@@ -145,6 +149,9 @@ export async function setTournamentTeams(tournamentId, lists) {
     throw new HttpError(400, "That team is in another game");
   }
   const teamNames = new Map(teams.map((t) => [String(t._id), t.name]));
+  const alreadyIn = new Set(ids(tournament.teamIds));
+  const archivedNew = series.find((id) => teamById.get(id).archived && !alreadyIn.has(id));
+  if (archivedNew) throw conflict(`${teamNames.get(archivedNew)} is archived. Restore it first.`);
 
   const played = await playedTeamIdsByStage(tournamentId);
   const seriesBlock = teamRemovalBlock({

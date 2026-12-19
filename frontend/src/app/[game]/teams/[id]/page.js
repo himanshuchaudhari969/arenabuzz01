@@ -31,7 +31,14 @@ async function TeamProfile({ game, id }) {
         <div className="mx-auto flex max-w-6xl items-center gap-5 px-4 py-6 sm:px-6">
           <TeamLogo team={team} size={72} className="bg-brand" />
           <div>
-            <h1 className="text-3xl font-extrabold">{team.name}</h1>
+            <h1 className="text-3xl font-extrabold">
+              {team.name}
+              {team.archived && (
+                <span className="ml-3 rounded-full bg-night-card px-2.5 py-1 align-middle text-xs font-bold text-night-muted uppercase">
+                  Archived
+                </span>
+              )}
+            </h1>
             <p className="mt-1 text-sm text-night-muted">{facts.join(" · ")}</p>
           </div>
         </div>
