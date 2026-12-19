@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { SkeletonBox } from "@/components/ui/Skeleton";
-import TeamLogo from "@/components/ui/TeamLogo";
+import TournamentCard, { TournamentGridSkeleton } from "@/components/tournament/TournamentCard";
 import { apiGet } from "@/lib/api";
 import { gameOrNotFound } from "@/lib/data";
-import { formatDateRange, formatDay } from "@/lib/format";
+
+// Completed tournaments shown here; older ones are on the Archive page.
+const RECENT_COMPLETED = 6;
 
 const GROUPS = [
   { status: "ongoing", title: "Ongoing" },
@@ -12,11 +13,11 @@ const GROUPS = [
   { status: "completed", title: "Completed" },
 ];
 
-// All tournaments of one game: Ongoing / Upcoming / Completed.
+// Tournaments of one game: Ongoing / Upcoming / the latest Completed ones, then a link to the Archive.
 export default function TournamentsPage({ params }) {
   return (
     <div className="mx-auto max-w-6xl px-4 pt-6 pb-10 sm:px-6">
-      <Suspense fallback={<TournamentsSkeleton />}>
+      <Suspense fallback={<TournamentGridSkeleton />}>
         {params.then(({ game }) => (
           <Tournaments game={gameOrNotFound(game)} />
         ))}
@@ -36,7 +37,10 @@ async function Tournaments({ game }) {
       <h1 className="mb-5 text-2xl font-extrabold">{game.name} tournaments</h1>
       {tournaments.length === 0 && <p className="text-muted">No tournaments yet.</p>}
       {GROUPS.map(({ status, title }) => {
-        const list = tournaments.filter((t) => t.status === status);
+        const all = tournaments.filter((t) => t.status === status);
+        // The backend sends the newest first, so the first ones are the latest.
+        const list = status === "completed" ? all.slice(0, RECENT_COMPLETED) : all;
+        const older = all.length - list.length;
         if (list.length === 0) return null;
         return (
           <section key={status} className="mb-7">
@@ -51,62 +55,17 @@ async function Tournaments({ game }) {
                 />
               ))}
             </div>
+            {older > 0 && (
+              <Link
+                href={`/${game.slug}/tournaments/archive`}
+                className="mt-4 inline-block text-sm font-semibold text-brand"
+              >
+                Archive: {older} older {older === 1 ? "tournament" : "tournaments"} →
+              </Link>
+            )}
           </section>
         );
       })}
     </>
-  );
-}
-
-function TournamentCard({ tournament: t, liveMatch, game }) {
-  return (
-    <Link
-      href={`/${game.slug}/tournaments/${t._id}`}
-      className="flex flex-col rounded-card border border-line bg-white px-5 py-4 text-ink hover:border-brand"
-    >
-      <span className="text-xs text-muted">{formatDateRange(t.startDate, t.endDate)}</span>
-      <span className="mt-1 text-lg font-bold">{t.name}</span>
-      <span className="mt-1 text-[13px] text-muted">
-        {t.teamCount} teams · {t.stages.length} {t.stages.length === 1 ? "stage" : "stages"}
-        {t.prizePool && ` · ${t.prizePool}`}
-      </span>
-      <span className="mt-3 flex min-h-7 items-center gap-2 border-t border-line-soft pt-3 text-[13px] font-semibold">
-        <CardNote tournament={t} liveMatch={liveMatch} />
-      </span>
-    </Link>
-  );
-}
-
-function CardNote({ tournament: t, liveMatch }) {
-  if (liveMatch) {
-    return (
-      <span className="text-live">
-        LIVE · Match {liveMatch.number} · {liveMatch.map}
-      </span>
-    );
-  }
-  if (t.status === "completed" && t.champion) {
-    return (
-      <>
-        <TeamLogo team={t.champion} size={24} />
-        <span className="text-brand">Champion: {t.champion.name}</span>
-      </>
-    );
-  }
-  if (t.status === "upcoming") return <span className="text-muted">Starts {formatDay(t.startDate)}</span>;
-  return <span className="text-brand">Overall table →</span>;
-}
-
-function TournamentsSkeleton() {
-  return (
-    <div aria-busy="true">
-      <span className="sr-only">Loading…</span>
-      <SkeletonBox className="mb-5 h-8 w-64" />
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
-        {[0, 1, 2].map((i) => (
-          <SkeletonBox key={i} className="h-36" />
-        ))}
-      </div>
-    </div>
   );
 }
