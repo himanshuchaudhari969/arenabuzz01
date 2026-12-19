@@ -5,11 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAdminApi } from "@/lib/adminSession";
 import { formatDateTime } from "@/lib/format";
+import AdminGameSwitch from "./manage/AdminGameSwitch";
 
-const GAMES = [
-  { code: "BGMI", label: "BGMI" },
-  { code: "FREE_FIRE", label: "Free Fire" },
-];
 const LIST_SIZE = 10;
 
 const matchTitle = (m) => `${m.tournament.name} · ${m.stage?.name ?? ""} · Match ${m.number}`;
@@ -58,20 +55,8 @@ export default function MatchList() {
     <div className="mx-auto max-w-4xl px-4 py-6">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-bold">Matches</h1>
-        <div className="ml-auto flex gap-2" role="group" aria-label="Game">
-          {GAMES.map((g) => (
-            <button
-              key={g.code}
-              type="button"
-              onClick={() => setGame(g.code)}
-              aria-pressed={game === g.code}
-              className={`h-11 rounded-lg border px-4 text-sm font-bold ${
-                game === g.code ? "border-ink bg-ink text-white" : "border-line bg-white"
-              }`}
-            >
-              {g.label}
-            </button>
-          ))}
+        <div className="ml-auto">
+          <AdminGameSwitch value={game} onChange={setGame} />
         </div>
       </div>
 
