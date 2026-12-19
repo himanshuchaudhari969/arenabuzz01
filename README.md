@@ -126,6 +126,7 @@ npm run dev
 
 - `npm run seed -- --reset` **deletes all data** and adds fresh sample data.
 - `npm run seed:content` adds only the sample news and videos to an existing database (matches and teams are not touched).
+- `npm run migrate:player-game` gives each older player the game of its team. Run it once on a database made before players had a game; running it again changes nothing.
 - If you see `querySrv ECONNREFUSED`, set `DNS_SERVERS` in `.env` (see `.env.example`).
 
 **2. Frontend** (http://localhost:3000)
@@ -150,6 +151,11 @@ Live data is entered by one admin at `/admin`.
    - When a team is wiped, click **Mark 7th** (or whichever placement is shown).
    - When one team is left, click **Mark winner**, then **Finish match**.
 4. **Damage entry:** after the match, type damage and knocks from the game's results screen.
+5. **Teams** (`/admin/teams`): add a team with up to 5 players in one form, edit its details and achievements, or delete a team that has no players, tournaments or match history.
+6. **Players** (`/admin/players`): add a player to a team or as a free agent, edit the profile, **Transfer** to another team or **Release**. The player's career list updates by itself. A player with match history cannot be deleted; release them instead.
+   - A team can have at most 4 starters; the 5th player must be a Substitute.
+   - An IGN can be used only once per game.
+   - Roster changes are blocked while the player's match is live.
 
 ## Deployment
 
@@ -185,6 +191,9 @@ All routes start with `/api`. `game` is `BGMI` or `FREE_FIRE`.
 | `POST /admin/matches/:id/start` · `/kills` · `/placements` · `/undo` · `/finish` | Live match control |
 | `PATCH /admin/matches/:id` | Zone phase |
 | `PUT /admin/matches/:id/player-stats` | Damage and knocks after the match |
+| `POST /admin/teams` · `PATCH` / `DELETE /admin/teams/:id` | Add (with a quick squad), edit, delete a team |
+| `POST /admin/players` · `PATCH` / `DELETE /admin/players/:id` | Add, edit, delete a player |
+| `POST /admin/players/:id/transfer` | `{ teamId }` moves the player, `{ teamId: null }` releases them |
 
 ## Checks
 
@@ -193,7 +202,7 @@ cd backend && npm test
 cd frontend && npm run lint && npm run build
 ```
 
-The backend tests cover the scoring rules, table sorting, live match rules (kills, placements, undo), the admin API, input validation, the seed data and the Socket.io rooms.
+The backend tests cover the scoring rules, table sorting, live match rules (kills, placements, undo), roster rules (starters, IGNs, transfers), the admin API, input validation, the seed data and the Socket.io rooms.
 
 ## Credits
 
