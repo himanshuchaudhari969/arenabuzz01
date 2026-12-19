@@ -100,3 +100,24 @@ test("without admin settings, admin routes say how to set them up", async () => 
   assert.equal(res.status, 503);
   assert.match((await res.json()).error, /npm run create-admin/);
 });
+
+test("team admin: needs a token and checks input before saving", async () => {
+  assert.equal((await call("/api/admin/teams", { method: "POST", body: {} })).status, 401);
+  const post = (body) => call("/api/admin/teams", { method: "POST", body, auth: token });
+
+  assert.deepEqual(await post({ game: "PUBG" }), {
+    status: 400,
+    body: { error: "game must be one of: BGMI, FREE_FIRE" },
+  });
+  const team = { game: "BGMI", name: "X", shortName: "XX" };
+  assert.deepEqual(
+    await post({ ...team, players: [{ ign: "Ace", role: "IGL" }, { ign: "ace ", role: "Support" }] }),
+    { status: 400, body: { error: 'IGN "ace" is used twice' } },
+  );
+  const starters = ["A", "B", "C", "D", "E"].map((ign) => ({ ign, role: "Assaulter" }));
+  assert.deepEqual(await post({ ...team, players: starters }), {
+    status: 400,
+    body: { error: "A squad can have at most 4 starters; make the 5th a Substitute" },
+  });
+  assert.equal((await call("/api/admin/teams/abc", { method: "DELETE", auth: token })).status, 400);
+});

@@ -31,12 +31,14 @@ export const count = {
 
 // An optional web address (http/https) or a path on our site (/images/...).
 // Nothing else, so a link can never run script (javascript:...).
+export const isWebUrl = (value) => value === "" || /^(https?:\/\/|\/(?!\/))/i.test(value);
+
 export const webUrl = {
   type: String,
   default: "",
   trim: true,
   validate: {
-    validator: (value) => value === "" || /^(https?:\/\/|\/(?!\/))/i.test(value),
+    validator: isWebUrl,
     message: "{PATH} must start with http://, https:// or /",
   },
 };
