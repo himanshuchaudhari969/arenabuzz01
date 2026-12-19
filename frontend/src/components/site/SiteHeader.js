@@ -23,9 +23,9 @@ export default function SiteHeader({ game }) {
           <form
             action={`/${game.slug}/players`}
             role="search"
-            className="order-last flex h-11 min-w-0 flex-[1_1_260px] items-center gap-2 rounded-lg border border-[#DCE2DE] bg-page px-3 sm:order-none"
+            className="order-last flex h-11 min-w-0 flex-[1_1_260px] items-center gap-2 rounded-lg border border-field-line bg-page px-3 sm:order-none"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6660" strokeWidth="2" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" strokeWidth="2" className="stroke-muted" aria-hidden="true">
               <circle cx="11" cy="11" r="7" />
               <path d="M20 20l-4-4" />
             </svg>
@@ -55,7 +55,7 @@ export default function SiteHeader({ game }) {
 
       <nav aria-label={`${game.name} menu`} className="bg-brand">
         <div className="mx-auto flex max-w-6xl items-center gap-x-6 overflow-x-auto px-4 text-sm font-semibold sm:px-6">
-          <span className="shrink-0 text-xs font-bold tracking-wider text-[#D7F5E8]">
+          <span className="shrink-0 text-xs font-bold tracking-wider text-night-mint-light">
             {game.name.toUpperCase()}
           </span>
           <Suspense fallback={<MainNavLinks game={game.slug} active={null} />}>

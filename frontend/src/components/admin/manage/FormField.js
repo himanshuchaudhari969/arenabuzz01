@@ -1,7 +1,7 @@
 // Shared pieces of the admin forms.
 
 export const inputClass =
-  "h-11 w-full rounded-lg border border-[#DCE2DE] bg-white px-3 text-sm outline-none focus:border-brand";
+  "h-11 w-full rounded-lg border border-field-line bg-white px-3 text-sm outline-none focus:border-brand";
 export const primaryButton =
   "h-11 rounded-lg bg-brand px-5 text-sm font-bold text-white hover:bg-brand-dark disabled:opacity-60";
 export const secondaryButton =

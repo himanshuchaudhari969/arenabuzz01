@@ -22,7 +22,7 @@ export function GameSwitchLinks({ current, section }) {
         href={`/${game.slug}${section}`}
         aria-current={isCurrent ? "page" : undefined}
         className={`flex h-[46px] items-center rounded-t-lg px-5 text-[15px] font-extrabold ${
-          isCurrent ? "bg-brand text-white" : "text-[#BFE6D3] hover:text-white"
+          isCurrent ? "bg-brand text-white" : "text-night-mint hover:text-white"
         }`}
       >
         {game.name}

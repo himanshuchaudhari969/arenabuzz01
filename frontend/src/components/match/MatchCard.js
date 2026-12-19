@@ -15,7 +15,7 @@ export default function MatchCard({ match, game }) {
   return (
     <Link
       href={href}
-      className="block rounded-[10px] border border-[#DCE2DE] bg-white px-3.5 py-3 text-ink hover:border-brand"
+      className="block rounded-[10px] border border-field-line bg-white px-3.5 py-3 text-ink hover:border-brand"
     >
       <div className="mb-2 flex justify-between gap-2 text-xs text-muted">
         <span className="truncate">

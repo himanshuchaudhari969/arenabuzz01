@@ -32,7 +32,7 @@ async function TeamProfile({ game, id }) {
           <TeamLogo team={team} size={72} className="bg-brand" />
           <div>
             <h1 className="text-3xl font-extrabold">{team.name}</h1>
-            <p className="mt-1 text-sm text-[#B9C6BF]">{facts.join(" · ")}</p>
+            <p className="mt-1 text-sm text-night-muted">{facts.join(" · ")}</p>
           </div>
         </div>
       </section>
@@ -48,7 +48,7 @@ async function TeamProfile({ game, id }) {
                   <li key={player._id}>
                     <Link
                       href={`/${game.slug}/players/${player._id}`}
-                      className="flex items-center gap-3 rounded-[10px] border border-[#DCE2DE] px-3 py-2.5 hover:border-brand"
+                      className="flex items-center gap-3 rounded-[10px] border border-field-line px-3 py-2.5 hover:border-brand"
                     >
                       <Avatar name={player.ign} photo={player.photo} size={40} />
                       <span>
@@ -79,7 +79,7 @@ async function TeamProfile({ game, id }) {
                   </thead>
                   <tbody>
                     {team.recentMatches.map((row) => (
-                      <tr key={row.match._id} className="border-t border-[#EEF1EF]">
+                      <tr key={row.match._id} className="border-t border-line-soft">
                         <td className="py-2.5">
                           <Link href={`/${game.slug}/matches/${row.match._id}`} className="hover:text-brand">
                             <span className="block font-semibold">
@@ -115,7 +115,7 @@ async function TeamProfile({ game, id }) {
             ) : (
               <ul>
                 {team.achievements.map((a) => (
-                  <li key={`${a.event}-${a.date}`} className="border-t border-[#EEF1EF] py-2.5 first:border-t-0">
+                  <li key={`${a.event}-${a.date}`} className="border-t border-line-soft py-2.5 first:border-t-0">
                     <span className="block text-sm font-bold text-brand">{a.place}</span>
                     <span className="block text-sm">{a.event}</span>
                     <span className="block text-xs text-muted">{formatMonthYear(a.date)}</span>

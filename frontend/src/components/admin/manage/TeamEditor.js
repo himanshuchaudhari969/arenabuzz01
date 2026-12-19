@@ -157,7 +157,7 @@ export default function TeamEditor() {
         {team.players.length === 0 && <p className="text-sm text-muted">No players in this team.</p>}
         <ul className="flex flex-col">
           {team.players.map((p) => (
-            <li key={p._id} className="flex items-center border-t border-[#EEF1EF] py-2 first:border-t-0">
+            <li key={p._id} className="flex items-center border-t border-line-soft py-2 first:border-t-0">
               <span className="flex-1 font-semibold">{p.ign}</span>
               <span className="mr-4 text-sm text-muted">{p.role}</span>
               <Link href={`/admin/players/${p._id}`} className="text-sm font-semibold text-brand">Edit →</Link>

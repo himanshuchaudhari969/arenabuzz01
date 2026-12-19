@@ -21,7 +21,7 @@ export default function Avatar({ name, photo, size = 36, dark = false, rounded =
       aria-hidden="true"
       style={{ width: size, height: size, fontSize: Math.round(size / 2.8) }}
       className={`flex shrink-0 items-center justify-center font-bold ${rounded} ${
-        dark ? "bg-[#3A4640] text-[#B9C6BF]" : "bg-[#DDEFE6] text-brand"
+        dark ? "bg-night-chip text-night-muted" : "bg-brand-soft text-brand"
       }`}
     >
       {initials(name)}

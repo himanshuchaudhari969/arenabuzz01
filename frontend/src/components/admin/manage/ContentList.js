@@ -71,7 +71,7 @@ export default function ContentList() {
         <ul className="mt-4 overflow-hidden rounded-card border border-line bg-white">
           {items.length === 0 && <li className="px-4 py-4 text-sm text-muted">No {info.title.toLowerCase()} yet.</li>}
           {items.map((item) => (
-            <li key={item._id} className="flex items-center gap-3 border-t border-[#EEF1EF] px-4 py-3 first:border-t-0">
+            <li key={item._id} className="flex items-center gap-3 border-t border-line-soft px-4 py-3 first:border-t-0">
               <span className="min-w-0 flex-1">
                 <span className="block font-bold">
                   {item.featured && <span className="mr-2 text-xs font-bold text-brand uppercase">Featured</span>}

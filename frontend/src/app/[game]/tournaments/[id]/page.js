@@ -93,7 +93,7 @@ async function OverallTable({ game, id, stageId }) {
               </thead>
               <tbody>
                 {standings.rows.map((row) => (
-                  <tr key={row.team._id} className="border-t border-[#EEF1EF]">
+                  <tr key={row.team._id} className="border-t border-line-soft">
                     <td className="py-2.5 text-muted">{row.rank}</td>
                     <td>
                       <Link
@@ -136,7 +136,7 @@ function LastFive({ placements }) {
           key={index}
           title={`${ordinal(place)} place`}
           className={`flex h-6 min-w-6 items-center justify-center rounded-md px-1 text-[11px] font-bold ${
-            place === 1 ? "bg-brand text-white" : place <= 5 ? "bg-[#DDEFE6] text-brand-dark" : "bg-[#EEF1EF] text-muted"
+            place === 1 ? "bg-brand text-white" : place <= 5 ? "bg-brand-soft text-brand-dark" : "bg-line-soft text-muted"
           }`}
         >
           {place}
@@ -173,7 +173,7 @@ function LatestNews({ news, game }) {
       <h2 className="mb-1 text-sm font-bold">Latest news</h2>
       <ul>
         {news.map((story) => (
-          <li key={story._id} className="border-t border-[#EEF1EF] py-3 first:border-t-0">
+          <li key={story._id} className="border-t border-line-soft py-3 first:border-t-0">
             {story.tag && <span className="block text-xs font-bold text-brand">{story.tag}</span>}
             {story.url ? (
               <a

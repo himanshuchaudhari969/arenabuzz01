@@ -57,11 +57,11 @@ function VideoCard({ video, game }) {
   const meta = [game.name, video.tournament?.name, formatDay(video.publishedAt)].filter(Boolean).join(" · ");
   const body = (
     <>
-      <span className="relative flex aspect-video items-center justify-center bg-[#26302B]">
+      <span className="relative flex aspect-video items-center justify-center bg-night-card">
         {video.thumbnail && <Image src={video.thumbnail} alt="" fill unoptimized className="object-cover" />}
         <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true" className="relative">
-          <circle cx="24" cy="24" r="23" fill="#fff" fillOpacity="0.9" />
-          <path d="M19 15l14 9-14 9z" fill="#18201C" />
+          <circle cx="24" cy="24" r="23" className="fill-white" fillOpacity="0.9" />
+          <path d="M19 15l14 9-14 9z" className="fill-ink" />
         </svg>
         <span className="absolute right-2 bottom-2 rounded bg-black px-1.5 py-0.5 text-xs font-semibold text-white">
           {formatDuration(video.durationSeconds)}

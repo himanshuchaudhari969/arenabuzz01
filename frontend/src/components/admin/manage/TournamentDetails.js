@@ -68,7 +68,7 @@ export default function TournamentDetails({ data, reload }) {
               defaultValue={tournament.pointsTable.join(", ")}
               readOnly={pointsTableLocked}
               required
-              className={`${inputClass} ${pointsTableLocked ? "bg-[#F2F4F3] text-muted" : ""}`}
+              className={`${inputClass} ${pointsTableLocked ? "bg-page text-muted" : ""}`}
             />
           </FormField>
         </div>

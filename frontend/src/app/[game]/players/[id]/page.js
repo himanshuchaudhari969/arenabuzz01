@@ -46,10 +46,10 @@ async function PlayerProfile({ game, id }) {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-6 px-4 py-7 sm:px-6">
           <Avatar name={player.ign} photo={player.photo} size={112} dark />
           <div className="flex-[1_1_260px]">
-            <p className="text-[13px] font-semibold text-[#B9C6BF]">
+            <p className="text-[13px] font-semibold text-night-muted">
               {game.name} · {player.role} ·{" "}
               {player.team ? (
-                <Link href={`/${game.slug}/teams/${player.team._id}`} className="text-[#7FE0B5] hover:underline">
+                <Link href={`/${game.slug}/teams/${player.team._id}`} className="text-night-link hover:underline">
                   {player.team.name}
                 </Link>
               ) : (
@@ -57,14 +57,14 @@ async function PlayerProfile({ game, id }) {
               )}
             </p>
             <h1 className="mt-1 text-[34px] font-extrabold">{player.ign}</h1>
-            <p className="text-[15px] text-[#B9C6BF]">
+            <p className="text-[15px] text-night-muted">
               {[player.realName, player.hometown && `${player.hometown}, India`].filter(Boolean).join(" · ")}
             </p>
           </div>
           <dl className="grid flex-[1_1_360px] grid-cols-2 gap-3 sm:grid-cols-4">
             {tiles.map((tile) => (
-              <div key={tile.label} className="rounded-[10px] bg-[#26302B] px-4 py-3">
-                <dt className="text-xs text-[#B9C6BF]">{tile.label}</dt>
+              <div key={tile.label} className="rounded-[10px] bg-night-card px-4 py-3">
+                <dt className="text-xs text-night-muted">{tile.label}</dt>
                 <dd className="text-[22px] font-extrabold">{tile.value}</dd>
               </div>
             ))}
@@ -77,7 +77,7 @@ async function PlayerProfile({ game, id }) {
           <Card title="Biodata">
             <dl>
               {bio.map(([label, value]) => (
-                <div key={label} className="flex justify-between gap-3 border-t border-[#EEF1EF] py-2.5 text-sm">
+                <div key={label} className="flex justify-between gap-3 border-t border-line-soft py-2.5 text-sm">
                   <dt className="text-muted">{label}</dt>
                   <dd className="text-right font-semibold">{value}</dd>
                 </div>
@@ -89,7 +89,7 @@ async function PlayerProfile({ game, id }) {
         <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-5">
           <Card title="Esports career" note="Teams played for">
             {career.map((entry) => (
-              <div key={`${entry.team._id}-${entry.from}`} className="flex gap-4 border-t border-[#EEF1EF] py-3">
+              <div key={`${entry.team._id}-${entry.from}`} className="flex gap-4 border-t border-line-soft py-3">
                 <span className="w-28 shrink-0 text-[13px] font-semibold text-muted">
                   {formatYear(entry.from)} – {entry.to ? formatYear(entry.to) : "now"}
                 </span>
@@ -121,7 +121,7 @@ async function PlayerProfile({ game, id }) {
                   </thead>
                   <tbody>
                     {player.tournamentHistory.map((row) => (
-                      <tr key={row.tournament._id} className="border-t border-[#EEF1EF]">
+                      <tr key={row.tournament._id} className="border-t border-line-soft">
                         <td className="py-2.5 font-semibold">
                           <Link href={`/${game.slug}/tournaments/${row.tournament._id}`} className="hover:text-brand">
                             {row.tournament.name}

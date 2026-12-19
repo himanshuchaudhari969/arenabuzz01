@@ -10,7 +10,7 @@ export default function TopFraggers({ players, game }) {
         <Link
           key={row.player._id}
           href={`/${game.slug}/players/${row.player._id}`}
-          className="flex items-center gap-3 border-t border-[#EEF1EF] py-2 text-ink hover:text-brand"
+          className="flex items-center gap-3 border-t border-line-soft py-2 text-ink hover:text-brand"
         >
           <Avatar name={row.player.ign} photo={row.player.photo} />
           <span className="flex-1">

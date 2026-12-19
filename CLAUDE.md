@@ -127,3 +127,4 @@ The helmet, chicken and Booyah images are game assets owned by Krafton and Garen
 - Commit small and often, with clear messages (`feat: live match points table`).
 - Responsive: every page must work on a phone. Wide tables scroll inside their box.
 - Accessible: real buttons and links, alt text on images, good contrast.
+- Colors: never write `#hex` in a component. Use a token class (`bg-brand-soft`, `text-ink-soft`); add a new shade to `frontend/src/app/globals.css` first.

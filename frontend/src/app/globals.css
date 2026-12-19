@@ -9,6 +9,30 @@
   --color-muted: #5b6660;
   --color-live: #d92d20;
   --color-line: #e1e6e3;
+
+  /* Extra shades. Name a new colour here instead of writing #hex in a component. */
+  --color-line-soft: #eef1ef; /* row dividers and quiet chips */
+  --color-field-line: #dce2de; /* form input border */
+  --color-skeleton: #e4e9e6; /* loading placeholders */
+  --color-row-hover: #f7f9f8; /* table row on hover */
+  --color-row-active: #f1faf5; /* open or winning row */
+  --color-row-detail: #f6faf8; /* expanded player rows */
+  --color-brand-soft: #ddefe6; /* light green chips and placeholders */
+  --color-brand-tint: #cde8da; /* featured news picture placeholder */
+  --color-ink-soft: #3e4a44; /* secondary body text */
+  --color-muted-light: #6b7570; /* eliminated team text */
+  --color-live-soft: #fde8e7; /* eliminated badge background */
+  --color-live-pale: #fdecea; /* admin warning chip */
+  --color-live-dark: #b42318; /* eliminated badge text */
+  --color-night-card: #26302b; /* dark cards on dark headers */
+  --color-night-hover: #2e3933; /* dark card on hover */
+  --color-night-chip: #3a4640; /* avatar on dark */
+  --color-night-muted: #b9c6bf; /* muted text on dark */
+  --color-night-mint: #bfe6d3; /* green-tinted text on dark */
+  --color-night-mint-light: #d7f5e8; /* light green text on dark */
+  --color-night-link: #7fe0b5; /* links on dark */
+  --color-live-dot: #ff5a4e; /* LIVE dot on dark */
+  --color-gold: #f5c451; /* winner label on dark */
   --radius-card: 12px;
   --font-sans: var(--font-inter);
 }

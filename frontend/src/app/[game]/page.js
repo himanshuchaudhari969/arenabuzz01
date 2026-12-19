@@ -39,7 +39,7 @@ async function HomeContent({ game }) {
       <LiveUpdates game={game.code} fallbackSeconds={featured ? 20 : 0} />
       <section className="border-b border-line bg-white">
         <div className="mx-auto max-w-6xl px-4 pt-3.5 pb-4.5 sm:px-6">
-          <h2 className="mb-3 text-[13px] font-bold text-[#3E4A44]">{game.name} matches</h2>
+          <h2 className="mb-3 text-[13px] font-bold text-ink-soft">{game.name} matches</h2>
           {strip.length === 0 ? (
             <p className="text-sm text-muted">No matches yet.</p>
           ) : (
@@ -84,13 +84,13 @@ async function FeaturedLive({ matchId, game }) {
     <section className="overflow-hidden rounded-card border border-line bg-white">
       <div className="bg-ink px-6 py-5 text-white">
         <p className="flex items-center gap-2 text-xs font-bold tracking-wider">
-          <span className="h-2 w-2 rounded-full bg-[#FF5A4E]" aria-hidden="true" />
+          <span className="h-2 w-2 rounded-full bg-live-dot" aria-hidden="true" />
           LIVE · {game.name.toUpperCase()} · {match.tournament.name.toUpperCase()} · {match.stage?.name.toUpperCase()}
         </p>
         <h1 className="mt-2 mb-1 text-[26px] font-extrabold">
           Match {match.number} · {match.map}
         </h1>
-        <p className="text-sm text-[#B9C6BF]">
+        <p className="text-sm text-night-muted">
           Zone phase {match.zonePhase} · {match.teamsAlive} teams alive · {match.playersAlive} players alive
         </p>
       </div>
@@ -111,7 +111,7 @@ async function FeaturedLive({ matchId, game }) {
             {match.table.slice(0, 5).map((row) => (
               <tr
                 key={row.team._id}
-                className={`border-t border-[#EEF1EF] ${row.aliveCount === 0 ? "text-[#6B7570]" : ""}`}
+                className={`border-t border-line-soft ${row.aliveCount === 0 ? "text-muted-light" : ""}`}
               >
                 <td className="py-2.5">{row.rank}</td>
                 <td className="font-semibold">{row.team.name}</td>

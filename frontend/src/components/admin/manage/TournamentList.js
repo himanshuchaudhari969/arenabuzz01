@@ -44,7 +44,7 @@ export default function TournamentList() {
         <ul className="mt-4 overflow-hidden rounded-card border border-line bg-white">
           {tournaments.length === 0 && <li className="px-4 py-4 text-sm text-muted">No tournaments yet.</li>}
           {tournaments.map((t) => (
-            <li key={t._id} className="flex flex-wrap items-center gap-3 border-t border-[#EEF1EF] px-4 py-3 first:border-t-0">
+            <li key={t._id} className="flex flex-wrap items-center gap-3 border-t border-line-soft px-4 py-3 first:border-t-0">
               <span className="flex-1">
                 <span className="flex items-center gap-2 font-bold">
                   {t.name} <StatusBadge status={t.status} />

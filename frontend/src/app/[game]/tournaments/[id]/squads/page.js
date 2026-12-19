@@ -69,7 +69,7 @@ function SquadCard({ team, rank, game }) {
       </Link>
       <ul className="mt-3">
         {team.players.map((player) => (
-          <li key={player._id} className="border-t border-[#EEF1EF]">
+          <li key={player._id} className="border-t border-line-soft">
             <Link
               href={`/${game.slug}/players/${player._id}`}
               className="flex items-center gap-3 py-2 text-sm hover:text-brand"
