@@ -1,0 +1,105 @@
+import { HttpError, parseId, parseInteger } from "./http.js";
+import { optionalText, pick, requiredDate, requiredText } from "./manageInput.js";
+
+// Checks the admin's tournament and match-schedule forms before any database call.
+
+const badRequest = (message) => new HttpError(400, message);
+
+function pointsTable(value) {
+  const ok =
+    Array.isArray(value) &&
+    value.length >= 1 &&
+    value.length <= 32 &&
+    value.every((points) => Number.isInteger(points) && points >= 0 && points <= 100);
+  if (!ok) throw badRequest("pointsTable must be 1 to 32 whole numbers from 0 to 100");
+  return value;
+}
+
+function stages(value) {
+  if (!Array.isArray(value) || value.length === 0) throw badRequest("A tournament needs at least one stage");
+  if (value.length > 10) throw badRequest("A tournament can have at most 10 stages");
+  return value.map((row) => ({
+    ...(row?._id ? { _id: parseId(row._id, "stage id") } : {}),
+    name: requiredText(row?.name, "stage name", 40),
+  }));
+}
+
+// { name, startDate, endDate, prizePool?, pointsTable, stages: [{ _id?, name }] }
+export function parseTournamentInput(body, { partial }) {
+  const input = pick(
+    body,
+    {
+      name: (v, f) => requiredText(v, f, 80),
+      startDate: requiredDate,
+      endDate: requiredDate,
+      prizePool: (v, f) => optionalText(v, f, 40),
+      pointsTable,
+      stages,
+    },
+    partial,
+  );
+  if (input.startDate && input.endDate && input.endDate < input.startDate) {
+    throw badRequest("endDate cannot be before startDate");
+  }
+  return input;
+}
+
+function teamIdList(value) {
+  if (!Array.isArray(value) || value.length > 64) throw badRequest("teamIds must be a list of at most 64 teams");
+  const list = value.map((id) => parseId(id, "teamId"));
+  if (new Set(list).size !== list.length) throw badRequest("A team is listed twice");
+  return list;
+}
+
+// { teamIds: the series list, stages: [{ stageId, teamIds }] } (empty stage list = all series teams)
+export function parseTeamLists(body) {
+  const input = body ?? {};
+  if (!Array.isArray(input.stages)) throw badRequest("stages must be a list");
+  return {
+    teamIds: teamIdList(input.teamIds),
+    stages: input.stages.map((row) => ({
+      stageId: parseId(row?.stageId, "stageId"),
+      teamIds: teamIdList(row?.teamIds),
+    })),
+  };
+}
+
+function dateTime(value, name) {
+  const date = typeof value === "string" ? new Date(value) : null;
+  if (!date || Number.isNaN(date.getTime())) throw badRequest(`${name} must be a date and time`);
+  return date;
+}
+
+function maps(value) {
+  if (!Array.isArray(value) || value.length < 1 || value.length > 10) {
+    throw badRequest("maps must be 1 to 10 map names");
+  }
+  return value.map((map) => requiredText(map, "map", 30));
+}
+
+// "Schedule many matches": { stageId, count, firstNumber, firstStart, gapMinutes, maps }
+export function parseSchedule(body) {
+  const input = body ?? {};
+  return {
+    stageId: parseId(input.stageId, "stageId"),
+    count: parseInteger(input.count, "count", { min: 1, max: 30 }),
+    firstNumber: parseInteger(input.firstNumber, "firstNumber", { min: 1, max: 999 }),
+    firstStart: dateTime(input.firstStart, "firstStart"),
+    gapMinutes: parseInteger(input.gapMinutes, "gapMinutes", { min: 0, max: 600 }),
+    maps: maps(input.maps),
+  };
+}
+
+// Edit one upcoming match. teamIds: [] = all the stage's teams.
+export function parseMatchEdit(body) {
+  return pick(
+    body,
+    {
+      number: (v, f) => parseInteger(v, f, { min: 1, max: 999 }),
+      map: (v, f) => requiredText(v, f, 30),
+      startTime: dateTime,
+      teamIds: teamIdList,
+    },
+    true,
+  );
+}
