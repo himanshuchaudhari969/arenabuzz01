@@ -5,6 +5,11 @@ import {
   transferPlayer,
   updatePlayer,
 } from "../services/manage/playerAdmin.js";
+import {
+  deleteScheduledMatch,
+  scheduleMatches,
+  updateScheduledMatch,
+} from "../services/manage/matchAdmin.js";
 import { createTeam, deleteTeam, updateTeam } from "../services/manage/teamAdmin.js";
 import {
   completeTournament,
@@ -16,7 +21,12 @@ import {
 } from "../services/manage/tournamentAdmin.js";
 import { HttpError, parseGameCode, parseId } from "../utils/http.js";
 import { parsePlayerInput, parseSquad, parseTeamInput } from "../utils/manageInput.js";
-import { parseTeamLists, parseTournamentInput } from "../utils/tournamentInput.js";
+import {
+  parseMatchEdit,
+  parseSchedule,
+  parseTeamLists,
+  parseTournamentInput,
+} from "../utils/tournamentInput.js";
 
 // Admin routes for managing teams and players. Mounted inside the admin router,
 // after the login check, so every route here needs a token.
@@ -97,6 +107,22 @@ export function createManageRouter() {
 
   router.delete("/tournaments/:id", async (req, res) => {
     res.json(await deleteTournament(parseId(req.params.id)));
+  });
+
+  // Matches: schedule many at once; edit or delete one until it starts.
+  // (PATCH /matches/:id stays the live "zone phase" route in admin.js.)
+  router.post("/tournaments/:id/matches", async (req, res) => {
+    const tournamentId = parseId(req.params.id);
+    res.status(201).json(await scheduleMatches(tournamentId, parseSchedule(req.body)));
+  });
+
+  router.patch("/matches/:id/schedule", async (req, res) => {
+    const matchId = parseId(req.params.id);
+    res.json(await updateScheduledMatch(matchId, parseMatchEdit(req.body)));
+  });
+
+  router.delete("/matches/:id", async (req, res) => {
+    res.json(await deleteScheduledMatch(parseId(req.params.id)));
   });
 
   return router;

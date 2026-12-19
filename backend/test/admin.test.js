@@ -162,3 +162,18 @@ test("tournament admin: needs a token and checks input before saving", async () 
   const noChampion = await call(`/api/admin/tournaments/${MATCH}/complete`, { method: "POST", auth: token, body: {} });
   assert.deepEqual(noChampion, { status: 400, body: { error: "championTeamId is not a valid id" } });
 });
+
+test("match schedule admin: checks input before saving", async () => {
+  const badCount = await call(`/api/admin/tournaments/${MATCH}/matches`, {
+    method: "POST",
+    auth: token,
+    body: { stageId: MATCH, count: 0, firstNumber: 1, firstStart: "2026-12-21T12:30:00.000Z", gapMinutes: 45, maps: ["Erangel"] },
+  });
+  assert.deepEqual(badCount, { status: 400, body: { error: "count must be a whole number from 1 to 30" } });
+
+  const badId = await call("/api/admin/matches/bad/schedule", { method: "PATCH", auth: token, body: {} });
+  assert.deepEqual(badId, { status: 400, body: { error: "id is not a valid id" } });
+
+  const noToken = await call(`/api/admin/matches/${MATCH}`, { method: "DELETE" });
+  assert.equal(noToken.status, 401);
+});
