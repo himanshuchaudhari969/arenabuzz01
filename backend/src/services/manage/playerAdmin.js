@@ -1,0 +1,103 @@
+import { Game, KillEvent, Match, MatchPlayerStat, Player, Team } from "../../models/index.js";
+import { HttpError, notFound } from "../../utils/http.js";
+import { findGameByCode } from "../gameService.js";
+import { assertIgnsFree } from "./lookups.js";
+import {
+  checkStarterLimit,
+  playerDeleteBlock,
+  setOpenRole,
+  transferCareer,
+} from "./rosterRules.js";
+
+// Creating, editing, moving and deleting players from the admin panel.
+
+const conflict = (message) => new HttpError(409, message);
+
+async function findPlayer(playerId) {
+  const player = await Player.findById(playerId).lean();
+  if (!player) throw notFound("Player");
+  return player;
+}
+
+// The team a player is joining: it must exist, be in the same game and have room for a starter.
+async function teamToJoin(teamId, gameId, { playerId, role }) {
+  const team = await Team.findById(teamId).lean();
+  if (!team) throw notFound("Team");
+  if (!team.gameId.equals(gameId)) throw new HttpError(400, "That team is in another game");
+  const teamPlayers = await Player.find({ teamId }).select("role").lean();
+  const block = checkStarterLimit({ teamName: team.name, teamPlayers, playerId, role });
+  if (block) throw conflict(block);
+  return team;
+}
+
+// Squads are locked while a match is live, so its players cannot move or change role.
+async function assertNotInLiveMatch(player) {
+  const matchIds = await MatchPlayerStat.distinct("matchId", { playerId: player._id });
+  if (await Match.exists({ _id: { $in: matchIds }, status: "live" })) {
+    throw conflict(`${player.ign} is playing a live match. Try again after it finishes.`);
+  }
+}
+
+// teamId null = a free agent.
+export async function createPlayer(gameCode, input, teamId) {
+  const game = await findGameByCode(gameCode);
+  await assertIgnsFree(game, [input.ign]);
+  const now = new Date();
+  const careerHistory = [];
+  if (teamId) {
+    await teamToJoin(teamId, game._id, { playerId: null, role: input.role });
+    careerHistory.push({ teamId, role: input.role, from: now, to: null });
+  }
+  const player = await Player.create({ ...input, gameId: game._id, teamId, careerHistory });
+  return player.toObject();
+}
+
+export async function updatePlayer(playerId, changes) {
+  const player = await findPlayer(playerId);
+  const game = await Game.findById(player.gameId).lean();
+  if (changes.ign && changes.ign !== player.ign) await assertIgnsFree(game, [changes.ign], player._id);
+
+  const update = { ...changes };
+  if (changes.role && changes.role !== player.role) {
+    await assertNotInLiveMatch(player);
+    if (player.teamId) await teamToJoin(player.teamId, player.gameId, { playerId, role: changes.role });
+    update.careerHistory = setOpenRole(player.careerHistory, changes.role);
+  }
+  return Player.findByIdAndUpdate(playerId, update, { returnDocument: "after", runValidators: true }).lean();
+}
+
+// Move to another team, or release (teamId null). Past matches keep the old team.
+export async function transferPlayer(playerId, teamId) {
+  const player = await findPlayer(playerId);
+  if (teamId === null && !player.teamId) throw conflict(`${player.ign} is already a free agent`);
+  await assertNotInLiveMatch(player);
+  if (teamId && player.teamId?.equals(teamId)) {
+    const team = await Team.findById(teamId).select("name").lean();
+    throw conflict(`${player.ign} is already in ${team.name}`);
+  }
+  if (teamId) await teamToJoin(teamId, player.gameId, { playerId: null, role: player.role });
+  const careerHistory = transferCareer(player.careerHistory, {
+    toTeamId: teamId,
+    role: player.role,
+    now: new Date(),
+  });
+  return Player.findByIdAndUpdate(
+    playerId,
+    { teamId, careerHistory },
+    { returnDocument: "after", runValidators: true },
+  ).lean();
+}
+
+// Only a player who never played a match can be deleted.
+export async function deletePlayer(playerId) {
+  const player = await findPlayer(playerId);
+  await assertNotInLiveMatch(player);
+  const [statCount, killCount] = await Promise.all([
+    MatchPlayerStat.countDocuments({ playerId }),
+    KillEvent.countDocuments({ $or: [{ killerId: playerId }, { victimId: playerId }] }),
+  ]);
+  const block = playerDeleteBlock({ ign: player.ign, statCount, killCount });
+  if (block) throw conflict(block);
+  await Player.deleteOne({ _id: playerId });
+  return { deleted: true };
+}

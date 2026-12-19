@@ -1,0 +1,53 @@
+import { PLAYER_ROLES } from "./roles";
+import FormField, { dateInputValue, inputClass } from "./FormField";
+
+// The profile inputs shared by the new-player form and the player page.
+export default function PlayerFields({ player = {} }) {
+  return (
+    <section className="grid gap-4 rounded-card border border-line bg-white p-5 sm:grid-cols-2">
+      <FormField label="IGN (in-game name)">
+        <input name="ign" required maxLength={30} defaultValue={player.ign ?? ""} className={inputClass} />
+      </FormField>
+      <FormField label="Role">
+        <select name="role" defaultValue={player.role ?? "Assaulter"} className={inputClass}>
+          {PLAYER_ROLES.map((role) => (
+            <option key={role}>{role}</option>
+          ))}
+        </select>
+      </FormField>
+      <FormField label="Real name">
+        <input name="realName" defaultValue={player.realName ?? ""} className={inputClass} />
+      </FormField>
+      <FormField label="Photo link" hint="Optional. https://… or /images/…">
+        <input name="photo" defaultValue={player.photo ?? ""} className={inputClass} />
+      </FormField>
+      <FormField label="Date of birth">
+        <input name="dateOfBirth" type="date" defaultValue={dateInputValue(player.dateOfBirth)} className={inputClass} />
+      </FormField>
+      <FormField label="Hometown">
+        <input name="hometown" defaultValue={player.hometown ?? ""} className={inputClass} />
+      </FormField>
+      <FormField label="Device">
+        <input name="device" defaultValue={player.device ?? ""} className={inputClass} />
+      </FormField>
+      <FormField label="Pro debut">
+        <input name="proDebut" type="date" defaultValue={dateInputValue(player.proDebut)} className={inputClass} />
+      </FormField>
+    </section>
+  );
+}
+
+// Reads the PlayerFields inputs from a submitted form. Empty dates go as null.
+export function readPlayerFields(form) {
+  const text = (name) => String(form.get(name) ?? "");
+  return {
+    ign: text("ign"),
+    role: text("role"),
+    realName: text("realName"),
+    photo: text("photo"),
+    dateOfBirth: text("dateOfBirth") || null,
+    hometown: text("hometown"),
+    device: text("device"),
+    proDebut: text("proDebut") || null,
+  };
+}

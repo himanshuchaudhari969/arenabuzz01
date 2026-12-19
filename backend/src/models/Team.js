@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { requiredRef } from "./fields.js";
+import { requiredRef, webUrl } from "./fields.js";
 
 const achievementSchema = new mongoose.Schema(
   {
@@ -15,7 +15,7 @@ const teamSchema = new mongoose.Schema(
     gameId: requiredRef("Game"),
     name: { type: String, required: true, trim: true },
     shortName: { type: String, required: true, uppercase: true, maxlength: 4 },
-    logo: { type: String, default: "" },
+    logo: webUrl,
     country: { type: String, default: "India" },
     foundedYear: Number,
     achievements: [achievementSchema],

@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
 import { requireAdmin } from "../middleware/requireAdmin.js";
+import { createManageRouter } from "./manage.js";
 import { isAdminConfigured, login } from "../services/authService.js";
 import {
   finishMatch,
@@ -62,6 +63,9 @@ export function createAdminRouter(admin) {
 
   // Everything below needs a token.
   router.use(requireAdmin(admin));
+
+  // Teams and players (the "Manage" section).
+  router.use(createManageRouter());
 
   router.get("/me", (req, res) => {
     res.json({ username: req.admin.sub });

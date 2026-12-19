@@ -134,6 +134,7 @@ function addTeams(docs, game, gameId, daysFromNow) {
 
       docs.players.push({
         _id: playerId,
+        gameId,
         teamId,
         ign,
         realName: `Sample Player ${sample + 1}`,

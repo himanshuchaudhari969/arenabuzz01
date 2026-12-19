@@ -67,7 +67,7 @@ async function SearchResults({ game, search }) {
                   <PlayerLink player={player} game={game} />
                 </td>
                 <td>
-                  <TeamLink team={player.team} game={game} />
+                  {player.team ? <TeamLink team={player.team} game={game} /> : <span className="text-muted">Free agent</span>}
                 </td>
                 <td className="text-muted">{player.role}</td>
               </tr>

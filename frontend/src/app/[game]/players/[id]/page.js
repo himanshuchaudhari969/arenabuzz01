@@ -36,7 +36,7 @@ async function PlayerProfile({ game, id }) {
     ["Role", player.role],
     ["Device", player.device],
     ["Pro debut", player.proDebut && formatMonthYear(player.proDebut)],
-    ["Current team", player.team.name],
+    ["Current team", player.team?.name ?? "Free agent"],
   ].filter(([, value]) => value);
   const career = [...player.careerHistory].sort((a, b) => new Date(b.from) - new Date(a.from));
 
@@ -48,9 +48,13 @@ async function PlayerProfile({ game, id }) {
           <div className="flex-[1_1_260px]">
             <p className="text-[13px] font-semibold text-[#B9C6BF]">
               {game.name} · {player.role} ·{" "}
-              <Link href={`/${game.slug}/teams/${player.team._id}`} className="text-[#7FE0B5] hover:underline">
-                {player.team.name}
-              </Link>
+              {player.team ? (
+                <Link href={`/${game.slug}/teams/${player.team._id}`} className="text-[#7FE0B5] hover:underline">
+                  {player.team.name}
+                </Link>
+              ) : (
+                "Free agent"
+              )}
             </p>
             <h1 className="mt-1 text-[34px] font-extrabold">{player.ign}</h1>
             <p className="text-[15px] text-[#B9C6BF]">
