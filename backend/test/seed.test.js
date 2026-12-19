@@ -101,3 +101,11 @@ test("sample news and videos belong to a game and never say WWCD", () => {
     assert.ok(docs.tournaments.some((t) => t._id === video.tournamentId && t.gameId === video.gameId));
   }
 });
+
+test("every player has the gameId of its team", () => {
+  for (const player of docs.players) {
+    const team = docs.teams.find((t) => t._id === player.teamId);
+    assert.ok(team, `team of ${player.ign}`);
+    assert.equal(player.gameId, team.gameId);
+  }
+});

@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { requiredRef } from "./fields.js";
+import { optionalRef, requiredRef, webUrl } from "./fields.js";
 
 const careerSchema = new mongoose.Schema(
   {
@@ -13,7 +13,8 @@ const careerSchema = new mongoose.Schema(
 
 const playerSchema = new mongoose.Schema(
   {
-    teamId: requiredRef("Team"),
+    gameId: requiredRef("Game"),
+    teamId: optionalRef("Team"), // null = free agent (no team right now)
     ign: { type: String, required: true, trim: true }, // in-game name
     realName: { type: String, default: "" },
     role: {
@@ -21,7 +22,7 @@ const playerSchema = new mongoose.Schema(
       enum: ["IGL", "Assaulter", "Support", "Sniper", "Substitute"],
       required: true,
     },
-    photo: { type: String, default: "" },
+    photo: webUrl,
     dateOfBirth: Date,
     hometown: { type: String, default: "" },
     device: { type: String, default: "" },
@@ -32,5 +33,6 @@ const playerSchema = new mongoose.Schema(
 );
 
 playerSchema.index({ teamId: 1 });
+playerSchema.index({ gameId: 1, ign: 1 });
 
 export default mongoose.model("Player", playerSchema);
