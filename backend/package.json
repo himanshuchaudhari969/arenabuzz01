@@ -11,6 +11,7 @@
     "seed": "node src/seed/index.js",
     "seed:content": "node src/seed/content.js",
     "create-admin": "node src/scripts/createAdmin.js",
+    "adapter": "node src/adapters/youtube/run.js",
     "test": "node --test"
   },
   "engines": {
@@ -24,7 +25,8 @@
     "express-rate-limit": "^8.7.6",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.13.6",
-    "socket.io": "^4.8.4"
+    "socket.io": "^4.8.4",
+    "tesseract.js": "^6.0.1"
   },
   "devDependencies": {
     "socket.io-client": "^4.8.4"
