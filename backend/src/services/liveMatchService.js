@@ -19,6 +19,7 @@ import {
 import { findMatch, getKillFeed, getMatch } from "./matchService.js";
 import { pickMvp } from "./matchTable.js";
 import { announceMatchChange } from "../realtime/matchEvents.js";
+import { checkStartable, resolveMatchTeamIds } from "./manage/tournamentRules.js";
 
 // Every live write goes through this file. The admin panel calls it today; a future
 // data API would call the same functions from an adapter in src/adapters/.
@@ -88,35 +89,49 @@ async function rebuildMatch(match, source) {
   ]);
 }
 
-// upcoming → live. Adds every team of the tournament with up to 4 non-substitute players.
+// upcoming → live. Adds the match's teams (match → stage → tournament list), each with
+// up to 4 non-substitute players. Refuses if a team has no such player.
 export async function startMatch(matchId, source) {
+  const planned = await findMatch(matchId); // 404 if it does not exist
+  if (planned.status !== "upcoming") throw conflict("Only an upcoming match can be started");
+  const tournament = await Tournament.findById(planned.tournamentId).lean();
+  const stage = tournament.stages.find((s) => s._id.equals(planned.stageId));
+  const teamIds = resolveMatchTeamIds({ match: planned, stage, tournament });
+
+  const [teams, players] = await Promise.all([
+    Team.find({ _id: { $in: teamIds } }).select("name").lean(),
+    Player.find({ teamId: { $in: teamIds }, role: { $ne: "Substitute" } })
+      .sort({ createdAt: 1, _id: 1 })
+      .lean(),
+  ]);
+  const playersByTeam = groupBy(players, (player) => player.teamId);
+  const startError = checkStartable({
+    teams: teams.map((team) => ({
+      _id: team._id,
+      name: team.name,
+      starterCount: playersByTeam.get(String(team._id))?.length ?? 0,
+    })),
+  });
+  if (startError) throw conflict(startError);
+
   const match = await Match.findOneAndUpdate(
     { _id: matchId, status: "upcoming" },
     { status: "live", startTime: new Date(), zonePhase: 1, actionSeq: 0, source },
     { returnDocument: "after" },
   ).lean();
-  if (!match) {
-    await findMatch(matchId); // 404 if it does not exist
-    throw conflict("Only an upcoming match can be started");
-  }
+  if (!match) throw conflict("Only an upcoming match can be started");
 
-  const tournament = await Tournament.findById(match.tournamentId).select("teamIds").lean();
-  const players = await Player.find({
-    teamId: { $in: tournament.teamIds },
-    role: { $ne: "Substitute" },
-  })
-    .sort({ createdAt: 1, _id: 1 })
-    .lean();
-  const playersByTeam = groupBy(players, (player) => player.teamId);
-
-  await MatchTeamStat.insertMany(tournament.teamIds.map((teamId) => ({ matchId, teamId, source })));
+  const playing = teams.map((team) => team._id);
+  await MatchTeamStat.insertMany(playing.map((teamId) => ({ matchId, teamId, source })));
   await MatchPlayerStat.insertMany(
-    tournament.teamIds.flatMap((teamId) =>
+    playing.flatMap((teamId) =>
       (playersByTeam.get(String(teamId)) ?? [])
         .slice(0, SQUAD_SIZE)
         .map((player) => ({ matchId, playerId: player._id, teamId, source })),
     ),
   );
+  // The first match to start makes the tournament "ongoing".
+  await Tournament.updateOne({ _id: tournament._id, status: "upcoming" }, { status: "ongoing" });
   return afterChange(matchId);
 }
 

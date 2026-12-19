@@ -1,6 +1,7 @@
 import { Match, MatchPlayerStat, MatchTeamStat, Player, Team, Tournament } from "../models/index.js";
 import { HttpError, notFound } from "../utils/http.js";
 import { buildStandings } from "./standings.js";
+import { stageTeamIds } from "./manage/tournamentRules.js";
 import { PLAYER_FIELDS, TEAM_FIELDS } from "./selects.js";
 
 const byOrder = (stages) => [...stages].sort((a, b) => a.order - b.order);
@@ -85,7 +86,8 @@ export async function getStandings(tournamentId, stageId = null) {
     .lean();
   const stats = await MatchTeamStat.find({ matchId: { $in: matches.map((m) => m._id) } }).lean();
 
-  const teamIds = new Set([...tournament.teamIds, ...stats.map((s) => s.teamId)].map(String));
+  // The stage's teams (or all the tournament's), plus any team that played in it.
+  const teamIds = new Set([...stageTeamIds(stage, tournament), ...stats.map((s) => s.teamId)].map(String));
   const teams = await Team.find({ _id: { $in: [...teamIds] } }).select(TEAM_FIELDS).lean();
 
   return {
