@@ -148,6 +148,29 @@ Every form shows the backend's error message next to the button and keeps what w
 2. **Tournaments + Matches:** tournament create/edit (stages, points table with lock, teams, status, champion and achievement), auto `ongoing` on first match start, bulk schedule, edit/delete upcoming matches.
 3. **News & Videos:** forms, `News.tournamentId`, and a "Latest news" box on the tournament's overall table page.
 
+## Part 2 update: teams per stage (2026-12-19)
+
+The owner wants tables that work like real BGMI and Free Fire events: for example 24 teams in the League Stage, 16 in the Semi Finals, the top 16 in a Grand Finals played over 3 days. Each stage has its own overall table, as it does today. The owner picked **a team list per stage** over one list for the whole series.
+
+**Data**
+- Each stage gets `teamIds` (optional). Empty means "all the tournament's teams", so the existing data keeps working with no migration.
+- The tournament's `teamIds` stays as the series' full team list (Squads tab, team pages). A team added to a stage is also added to the series list if it is not on it yet.
+- Each match gets optional `teamIds`. Empty means "all the stage's teams". This covers a League Stage where 24 teams play in groups and each match has only some of them (for example groups A+B). Choosing the teams of a match is done by hand; automatic group rotation is out of scope.
+
+**Rules**
+- `startMatch` takes the match's teams, else the stage's teams, else the tournament's teams. It refuses to start with fewer than 2 teams, or with a team that has no players who are not Substitutes. (Today it would start a team with no players.)
+- A stage's teams and a match's teams can be changed until that match or stage has a live or finished match. After that, teams can still be **added** to the stage. A team that has played in the stage cannot be removed from it.
+- A stage's overall table lists the stage's teams (else the tournament's teams), plus any team that has match stats in that stage. Today it lists all of the tournament's teams.
+- Only teams of the tournament's game can be added. A team can be in only one list once (no duplicates).
+
+**Admin pages**
+- The tournament page's **Teams** tab shows the series list and, per stage, a checklist of teams: "League Stage (24) · Semi Finals (16) · Grand Finals (16)". A "Copy from stage" button fills a stage from another stage's list, so the top 16 can be picked from the League list.
+- The match edit form (upcoming matches only) shows the teams that will play. They are ticked by default from the stage, and any can be unticked.
+- A Grand Finals over 3 days is scheduled with bulk schedule once per day (for example 6 matches from 18:00 on each day, first numbers 1, 7, 13).
+
+**Live match control with 16 teams**
+- All 16 teams must fit on one screen with no scrolling on a 1366×768 laptop or larger. The team cards get a more compact layout when a match has more than 12 teams.
+
 ## Testing
 
 - Pure rule functions (like `liveRules.js`) with unit tests: transfer/career, starter limit, delete guards, points-table lock, bulk schedule numbering and times.
