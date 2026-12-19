@@ -1,4 +1,4 @@
-import { Match, MatchPlayerStat, Player, Team, Tournament } from "../models/index.js";
+import { Match, MatchPlayerStat, Player, Tournament } from "../models/index.js";
 import { groupBy } from "../utils/groupBy.js";
 import { notFound } from "../utils/http.js";
 import { summarizePlayerStats } from "./playerStats.js";
@@ -7,10 +7,10 @@ import { getStandings } from "./tournamentService.js";
 
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-// Players of a game or a team, optionally filtered by in-game name.
+// Players of a game (free agents too) or of one team, optionally filtered by in-game name.
+// A free agent has team: null.
 export async function listPlayers({ gameId, teamId, search, limit }) {
-  const teamIds = teamId ? [teamId] : await Team.distinct("_id", { gameId });
-  const filter = { teamId: { $in: teamIds } };
+  const filter = teamId ? { teamId } : { gameId };
   if (search) filter.ign = { $regex: escapeRegex(search), $options: "i" };
 
   const players = await Player.find(filter)
@@ -24,11 +24,8 @@ export async function listPlayers({ gameId, teamId, search, limit }) {
 
 export async function getPlayer(playerId) {
   const player = await Player.findById(playerId)
-    .populate({
-      path: "teamId",
-      select: `${TEAM_FIELDS} gameId`,
-      populate: { path: "gameId", select: "code name" },
-    })
+    .populate("gameId", "code name")
+    .populate("teamId", TEAM_FIELDS)
     .populate("careerHistory.teamId", TEAM_FIELDS)
     .lean();
   if (!player) throw notFound("Player");
@@ -68,16 +65,15 @@ export async function getPlayer(playerId) {
     }),
   );
 
-  const { teamId: team, careerHistory, ...bio } = player;
-  const { gameId: game, ...teamInfo } = team;
+  const { teamId: team, gameId: game, careerHistory, ...bio } = player;
   return {
     ...bio,
-    team: teamInfo,
+    team, // null = free agent
     game,
-    careerHistory: careerHistory.map(({ teamId: careerTeam, ...entry }) => ({
-      ...entry,
-      team: careerTeam,
-    })),
+    // A team that was deleted later has no page any more, so its entry is left out.
+    careerHistory: careerHistory
+      .filter((entry) => entry.teamId)
+      .map(({ teamId: careerTeam, ...entry }) => ({ ...entry, team: careerTeam })),
     stats: summarizePlayerStats(stats),
     tournamentHistory,
   };
