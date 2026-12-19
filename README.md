@@ -162,6 +162,7 @@ Live data is entered by one admin at `/admin`.
    - **Matches:** schedule many matches at once (stage, how many, first number, first start, gap, maps in turn). An upcoming match can be edited (number, map, time, which teams play) or deleted.
    - **Finish:** pick the champion and complete the series (the champion team gets a "Champion" achievement), or delete a series that never started.
    - The series becomes "ongoing" by itself when its first match starts. A match will not start if one of its teams has no players who are not Substitutes.
+8. **News & Videos** (`/admin/content`): add, edit or delete news stories and videos for each game. Images, thumbnails and story/video links are web links (`https://…` or `/images/…`). A story or video can belong to a tournament of the same game; that tournament's overall table page shows its 3 latest stories. A "Featured" story is shown big at the top of the News page. Video length is typed as `12:05`.
 
 ## Deployment
 
@@ -191,7 +192,7 @@ All routes start with `/api`. `game` is `BGMI` or `FREE_FIRE`.
 | `GET /teams/:id` | Team profile with recent matches |
 | `GET /players?game=&search=` or `?teamId=` | Players |
 | `GET /players/:id` | Player profile: biodata, career, tournament history |
-| `GET /news?game=&limit=` | News, featured story first |
+| `GET /news?game=&limit=` (`&tournamentId=` for one tournament) | News, featured story first |
 | `GET /videos?game=&category=&limit=` | Videos: `highlights`, `full-match` or `interview` |
 | `POST /admin/login` | Admin token (all other `/admin` routes need it) |
 | `POST /admin/matches/:id/start` · `/kills` · `/placements` · `/undo` · `/finish` | Live match control |
@@ -206,6 +207,8 @@ All routes start with `/api`. `game` is `BGMI` or `FREE_FIRE`.
 | `POST /admin/tournaments/:id/complete` | Complete with `{ championTeamId }` |
 | `POST /admin/tournaments/:id/matches` | Schedule many matches at once |
 | `PATCH /admin/matches/:id/schedule` · `DELETE /admin/matches/:id` | Edit or delete an upcoming match |
+| `POST /admin/news` · `GET` / `PATCH` / `DELETE /admin/news/:id` | Add, read, edit, delete a news story (optional `tournamentId`) |
+| `POST /admin/videos` · `GET` / `PATCH` / `DELETE /admin/videos/:id` | Add, read, edit, delete a video |
 
 ## Checks
 
