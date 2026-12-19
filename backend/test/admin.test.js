@@ -121,3 +121,23 @@ test("team admin: needs a token and checks input before saving", async () => {
   });
   assert.equal((await call("/api/admin/teams/abc", { method: "DELETE", auth: token })).status, 400);
 });
+
+test("player admin: checks ids and input before saving", async () => {
+  const transfer = (id, body) =>
+    call(`/api/admin/players/${id}/transfer`, { method: "POST", body, auth: token });
+  assert.deepEqual(await transfer("not-an-id", { teamId: null }), {
+    status: 400,
+    body: { error: "id is not a valid id" },
+  });
+  assert.deepEqual(await transfer(MATCH, { teamId: 5 }), {
+    status: 400,
+    body: { error: "teamId is not a valid id" },
+  });
+  const create = await call("/api/admin/players", {
+    method: "POST",
+    body: { game: "BGMI", ign: "", role: "IGL" },
+    auth: token,
+  });
+  assert.deepEqual(create, { status: 400, body: { error: "ign is required" } });
+  assert.equal((await call("/api/admin/players/abc", { method: "PATCH", body: {}, auth: token })).status, 400);
+});
