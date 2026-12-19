@@ -67,11 +67,13 @@ export async function getTournamentAdmin(tournamentId) {
     suggestedChampionId = standings.rows[0]?.team._id ?? null;
   }
 
+  // Data saved before stages and matches had team lists has no teamIds field (lean skips defaults).
   const { gameId: game, ...rest } = tournament;
+  const stages = rest.stages.map((stage) => ({ ...stage, teamIds: stage.teamIds ?? [] }));
   return {
-    tournament: { ...rest, game, stages: [...rest.stages].sort((a, b) => a.order - b.order) },
+    tournament: { ...rest, game, stages: stages.sort((a, b) => a.order - b.order) },
     teams: teams.map((team) => ({ ...team, starterCount: startersByTeam.get(String(team._id))?.length ?? 0 })),
-    matches,
+    matches: matches.map((match) => ({ ...match, teamIds: match.teamIds ?? [] })),
     startedStageIds,
     playedTeamIdsByStage: played,
     pointsTableLocked: startedStageIds.length > 0,
