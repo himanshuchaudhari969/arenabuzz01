@@ -8,7 +8,7 @@ import TeamLogo from "@/components/ui/TeamLogo";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { apiGet } from "@/lib/api";
 import { gameOrNotFound, getOrNotFound } from "@/lib/data";
-import { ordinal } from "@/lib/format";
+import { formatDateTime, ordinal } from "@/lib/format";
 
 // Overall points table: all finished matches of one stage added together.
 // The stage comes from ?stage=<stageId>; without it the backend picks the latest started stage.
@@ -35,9 +35,10 @@ async function OverallTable({ game, id, stageId }) {
   }
 
   const stageQuery = typeof stageId === "string" ? `?stageId=${encodeURIComponent(stageId)}` : "";
-  const [standings, { matches }] = await Promise.all([
+  const [standings, { matches }, { news }] = await Promise.all([
     getOrNotFound(`/tournaments/${id}/standings${stageQuery}`),
     apiGet(`/matches?game=${game.code}&tournamentId=${id}&limit=100`),
+    apiGet(`/news?game=${game.code}&tournamentId=${id}&limit=3`),
   ]);
 
   const stage = standings.stage;
@@ -119,6 +120,7 @@ async function OverallTable({ game, id, stageId }) {
         </section>
 
         <PointsLegend pointsTable={tournament.pointsTable} />
+        <LatestNews news={news} game={game} />
       </div>
     </>
   );
@@ -159,6 +161,39 @@ function PointsLegend({ pointsTable }) {
           .join(" · ")}
         {` · ${ordinal(lastWithPoints + 2)}+ 0`}
       </p>
+    </section>
+  );
+}
+
+// Up to 3 newest stories linked to this tournament. Hidden when there are none.
+function LatestNews({ news, game }) {
+  if (news.length === 0) return null;
+  return (
+    <section className="mt-5 rounded-card border border-line bg-white px-5 py-4 sm:px-6">
+      <h2 className="mb-1 text-sm font-bold">Latest news</h2>
+      <ul>
+        {news.map((story) => (
+          <li key={story._id} className="border-t border-[#EEF1EF] py-3 first:border-t-0">
+            {story.tag && <span className="block text-xs font-bold text-brand">{story.tag}</span>}
+            {story.url ? (
+              <a
+                href={story.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block leading-snug font-bold hover:text-brand"
+              >
+                {story.title}
+              </a>
+            ) : (
+              <span className="block leading-snug font-bold">{story.title}</span>
+            )}
+            <span className="block text-xs text-muted">{formatDateTime(story.publishedAt)}</span>
+          </li>
+        ))}
+      </ul>
+      <Link href={`/${game.slug}/news`} className="mt-1 inline-block text-[13px] font-semibold text-brand">
+        All {game.name} news →
+      </Link>
     </section>
   );
 }
