@@ -37,8 +37,8 @@ export default function MatchPointsTable({ rows, game, isLive, limit }) {
             return (
               <Fragment key={row.team._id}>
                 <tr
-                  className={`border-t border-[#EEF1EF] ${isOut ? "text-[#6B7570]" : ""} ${
-                    isOpen || isWinner ? "bg-[#F1FAF5]" : ""
+                  className={`border-t border-line-soft ${isOut ? "text-muted-light" : ""} ${
+                    isOpen || isWinner ? "bg-row-active" : ""
                   }`}
                 >
                   <td className="py-1">{row.rank}</td>
@@ -60,7 +60,7 @@ export default function MatchPointsTable({ rows, game, isLive, limit }) {
                     {isLive ? (
                       <Helmets alive={row.aliveCount} total={row.players.length || 4} />
                     ) : (
-                      <span className="text-[#3E4A44]">{row.placement ? ordinal(row.placement) : "—"}</span>
+                      <span className="text-ink-soft">{row.placement ? ordinal(row.placement) : "—"}</span>
                     )}
                   </td>
                   <td className="text-right">{row.finishPts}</td>
@@ -68,7 +68,7 @@ export default function MatchPointsTable({ rows, game, isLive, limit }) {
                   <td className="text-right font-extrabold">{row.totalPts}</td>
                 </tr>
                 {isOpen && (
-                  <tr className="bg-[#F6FAF8]">
+                  <tr className="bg-row-detail">
                     <td />
                     <td colSpan={columns - 1} className="pt-1 pb-3.5">
                       <PlayerCards players={row.players} game={game} isLive={isLive} />
@@ -91,14 +91,14 @@ function PlayerCards({ players, game, isLive }) {
         <Link
           key={line.player._id}
           href={`/${game.slug}/players/${line.player._id}`}
-          className="block rounded-lg border border-[#DCE2DE] bg-white px-3 py-2.5 text-ink hover:border-brand"
+          className="block rounded-lg border border-field-line bg-white px-3 py-2.5 text-ink hover:border-brand"
         >
           <div className="flex items-center justify-between gap-2">
             <span className="font-bold">{line.player.ign}</span>
             {isLive && (
               <span
                 className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
-                  line.alive ? "bg-[#DDEFE6] text-brand" : "bg-[#FDE8E7] text-[#B42318]"
+                  line.alive ? "bg-brand-soft text-brand" : "bg-live-soft text-live-dark"
                 }`}
               >
                 {line.alive ? "Alive" : "Eliminated"}

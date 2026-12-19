@@ -28,7 +28,7 @@ export default function StandingsMini({ standings, game, limit = 8 }) {
         </thead>
         <tbody>
           {rows.slice(0, limit).map((row) => (
-            <tr key={row.team._id} className="border-t border-[#EEF1EF]">
+            <tr key={row.team._id} className="border-t border-line-soft">
               <td className="py-2 text-muted">{row.rank}</td>
               <td className="font-semibold">
                 <Link href={`/${game.slug}/teams/${row.team._id}`} className="hover:text-brand">

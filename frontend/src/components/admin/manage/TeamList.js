@@ -52,7 +52,7 @@ export default function TeamList() {
         <ul className="mt-4 overflow-hidden rounded-card border border-line bg-white">
           {shown.length === 0 && <li className="px-4 py-4 text-sm text-muted">No teams found.</li>}
           {shown.map((team) => (
-            <li key={team._id} className="flex items-center gap-3 border-t border-[#EEF1EF] px-4 py-3 first:border-t-0">
+            <li key={team._id} className="flex items-center gap-3 border-t border-line-soft px-4 py-3 first:border-t-0">
               <span className="flex h-9 w-12 items-center justify-center rounded-lg bg-ink text-xs font-extrabold text-white">
                 {team.shortName}
               </span>

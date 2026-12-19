@@ -1,6 +1,6 @@
 // Grey placeholder boxes shown while data loads.
 export function SkeletonBox({ className = "h-40" }) {
-  return <div aria-hidden="true" className={`animate-pulse rounded-card bg-[#E4E9E6] motion-reduce:animate-none ${className}`} />;
+  return <div aria-hidden="true" className={`animate-pulse rounded-card bg-skeleton motion-reduce:animate-none ${className}`} />;
 }
 
 export function PageSkeleton() {

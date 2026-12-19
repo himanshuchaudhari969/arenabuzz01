@@ -7,7 +7,7 @@ export default function KillFeed({ events }) {
       {events.length === 0 && <p className="text-sm text-muted">No kills yet.</p>}
       <ol>
         {events.map((event) => (
-          <li key={event._id} className="flex gap-2.5 border-t border-[#EEF1EF] py-2 text-[13px]">
+          <li key={event._id} className="flex gap-2.5 border-t border-line-soft py-2 text-[13px]">
             <span className="w-10 shrink-0 text-muted">{formatMatchTime(event.time)}</span>
             <span>
               {event.killer ? (

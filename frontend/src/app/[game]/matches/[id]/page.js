@@ -61,7 +61,7 @@ function LiveMatch({ match, feed, game }) {
       <section className="bg-ink text-white">
         <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
           <p className="flex items-center gap-2 text-xs font-bold tracking-wider">
-            <span className="h-2 w-2 rounded-full bg-[#FF5A4E]" aria-hidden="true" />
+            <span className="h-2 w-2 rounded-full bg-live-dot" aria-hidden="true" />
             LIVE · {titleLine(game, match)}
           </p>
           <h1 className="mt-2 mb-4 text-3xl font-extrabold">
@@ -69,8 +69,8 @@ function LiveMatch({ match, feed, game }) {
           </h1>
           <dl className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3">
             {stats.map((stat) => (
-              <div key={stat.label} className="rounded-[10px] bg-[#26302B] px-4 py-3">
-                <dt className="text-xs text-[#B9C6BF]">{stat.label}</dt>
+              <div key={stat.label} className="rounded-[10px] bg-night-card px-4 py-3">
+                <dt className="text-xs text-night-muted">{stat.label}</dt>
                 <dd className="mt-0.5 text-[22px] font-extrabold">{stat.value}</dd>
               </div>
             ))}
@@ -134,10 +134,10 @@ function MatchResult({ match, game }) {
       <section className="bg-ink text-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-stretch gap-6 px-4 py-6 sm:px-6">
           <div className="flex-[1_1_420px]">
-            <span className="inline-block rounded-full bg-[#26302B] px-2.5 py-1 text-xs font-extrabold tracking-wider text-[#BFE6D3]">
+            <span className="inline-block rounded-full bg-night-card px-2.5 py-1 text-xs font-extrabold tracking-wider text-night-mint">
               RESULT
             </span>
-            <p className="mt-2.5 text-[13px] font-semibold text-[#B9C6BF]">{titleLine(game, match)}</p>
+            <p className="mt-2.5 text-[13px] font-semibold text-night-muted">{titleLine(game, match)}</p>
             <h1 className="mt-1 mb-4 text-3xl font-extrabold">
               Match {match.number} · {match.map}
             </h1>
@@ -145,13 +145,13 @@ function MatchResult({ match, game }) {
               <div className="flex items-center gap-4 rounded-card bg-brand px-5 py-4">
                 <WinnerBadge game={game} className="h-[53px] w-20 shrink-0" />
                 <div>
-                  <p className="text-xs font-bold tracking-wider text-[#D7F5E8]">WINNER</p>
+                  <p className="text-xs font-bold tracking-wider text-night-mint-light">WINNER</p>
                   <p className="text-2xl font-extrabold">
                     <Link href={`/${game.slug}/teams/${winner.team._id}`} className="text-white hover:underline">
                       {winner.team.name}
                     </Link>
                   </p>
-                  <p className="text-sm text-[#D7F5E8]">
+                  <p className="text-sm text-night-mint-light">
                     {winner.totalPts} pts · {winner.finishPts} finishes · {winner.positionPts} position pts
                   </p>
                 </div>
@@ -162,13 +162,13 @@ function MatchResult({ match, game }) {
           {mvp && (
             <Link
               href={`/${game.slug}/players/${mvp.player._id}`}
-              className="flex flex-[1_1_380px] items-center gap-5 rounded-card bg-[#26302B] px-5 py-4 text-white hover:bg-[#2E3933]"
+              className="flex flex-[1_1_380px] items-center gap-5 rounded-card bg-night-card px-5 py-4 text-white hover:bg-night-hover"
             >
               <Avatar name={mvp.player.ign} photo={mvp.player.photo} size={128} dark rounded="rounded-xl" />
               <div>
-                <p className="text-xs font-extrabold tracking-wider text-[#F5C451]">MATCH MVP</p>
+                <p className="text-xs font-extrabold tracking-wider text-gold">MATCH MVP</p>
                 <p className="my-0.5 text-[26px] font-extrabold">{mvp.player.ign}</p>
-                <p className="mb-2.5 text-sm text-[#B9C6BF]">
+                <p className="mb-2.5 text-sm text-night-muted">
                   {mvp.team?.name} · {mvp.player.role}
                 </p>
                 <dl className="flex flex-wrap gap-5">
@@ -178,7 +178,7 @@ function MatchResult({ match, game }) {
                     ["Knocks", mvp.knocks],
                   ].map(([label, value]) => (
                     <div key={label} className="flex flex-col-reverse">
-                      <dt className="text-xs text-[#B9C6BF]">{label}</dt>
+                      <dt className="text-xs text-night-muted">{label}</dt>
                       <dd className="text-xl font-extrabold">{value ?? "—"}</dd>
                     </div>
                   ))}
@@ -213,11 +213,11 @@ function UpcomingMatch({ match, game }) {
     <>
       <section className="bg-ink text-white">
         <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-          <p className="text-xs font-bold tracking-wider text-[#B9C6BF]">UPCOMING · {titleLine(game, match)}</p>
+          <p className="text-xs font-bold tracking-wider text-night-muted">UPCOMING · {titleLine(game, match)}</p>
           <h1 className="mt-2 text-3xl font-extrabold">
             Match {match.number} · {match.map}
           </h1>
-          <p className="mt-2 text-[#B9C6BF]">Starts {formatDateTime(match.startTime)}</p>
+          <p className="mt-2 text-night-muted">Starts {formatDateTime(match.startTime)}</p>
         </div>
       </section>
       <MatchTabs game={game} match={match} showSchedule />

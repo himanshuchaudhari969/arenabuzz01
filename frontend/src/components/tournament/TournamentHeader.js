@@ -15,11 +15,11 @@ export default function TournamentHeader({ tournament, game, active }) {
     <>
       <section className="bg-ink text-white">
         <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-          <p className="text-xs font-bold tracking-wider text-[#B9C6BF]">
+          <p className="text-xs font-bold tracking-wider text-night-muted">
             {game.name.toUpperCase()} · {STATUS_LABEL[tournament.status].toUpperCase()}
           </p>
           <h1 className="mt-2 text-3xl font-extrabold">{tournament.name}</h1>
-          <p className="mt-1 text-sm text-[#B9C6BF]">
+          <p className="mt-1 text-sm text-night-muted">
             {formatDateRange(tournament.startDate, tournament.endDate)} · {tournament.teams.length} teams
             {tournament.prizePool && ` · Prize pool ${tournament.prizePool}`}
           </p>

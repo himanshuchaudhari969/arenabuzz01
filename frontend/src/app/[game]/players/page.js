@@ -30,7 +30,7 @@ function Players({ game, search }) {
           defaultValue={search}
           aria-label={`Search ${game.name} players`}
           placeholder="Search by in-game name"
-          className="h-11 min-w-0 flex-1 rounded-lg border border-[#DCE2DE] bg-white px-3 text-sm outline-none focus:border-brand"
+          className="h-11 min-w-0 flex-1 rounded-lg border border-field-line bg-white px-3 text-sm outline-none focus:border-brand"
         />
         <button type="submit" className="h-11 rounded-lg bg-brand px-5 text-sm font-bold text-white hover:bg-brand-dark">
           Search
@@ -62,7 +62,7 @@ async function SearchResults({ game, search }) {
           </thead>
           <tbody>
             {players.map((player) => (
-              <tr key={player._id} className="border-t border-[#EEF1EF]">
+              <tr key={player._id} className="border-t border-line-soft">
                 <td className="py-2.5">
                   <PlayerLink player={player} game={game} />
                 </td>
@@ -110,7 +110,7 @@ async function Leaderboard({ game }) {
           </thead>
           <tbody>
             {players.map((row) => (
-              <tr key={row.player._id} className="border-t border-[#EEF1EF]">
+              <tr key={row.player._id} className="border-t border-line-soft">
                 <td className="py-2.5 text-muted">{row.rank}</td>
                 <td>
                   <PlayerLink player={row.player} game={game} />
@@ -151,7 +151,7 @@ function PlayerLink({ player, game }) {
 
 function TeamLink({ team, game }) {
   return (
-    <Link href={`/${game.slug}/teams/${team._id}`} className="text-[#3E4A44] hover:text-brand">
+    <Link href={`/${game.slug}/teams/${team._id}`} className="text-ink-soft hover:text-brand">
       {team.name}
     </Link>
   );

@@ -60,7 +60,7 @@ export function StageRows({ rows, onChange }) {
 
 export function StatusBadge({ status }) {
   const style = {
-    upcoming: "bg-[#EEF1EF] text-muted",
+    upcoming: "bg-line-soft text-muted",
     ongoing: "bg-brand text-white",
     completed: "bg-ink text-white",
   }[status];

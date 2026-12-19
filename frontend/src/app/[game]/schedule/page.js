@@ -48,10 +48,10 @@ async function Schedule({ game, showResults }) {
 
       {groupByDay(matches).map(({ day, items }) => (
         <section key={day} className="mb-5">
-          <h2 className="mb-2 text-[13px] font-bold text-[#3E4A44]">{day}</h2>
+          <h2 className="mb-2 text-[13px] font-bold text-ink-soft">{day}</h2>
           <ul className="overflow-hidden rounded-card border border-line bg-white">
             {items.map((match) => (
-              <li key={match._id} className="border-t border-[#EEF1EF] first:border-t-0">
+              <li key={match._id} className="border-t border-line-soft first:border-t-0">
                 {match.status === "finished" ? (
                   <ResultRow match={match} game={game} />
                 ) : (
@@ -85,7 +85,7 @@ function UpcomingRow({ match, game }) {
     return (
       <Link
         href={`/${game.slug}/matches/${match._id}`}
-        className="flex items-center gap-4 px-5 py-3.5 text-sm hover:bg-[#F7F9F8]"
+        className="flex items-center gap-4 px-5 py-3.5 text-sm hover:bg-row-hover"
       >
         <span className="w-16 shrink-0 text-xs font-bold text-live">● LIVE</span>
         <MatchTitle match={match} />
@@ -106,7 +106,7 @@ function ResultRow({ match, game }) {
   return (
     <Link
       href={`/${game.slug}/matches/${match._id}`}
-      className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5 text-sm hover:bg-[#F7F9F8]"
+      className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5 text-sm hover:bg-row-hover"
     >
       <MatchTitle match={match} />
       <span className="flex shrink-0 items-center gap-3">

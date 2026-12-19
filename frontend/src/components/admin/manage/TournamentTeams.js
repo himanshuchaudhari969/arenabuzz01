@@ -74,7 +74,7 @@ export default function TournamentTeams({ data, reload }) {
               />
               <span className="font-semibold">{team.name}</span>
               {team.starterCount === 0 && (
-                <span className="rounded bg-[#FDECEA] px-1.5 text-xs font-semibold text-live">0 starters</span>
+                <span className="rounded bg-live-pale px-1.5 text-xs font-semibold text-live">0 starters</span>
               )}
             </label>
           ))}

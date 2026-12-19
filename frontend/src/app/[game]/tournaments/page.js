@@ -40,7 +40,7 @@ async function Tournaments({ game }) {
         if (list.length === 0) return null;
         return (
           <section key={status} className="mb-7">
-            <h2 className="mb-3 text-[13px] font-bold tracking-wider text-[#3E4A44] uppercase">{title}</h2>
+            <h2 className="mb-3 text-[13px] font-bold tracking-wider text-ink-soft uppercase">{title}</h2>
             <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
               {list.map((t) => (
                 <TournamentCard
@@ -70,7 +70,7 @@ function TournamentCard({ tournament: t, liveMatch, game }) {
         {t.teamCount} teams · {t.stages.length} {t.stages.length === 1 ? "stage" : "stages"}
         {t.prizePool && ` · ${t.prizePool}`}
       </span>
-      <span className="mt-3 flex min-h-7 items-center gap-2 border-t border-[#EEF1EF] pt-3 text-[13px] font-semibold">
+      <span className="mt-3 flex min-h-7 items-center gap-2 border-t border-line-soft pt-3 text-[13px] font-semibold">
         <CardNote tournament={t} liveMatch={liveMatch} />
       </span>
     </Link>

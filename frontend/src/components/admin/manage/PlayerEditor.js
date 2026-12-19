@@ -159,7 +159,7 @@ export default function PlayerEditor() {
         {career.length === 0 && <p className="text-sm text-muted">No teams yet.</p>}
         <ul className="flex flex-col">
           {career.map((entry, i) => (
-            <li key={i} className="flex flex-wrap items-center gap-x-4 border-t border-[#EEF1EF] py-2 first:border-t-0">
+            <li key={i} className="flex flex-wrap items-center gap-x-4 border-t border-line-soft py-2 first:border-t-0">
               <span className="flex-1 font-semibold">{entry.team.name}</span>
               {entry.role && <span className="text-sm text-muted">{entry.role}</span>}
               <span className="text-sm text-muted">

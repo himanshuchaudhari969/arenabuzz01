@@ -168,7 +168,7 @@ function MatchRow({ match, stage, data, reload }) {
   }
 
   return (
-    <li className="border-t border-[#EEF1EF] py-2 first:border-t-0">
+    <li className="border-t border-line-soft py-2 first:border-t-0">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <span className="w-20 font-bold">Match {match.number}</span>
         <span className="text-sm">{match.map}</span>
@@ -227,7 +227,7 @@ function MatchEditForm({ match, stage, data, onDone, onCancel }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="mt-2 flex flex-col gap-3 rounded-lg bg-[#F2F4F3] p-3">
+    <form onSubmit={onSubmit} className="mt-2 flex flex-col gap-3 rounded-lg bg-page p-3">
       <div className="grid gap-3 sm:grid-cols-3">
         <FormField label="Number">
           <input name="number" type="number" min={1} max={999} defaultValue={match.number} required className={inputClass} />

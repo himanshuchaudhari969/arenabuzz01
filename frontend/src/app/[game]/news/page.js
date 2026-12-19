@@ -31,13 +31,13 @@ async function News({ game }) {
     <>
       {top && (
         <StoryLink story={top} className="mb-5 flex flex-wrap overflow-hidden">
-          <Picture story={top} className="min-h-60 flex-[1_1_420px] bg-[#CDE8DA]" />
+          <Picture story={top} className="min-h-60 flex-[1_1_420px] bg-brand-tint" />
           <span className="block flex-[1_1_360px] p-6">
             <span className="block text-xs font-bold text-brand uppercase">
               {game.name} · {top.tag}
             </span>
             <span className="my-2 block text-2xl leading-tight font-bold">{top.title}</span>
-            {top.summary && <span className="block text-[15px] leading-normal text-[#3E4A44]">{top.summary}</span>}
+            {top.summary && <span className="block text-[15px] leading-normal text-ink-soft">{top.summary}</span>}
             <span className="mt-3 block text-xs text-muted">{formatDateTime(top.publishedAt)}</span>
           </span>
         </StoryLink>
@@ -45,7 +45,7 @@ async function News({ game }) {
       <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4">
         {cards.map((story) => (
           <StoryLink key={story._id} story={story} className="block overflow-hidden">
-            <Picture story={story} className="h-[150px] bg-[#DDEFE6]" />
+            <Picture story={story} className="h-[150px] bg-brand-soft" />
             <span className="block px-4 py-3.5">
               <span className="block text-xs font-bold text-brand">{story.tag}</span>
               <span className="my-1 block text-base leading-snug font-bold">{story.title}</span>
