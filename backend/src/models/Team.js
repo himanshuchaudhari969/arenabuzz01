@@ -19,6 +19,10 @@ const teamSchema = new mongoose.Schema(
     country: { type: String, default: "India" },
     foundedYear: Number,
     achievements: [achievementSchema],
+    // An archived team no longer plays: it is hidden from the admin's team pickers,
+    // but its page, past matches and tables stay.
+    archived: { type: Boolean, default: false },
+    archivedAt: { type: Date, default: null },
   },
   { timestamps: true },
 );

@@ -24,6 +24,7 @@ async function teamToJoin(teamId, gameId, { playerId, role }) {
   const team = await Team.findById(teamId).lean();
   if (!team) throw notFound("Team");
   if (!team.gameId.equals(gameId)) throw new HttpError(400, "That team is in another game");
+  if (team.archived) throw conflict(`${team.name} is archived. Restore it first.`);
   const teamPlayers = await Player.find({ teamId }).select("role").lean();
   const block = checkStarterLimit({ teamName: team.name, teamPlayers, playerId, role });
   if (block) throw conflict(block);

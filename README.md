@@ -154,6 +154,7 @@ Live data is entered by one admin at `/admin`.
    - When one team is left, click **Mark winner**, then **Finish match**.
 4. **Damage entry:** after the match, type damage and knocks from the game's results screen.
 5. **Teams** (`/admin/teams`): add a team with up to 5 players in one form, edit its details and achievements, or delete a team that has no players, tournaments or match history.
+   - **Archive** a team that no longer plays: its players become free agents, and it leaves the team pickers (transfers, new players, tournament teams). Its page shows "Archived"; past matches and tables stay. A team in an upcoming or ongoing tournament cannot be archived. **Restore** brings it back.
 6. **Players** (`/admin/players`): add a player to a team or as a free agent, edit the profile, **Transfer** to another team or **Release**. The player's career list updates by itself. A player with match history cannot be deleted; release them instead.
    - A team can have at most 4 starters; the 5th player must be a Substitute.
    - An IGN can be used only once per game.
@@ -201,6 +202,7 @@ All routes start with `/api`. `game` is `BGMI` or `FREE_FIRE`.
 | `PATCH /admin/matches/:id` | Zone phase |
 | `PUT /admin/matches/:id/player-stats` | Damage and knocks after the match |
 | `POST /admin/teams` · `PATCH` / `DELETE /admin/teams/:id` | Add (with a quick squad), edit, delete a team |
+| `POST /admin/teams/:id/archive` · `/restore` | Archive (releases its players) or restore a team |
 | `POST /admin/players` · `PATCH` / `DELETE /admin/players/:id` | Add, edit, delete a player |
 | `POST /admin/players/:id/transfer` | `{ teamId }` moves the player, `{ teamId: null }` releases them |
 | `GET /admin/tournaments/:id` | Everything the tournament page needs (stages with team lists, matches, who played) |

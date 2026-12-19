@@ -17,6 +17,8 @@ export default function TeamEditor() {
   const [achievements, setAchievements] = useState([]);
   const [error, setError] = useState(null);
   const [saved, setSaved] = useState(false);
+  const [notice, setNotice] = useState(null); // archive / restore result
+  const [archiveError, setArchiveError] = useState(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -69,6 +71,29 @@ export default function TeamEditor() {
     }
   }
 
+  async function onArchive() {
+    const names = team.players.map((p) => p.ign).join(", ");
+    const players = team.players.length > 0 ? ` Its players (${names}) become free agents.` : "";
+    if (!confirm(`Archive ${team.name}?${players}`)) return;
+    await changeArchive("archive", `${team.name} is archived.`);
+  }
+
+  // Archive or restore, then show the result. Archiving empties the squad.
+  async function changeArchive(action, doneMessage) {
+    setBusy(true);
+    setArchiveError(null);
+    setNotice(null);
+    try {
+      const updated = await request(`/admin/teams/${id}/${action}`, { method: "POST" });
+      setTeam((old) => ({ ...old, archived: updated.archived, players: updated.archived ? [] : old.players }));
+      setNotice(doneMessage);
+    } catch (actionError) {
+      setArchiveError(actionError.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function onDelete() {
     if (!confirm(`Delete ${team.name}? This cannot be undone.`)) return;
     setBusy(true);
@@ -96,6 +121,7 @@ export default function TeamEditor() {
         <Link href="/admin/teams" className="text-sm font-semibold text-brand">← All teams</Link>
         <h1 className="mt-1 text-2xl font-bold">
           {team.name} <span className="text-base font-semibold text-muted">· {team.game.name}</span>
+          {team.archived && <span className="ml-2 text-base font-semibold text-muted">· Archived</span>}
         </h1>
       </div>
 
@@ -150,9 +176,11 @@ export default function TeamEditor() {
       <section className="rounded-card border border-line bg-white p-5">
         <div className="mb-3 flex items-center">
           <h2 className="font-bold">Players ({team.players.length})</h2>
-          <Link href={`/admin/players/new?team=${team._id}&game=${team.game.code}`} className="ml-auto text-sm font-semibold text-brand">
-            + Add player
-          </Link>
+          {!team.archived && (
+            <Link href={`/admin/players/new?team=${team._id}&game=${team.game.code}`} className="ml-auto text-sm font-semibold text-brand">
+              + Add player
+            </Link>
+          )}
         </div>
         {team.players.length === 0 && <p className="text-sm text-muted">No players in this team.</p>}
         <ul className="flex flex-col">
@@ -164,6 +192,40 @@ export default function TeamEditor() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="rounded-card border border-line bg-white p-5">
+        <h2 className="font-bold">{team.archived ? "Archived team" : "Archive team"}</h2>
+        {team.archived ? (
+          <>
+            <p className="mb-3 text-sm text-muted">
+              This team is hidden from team pickers. Its page, past matches and tables stay. Restore it to add
+              players or enter it in a tournament again.
+            </p>
+            <button
+              type="button"
+              onClick={() => changeArchive("restore", `${team.name} is back.`)}
+              disabled={busy}
+              className={secondaryButton}
+            >
+              Restore team
+            </button>
+          </>
+        ) : (
+          <>
+            <p className="mb-3 text-sm text-muted">
+              For a team that no longer plays. Its players are released, and it leaves the team pickers. Past
+              matches and tables stay. Not possible while it is in an upcoming or ongoing tournament.
+            </p>
+            <button type="button" onClick={onArchive} disabled={busy} className={secondaryButton}>
+              Archive team
+            </button>
+          </>
+        )}
+        <div className="mt-3">
+          <FormError message={archiveError} />
+        </div>
+        {notice && <p role="status" className="mt-3 text-sm font-medium text-brand">{notice}</p>}
       </section>
 
       <section className="rounded-card border border-live/40 bg-white p-5">

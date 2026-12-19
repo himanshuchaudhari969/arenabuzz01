@@ -15,7 +15,7 @@ export async function listTeams({ gameId, tournamentId }) {
     filter = { _id: { $in: tournament.teamIds } };
   }
 
-  const teams = await Team.find(filter).select(TEAM_FIELDS).sort({ name: 1 }).lean();
+  const teams = await Team.find(filter).select(`${TEAM_FIELDS} archived`).sort({ name: 1 }).lean();
   const players = await Player.find({ teamId: { $in: teams.map((t) => t._id) } })
     .select(`${PLAYER_FIELDS} teamId`)
     .lean();

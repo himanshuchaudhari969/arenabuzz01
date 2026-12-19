@@ -54,3 +54,15 @@ export function teamDeleteBlock({ name, playerCount, tournamentCount, statCount 
   if (statCount > 0) return `${name} has match history, so it cannot be deleted.`;
   return null;
 }
+
+// A team leaves the site's pickers when archived. It must not be in a tournament that is still
+// to be played, because its matches would have no players.
+export function teamArchiveBlock({ name, archived, openTournamentNames }) {
+  if (archived) return `${name} is already archived`;
+  const count = openTournamentNames.length;
+  if (count === 0) return null;
+  const names = openTournamentNames.join(", ");
+  return count === 1
+    ? `${name} is in ${names}, which is not finished. Remove it there first, or wait until it ends.`
+    : `${name} is in ${names}, which are not finished. Remove it there first, or wait until they end.`;
+}

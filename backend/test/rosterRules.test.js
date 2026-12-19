@@ -7,6 +7,7 @@ import {
   MAX_STARTERS,
   playerDeleteBlock,
   setOpenRole,
+  teamArchiveBlock,
   teamDeleteBlock,
   transferCareer,
 } from "../src/services/manage/rosterRules.js";
@@ -80,4 +81,18 @@ test("players and teams with history cannot be deleted", () => {
     teamDeleteBlock({ ...team, statCount: 1 }),
     "Team Phoenix has match history, so it cannot be deleted.",
   );
+});
+
+test("a team in an unfinished tournament cannot be archived", () => {
+  const team = { name: "Apex Kings", archived: false, openTournamentNames: [] };
+  assert.equal(teamArchiveBlock(team), null);
+  assert.equal(
+    teamArchiveBlock({ ...team, openTournamentNames: ["Campus Cup", "Winter Cup"] }),
+    "Apex Kings is in Campus Cup, Winter Cup, which are not finished. Remove it there first, or wait until they end.",
+  );
+  assert.equal(
+    teamArchiveBlock({ ...team, openTournamentNames: ["Campus Cup"] }),
+    "Apex Kings is in Campus Cup, which is not finished. Remove it there first, or wait until it ends.",
+  );
+  assert.equal(teamArchiveBlock({ ...team, archived: true }), "Apex Kings is already archived");
 });

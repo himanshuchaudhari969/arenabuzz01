@@ -16,7 +16,13 @@ import {
   scheduleMatches,
   updateScheduledMatch,
 } from "../services/manage/matchAdmin.js";
-import { createTeam, deleteTeam, updateTeam } from "../services/manage/teamAdmin.js";
+import {
+  archiveTeam,
+  createTeam,
+  deleteTeam,
+  restoreTeam,
+  updateTeam,
+} from "../services/manage/teamAdmin.js";
 import {
   completeTournament,
   createTournament,
@@ -60,6 +66,15 @@ export function createManageRouter() {
 
   router.delete("/teams/:id", async (req, res) => {
     res.json(await deleteTeam(parseId(req.params.id)));
+  });
+
+  // Archive releases the team's players; restore brings the team back to the pickers.
+  router.post("/teams/:id/archive", async (req, res) => {
+    res.json(await archiveTeam(parseId(req.params.id)));
+  });
+
+  router.post("/teams/:id/restore", async (req, res) => {
+    res.json(await restoreTeam(parseId(req.params.id)));
   });
 
   // { game, teamId? (none = free agent), ign, role, realName?, photo?, dateOfBirth?, ... }
