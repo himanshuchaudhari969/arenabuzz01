@@ -6,8 +6,17 @@ import {
   updatePlayer,
 } from "../services/manage/playerAdmin.js";
 import { createTeam, deleteTeam, updateTeam } from "../services/manage/teamAdmin.js";
+import {
+  completeTournament,
+  createTournament,
+  deleteTournament,
+  getTournamentAdmin,
+  setTournamentTeams,
+  updateTournament,
+} from "../services/manage/tournamentAdmin.js";
 import { HttpError, parseGameCode, parseId } from "../utils/http.js";
 import { parsePlayerInput, parseSquad, parseTeamInput } from "../utils/manageInput.js";
+import { parseTeamLists, parseTournamentInput } from "../utils/tournamentInput.js";
 
 // Admin routes for managing teams and players. Mounted inside the admin router,
 // after the login check, so every route here needs a token.
@@ -56,6 +65,38 @@ export function createManageRouter() {
 
   router.delete("/players/:id", async (req, res) => {
     res.json(await deletePlayer(parseId(req.params.id)));
+  });
+
+  // Tournaments (series): details, stages, points table, teams per stage, champion.
+  router.get("/tournaments/:id", async (req, res) => {
+    res.json(await getTournamentAdmin(parseId(req.params.id)));
+  });
+
+  router.post("/tournaments", async (req, res) => {
+    const body = req.body ?? {};
+    const game = parseGameCode(body.game);
+    res.status(201).json(await createTournament(game, parseTournamentInput(body, { partial: false })));
+  });
+
+  router.patch("/tournaments/:id", async (req, res) => {
+    const tournamentId = parseId(req.params.id);
+    res.json(await updateTournament(tournamentId, parseTournamentInput(req.body, { partial: true })));
+  });
+
+  // { teamIds, stages: [{ stageId, teamIds }] } — an empty stage list means all series teams.
+  router.put("/tournaments/:id/teams", async (req, res) => {
+    const tournamentId = parseId(req.params.id);
+    res.json(await setTournamentTeams(tournamentId, parseTeamLists(req.body)));
+  });
+
+  router.post("/tournaments/:id/complete", async (req, res) => {
+    const tournamentId = parseId(req.params.id);
+    const championTeamId = parseId(req.body?.championTeamId, "championTeamId");
+    res.json(await completeTournament(tournamentId, championTeamId));
+  });
+
+  router.delete("/tournaments/:id", async (req, res) => {
+    res.json(await deleteTournament(parseId(req.params.id)));
   });
 
   return router;

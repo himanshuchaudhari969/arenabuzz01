@@ -1,0 +1,212 @@
+import mongoose from "mongoose";
+import { Match, MatchTeamStat, Player, Team, Tournament, Video } from "../../models/index.js";
+import { HttpError, notFound } from "../../utils/http.js";
+import { groupBy } from "../../utils/groupBy.js";
+import { findGameByCode } from "../gameService.js";
+import { getStandings } from "../tournamentService.js";
+import {
+  pointsTableChange,
+  stageChanges,
+  stageTeamIds,
+  teamRemovalBlock,
+  withChampionAchievement,
+} from "./tournamentRules.js";
+
+// Creating and editing tournaments (series) from the admin panel.
+
+const STARTED = { $in: ["live", "finished"] };
+const conflict = (message) => new HttpError(409, message);
+const ids = (list) => (list ?? []).map(String);
+
+async function findTournament(tournamentId) {
+  const tournament = await Tournament.findById(tournamentId).lean();
+  if (!tournament) throw notFound("Tournament");
+  return tournament;
+}
+
+// Stage errors: an unknown stage id is bad input, the rest are rules.
+function applyStageChanges(result) {
+  if (result.error) throw new HttpError(result.error.startsWith("Unknown stage") ? 400 : 409, result.error);
+  return result.stages;
+}
+
+// Teams that played, per stage, from the stats of started matches.
+async function playedTeamIdsByStage(tournamentId) {
+  const started = await Match.find({ tournamentId, status: STARTED }).select("stageId").lean();
+  const stats = await MatchTeamStat.find({ matchId: { $in: started.map((m) => m._id) } })
+    .select("matchId teamId")
+    .lean();
+  const stageOfMatch = new Map(started.map((m) => [String(m._id), String(m.stageId)]));
+  const byStage = {};
+  for (const stat of stats) {
+    const stageId = stageOfMatch.get(String(stat.matchId));
+    byStage[stageId] ??= [];
+    if (!byStage[stageId].includes(String(stat.teamId))) byStage[stageId].push(String(stat.teamId));
+  }
+  return byStage;
+}
+
+// Everything the admin tournament page needs in one call.
+export async function getTournamentAdmin(tournamentId) {
+  const tournament = await Tournament.findById(tournamentId).populate("gameId", "code name").lean();
+  if (!tournament) throw notFound("Tournament");
+  const gameId = tournament.gameId._id;
+
+  const [teams, starters, matches, played] = await Promise.all([
+    Team.find({ gameId }).select("name shortName logo").sort({ name: 1 }).lean(),
+    Player.find({ gameId, teamId: { $ne: null }, role: { $ne: "Substitute" } }).select("teamId").lean(),
+    Match.find({ tournamentId }).select("stageId number map startTime status teamIds").sort({ startTime: 1, number: 1 }).lean(),
+    playedTeamIdsByStage(tournamentId),
+  ]);
+  const startersByTeam = groupBy(starters, (p) => p.teamId);
+  const startedStageIds = [...new Set(matches.filter((m) => m.status !== "upcoming").map((m) => String(m.stageId)))];
+
+  let suggestedChampionId = null;
+  if (matches.some((m) => m.status === "finished")) {
+    const standings = await getStandings(tournamentId);
+    suggestedChampionId = standings.rows[0]?.team._id ?? null;
+  }
+
+  const { gameId: game, ...rest } = tournament;
+  return {
+    tournament: { ...rest, game, stages: [...rest.stages].sort((a, b) => a.order - b.order) },
+    teams: teams.map((team) => ({ ...team, starterCount: startersByTeam.get(String(team._id))?.length ?? 0 })),
+    matches,
+    startedStageIds,
+    playedTeamIdsByStage: played,
+    pointsTableLocked: startedStageIds.length > 0,
+    suggestedChampionId,
+  };
+}
+
+export async function createTournament(gameCode, input) {
+  const game = await findGameByCode(gameCode);
+  const stages = applyStageChanges(stageChanges({ current: [], next: input.stages, stageIdsWithMatches: [] }));
+  const tournament = await Tournament.create({
+    ...input,
+    gameId: game._id,
+    status: "upcoming",
+    stages: stages.map((stage) => ({ ...stage, teamIds: [] })),
+    teamIds: [],
+  });
+  return tournament.toObject();
+}
+
+// Details, points table (until a match starts) and stages (a stage with matches stays).
+export async function updateTournament(tournamentId, input) {
+  const tournament = await findTournament(tournamentId);
+  const changes = { ...input };
+
+  const startDate = input.startDate ?? tournament.startDate;
+  const endDate = input.endDate ?? tournament.endDate;
+  if (endDate < startDate) throw new HttpError(400, "endDate cannot be before startDate");
+
+  const started = Boolean(await Match.exists({ tournamentId, status: STARTED }));
+  const tableError = pointsTableChange({ current: tournament.pointsTable, next: input.pointsTable, started });
+  if (tableError) throw conflict(tableError);
+
+  if (input.stages) {
+    const stageIdsWithMatches = await Match.distinct("stageId", { tournamentId });
+    const stages = applyStageChanges(stageChanges({ current: tournament.stages, next: input.stages, stageIdsWithMatches }));
+    const oldById = new Map(tournament.stages.map((s) => [String(s._id), s]));
+    changes.stages = stages.map((stage) => ({
+      ...stage,
+      teamIds: stage._id ? (oldById.get(String(stage._id)).teamIds ?? []) : [],
+    }));
+  }
+  return Tournament.findByIdAndUpdate(tournamentId, changes, { returnDocument: "after", runValidators: true }).lean();
+}
+
+// lists: { teamIds (series), stages: [{ stageId, teamIds }] }. Stages not sent keep their list.
+// A team that played cannot be removed from the series or from a stage it played in.
+export async function setTournamentTeams(tournamentId, lists) {
+  const tournament = await findTournament(tournamentId);
+  const stageById = new Map(tournament.stages.map((s) => [String(s._id), s]));
+  const unknown = lists.stages.find((row) => !stageById.has(row.stageId));
+  if (unknown) throw new HttpError(400, "Unknown stage");
+
+  // The series list includes every team picked for a stage.
+  const series = [...new Set([...lists.teamIds, ...lists.stages.flatMap((row) => row.teamIds)])];
+  const inSeries = new Set(series);
+  const sentByStage = new Map(lists.stages.map((row) => [row.stageId, row.teamIds]));
+  const newStages = tournament.stages.map((stage) => ({
+    ...stage,
+    teamIds: (sentByStage.get(String(stage._id)) ?? ids(stage.teamIds)).filter((id) => inSeries.has(id)),
+  }));
+
+  const allIds = [...new Set([...series, ...ids(tournament.teamIds)])];
+  const teams = await Team.find({ _id: { $in: allIds } }).select("name gameId").lean();
+  const teamById = new Map(teams.map((t) => [String(t._id), t]));
+  const missing = series.find((id) => !teamById.has(id));
+  if (missing) throw notFound("Team");
+  if (series.some((id) => !teamById.get(id).gameId.equals(tournament.gameId))) {
+    throw new HttpError(400, "That team is in another game");
+  }
+  const teamNames = new Map(teams.map((t) => [String(t._id), t.name]));
+
+  const played = await playedTeamIdsByStage(tournamentId);
+  const seriesBlock = teamRemovalBlock({
+    before: tournament.teamIds,
+    after: series,
+    playedIds: Object.values(played).flat(),
+    teamNames,
+    where: tournament.name,
+  });
+  if (seriesBlock) throw conflict(seriesBlock);
+
+  const updated = { ...tournament, teamIds: series };
+  for (const stage of tournament.stages) {
+    const next = newStages.find((s) => s._id.equals(stage._id));
+    const block = teamRemovalBlock({
+      before: ids(stageTeamIds(stage, tournament)),
+      after: ids(stageTeamIds(next, updated)),
+      playedIds: played[String(stage._id)] ?? [],
+      teamNames,
+      where: stage.name,
+    });
+    if (block) throw conflict(block);
+  }
+
+  return Tournament.findByIdAndUpdate(
+    tournamentId,
+    { teamIds: series, stages: newStages },
+    { returnDocument: "after", runValidators: true },
+  ).lean();
+}
+
+// Marks the series completed and gives the champion team its achievement (once).
+export async function completeTournament(tournamentId, championTeamId) {
+  const tournament = await findTournament(tournamentId);
+  if (await Match.exists({ tournamentId, status: "live" })) {
+    throw conflict("A match is live. Finish it before completing the tournament.");
+  }
+  if (!ids(tournament.teamIds).includes(championTeamId)) {
+    throw new HttpError(400, "The champion must be one of the tournament's teams");
+  }
+  const team = await Team.findById(championTeamId).lean();
+  if (!team) throw notFound("Team");
+  const achievements = withChampionAchievement(team.achievements, {
+    event: tournament.name,
+    date: tournament.endDate,
+  });
+
+  await mongoose.connection.transaction(async (session) => {
+    await Tournament.updateOne({ _id: tournamentId }, { status: "completed", championTeamId }, { session });
+    await Team.updateOne({ _id: championTeamId }, { achievements }, { session });
+  });
+  return findTournament(tournamentId);
+}
+
+// Only a tournament with no started match can go; its upcoming matches go with it.
+export async function deleteTournament(tournamentId) {
+  const tournament = await findTournament(tournamentId);
+  if (await Match.exists({ tournamentId, status: STARTED })) {
+    throw conflict(`${tournament.name} has played matches, so it cannot be deleted`);
+  }
+  await mongoose.connection.transaction(async (session) => {
+    await Match.deleteMany({ tournamentId }, { session });
+    await Video.updateMany({ tournamentId }, { tournamentId: null }, { session });
+    await Tournament.deleteOne({ _id: tournamentId }, { session });
+  });
+  return { deleted: true };
+}

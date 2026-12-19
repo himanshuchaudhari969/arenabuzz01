@@ -141,3 +141,24 @@ test("player admin: checks ids and input before saving", async () => {
   assert.deepEqual(create, { status: 400, body: { error: "ign is required" } });
   assert.equal((await call("/api/admin/players/abc", { method: "PATCH", body: {}, auth: token })).status, 400);
 });
+
+test("tournament admin: needs a token and checks input before saving", async () => {
+  const noToken = await call("/api/admin/tournaments", { method: "POST", body: {} });
+  assert.equal(noToken.status, 401);
+
+  const badGame = await call("/api/admin/tournaments", { method: "POST", body: { game: "PUBG" }, auth: token });
+  assert.deepEqual(badGame, { status: 400, body: { error: "game must be one of: BGMI, FREE_FIRE" } });
+
+  const badDates = await call("/api/admin/tournaments", {
+    method: "POST",
+    auth: token,
+    body: { game: "BGMI", name: "X", startDate: "2026-12-21", endDate: "2026-12-20", pointsTable: [10], stages: [{ name: "F" }] },
+  });
+  assert.deepEqual(badDates, { status: 400, body: { error: "endDate cannot be before startDate" } });
+
+  const badId = await call("/api/admin/tournaments/bad-id/teams", { method: "PUT", auth: token, body: {} });
+  assert.deepEqual(badId, { status: 400, body: { error: "id is not a valid id" } });
+
+  const noChampion = await call(`/api/admin/tournaments/${MATCH}/complete`, { method: "POST", auth: token, body: {} });
+  assert.deepEqual(noChampion, { status: 400, body: { error: "championTeamId is not a valid id" } });
+});
