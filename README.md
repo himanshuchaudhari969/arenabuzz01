@@ -156,6 +156,12 @@ Live data is entered by one admin at `/admin`.
    - A team can have at most 4 starters; the 5th player must be a Substitute.
    - An IGN can be used only once per game.
    - Roster changes are blocked while the player's match is live.
+7. **Tournaments** (`/admin/tournaments`): create a series with its stages and position-points table, then use its sections:
+   - **Details:** name, dates, prize pool, stages (rename, reorder, add). The points table locks once the first match starts.
+   - **Teams:** the series' teams, and for each stage either all series teams or a chosen list (for example 24 in the League Stage, 16 in the Grand Finals). "Copy from" fills a stage from another stage. A team that played in a stage cannot be removed from it.
+   - **Matches:** schedule many matches at once (stage, how many, first number, first start, gap, maps in turn). An upcoming match can be edited (number, map, time, which teams play) or deleted.
+   - **Finish:** pick the champion and complete the series (the champion team gets a "Champion" achievement), or delete a series that never started.
+   - The series becomes "ongoing" by itself when its first match starts. A match will not start if one of its teams has no players who are not Substitutes.
 
 ## Deployment
 
@@ -194,6 +200,12 @@ All routes start with `/api`. `game` is `BGMI` or `FREE_FIRE`.
 | `POST /admin/teams` · `PATCH` / `DELETE /admin/teams/:id` | Add (with a quick squad), edit, delete a team |
 | `POST /admin/players` · `PATCH` / `DELETE /admin/players/:id` | Add, edit, delete a player |
 | `POST /admin/players/:id/transfer` | `{ teamId }` moves the player, `{ teamId: null }` releases them |
+| `GET /admin/tournaments/:id` | Everything the tournament page needs (stages with team lists, matches, who played) |
+| `POST /admin/tournaments` · `PATCH` / `DELETE /admin/tournaments/:id` | Create, edit (details, points table, stages), delete a series |
+| `PUT /admin/tournaments/:id/teams` | Series teams and each stage's teams |
+| `POST /admin/tournaments/:id/complete` | Complete with `{ championTeamId }` |
+| `POST /admin/tournaments/:id/matches` | Schedule many matches at once |
+| `PATCH /admin/matches/:id/schedule` · `DELETE /admin/matches/:id` | Edit or delete an upcoming match |
 
 ## Checks
 
@@ -202,7 +214,7 @@ cd backend && npm test
 cd frontend && npm run lint && npm run build
 ```
 
-The backend tests cover the scoring rules, table sorting, live match rules (kills, placements, undo), roster rules (starters, IGNs, transfers), the admin API, input validation, the seed data and the Socket.io rooms.
+The backend tests cover the scoring rules, table sorting, live match rules (kills, placements, undo), roster rules (starters, IGNs, transfers), tournament rules (stage teams, points-table lock, schedules), the admin API, input validation, the seed data and the Socket.io rooms.
 
 ## Credits
 
