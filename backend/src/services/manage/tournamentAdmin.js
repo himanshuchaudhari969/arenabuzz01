@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { Match, MatchTeamStat, Player, Team, Tournament, Video } from "../../models/index.js";
+import { Match, MatchTeamStat, News, Player, Team, Tournament, Video } from "../../models/index.js";
 import { HttpError, notFound } from "../../utils/http.js";
 import { groupBy } from "../../utils/groupBy.js";
 import { findGameByCode } from "../gameService.js";
@@ -208,6 +208,7 @@ export async function deleteTournament(tournamentId) {
   await mongoose.connection.transaction(async (session) => {
     await Match.deleteMany({ tournamentId }, { session });
     await Video.updateMany({ tournamentId }, { tournamentId: null }, { session });
+    await News.updateMany({ tournamentId }, { tournamentId: null }, { session });
     await Tournament.deleteOne({ _id: tournamentId }, { session });
   });
   return { deleted: true };

@@ -17,6 +17,12 @@ test("news and video urls must be http(s) or a site path", () => {
   assert.ok(new Video({ ...base, category: "shorts" }).validateSync()?.errors.category);
 });
 
+test("a news story may belong to a tournament", () => {
+  assert.equal(new News({ ...base, tournamentId: new mongoose.Types.ObjectId() }).validateSync(), undefined);
+  assert.equal(new News({ ...base }).tournamentId, null);
+  assert.ok(new News({ ...base, tournamentId: "x" }).validateSync()?.errors.tournamentId);
+});
+
 test("a player may have no team but must have a game", () => {
   const gameId = new mongoose.Types.ObjectId();
   assert.equal(new Player({ gameId, ign: "x", role: "IGL" }).validateSync(), undefined);

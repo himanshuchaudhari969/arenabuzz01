@@ -26,7 +26,7 @@ export function optionalText(value, name, max = 100) {
   return value.trim();
 }
 
-function link(value, name) {
+export function link(value, name) {
   const text = optionalText(value, name, 500);
   if (!isWebUrl(text)) throw badRequest(`${name} must start with http://, https:// or /`);
   return text;

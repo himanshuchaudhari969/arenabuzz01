@@ -7,7 +7,7 @@ const newId = () => new mongoose.Types.ObjectId();
 /**
  * Sample news and videos.
  * games:       [{ _id, code }]
- * tournaments: [{ _id, gameId, name }]  used to link videos to their tournament
+ * tournaments: [{ _id, gameId, name }]  used to link news and videos to their tournament
  */
 export function buildContent({ games, tournaments, now = new Date() }) {
   const news = [];
@@ -24,6 +24,7 @@ export function buildContent({ games, tournaments, now = new Date() }) {
       news.push({
         _id: newId(),
         gameId: game._id,
+        tournamentId: item.tournament ? tournamentId(item.tournament) : null,
         title: item.title,
         summary: item.summary ?? "",
         tag: item.tag,
