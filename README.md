@@ -214,7 +214,7 @@ All routes start with `/api`. `game` is `BGMI` or `FREE_FIRE`.
 
 ```bash
 cd backend && npm test
-cd frontend && npm run lint && npm run build
+cd frontend && npm test && npm run lint && npm run build
 ```
 
 The backend tests cover the scoring rules, table sorting, live match rules (kills, placements, undo), roster rules (starters, IGNs, transfers), tournament rules (stage teams, points-table lock, schedules), the admin API, input validation, the seed data and the Socket.io rooms.

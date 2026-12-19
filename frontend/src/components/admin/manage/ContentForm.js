@@ -8,6 +8,7 @@ import AdminGameSwitch, { ADMIN_GAMES } from "./AdminGameSwitch";
 import { CONTENT_KINDS, VIDEO_CATEGORIES } from "./contentKinds";
 import { formatDurationInput, parseDuration } from "./duration";
 import FormField, { FormError, dangerButton, inputClass, primaryButton, secondaryButton } from "./FormField";
+import { needsSavedOption, tournamentLinkToSend } from "./tournamentLink";
 import useGameTournaments from "./useGameTournaments";
 
 // "2026-12-19T13:00:00.000Z" → "2026-12-19T18:30" in the browser's time, for <input type="datetime-local">.
@@ -56,7 +57,7 @@ export default function ContentForm({ kind }) {
     const published = form.get("publishedAt");
     const body = {
       title: form.get("title"),
-      tournamentId: form.get("tournamentId") || null,
+      tournamentId: tournamentLinkToSend(form.get("tournamentId"), item?.tournamentId, Boolean(id)),
       url: form.get("url"),
       // Empty on a new item means "now"; on an edit the field is required.
       publishedAt: published ? new Date(published).toISOString() : undefined,
@@ -203,7 +204,9 @@ export default function ContentForm({ kind }) {
               className={inputClass}
             >
               <option value="">None</option>
-              {!tournaments && tournamentId && <option value={tournamentId}>Loading…</option>}
+              {needsSavedOption(tournaments, tournamentId) && (
+                <option value={tournamentId}>{tournaments ? "Saved tournament" : "Loading…"}</option>
+              )}
               {tournaments?.map((t) => (
                 <option key={t._id} value={t._id}>{t.name}</option>
               ))}
