@@ -53,19 +53,19 @@ Secrets go in `.env` files, never committed. Add `.env.example` files with place
 - **Match points table = this match only.** Never add earlier matches here.
   - Columns: `#`, Team, Alive, **Finish**, **Position**, **Total**.
   - Sort by Total (tie → more Finish points), **including eliminated teams**.
-  - Alive column: 4 level-3 helmet icons per team. A dead player's helmet is faded and grey.
+  - Alive column: one upright bar per player (4 per team). Green = alive, grey = eliminated.
   - Click a team → its 4 players show: name, kills, damage, Alive/Eliminated badge.
   - Click a player → Player profile.
 - Sidebar: kill feed, match MVP so far.
 
 ### Match result page (finished match)
-- Winner card. BGMI uses the **chicken dinner** image, Free Fire uses the **Booyah!** image. Never show the text "WWCD".
+- Winner card with our own gold **medal with "1"** (both games). Its label is "Chicken dinner" (BGMI) or "Booyah!" (Free Fire). Never show the text "WWCD".
 - In place of zone/teams-alive stats: **Match MVP with photo**, kills, damage, knocks.
-- That match's final points table: `#`, Team, Placement, Finish, Position, Total. Winner row gets the chicken/Booyah badge.
+- That match's final points table: `#`, Team, Placement, Finish, Position, Total. Winner row gets the medal.
 - Tabs: Match points | Overall table | Squads.
 
 ### Overall points table
-All matches of a tournament stage added together: Matches, Wins (chicken/Booyah icon), Finish pts, Position pts, Total, Last 5 placements. Stage tabs: Grand Finals / Semi Finals / League Stage.
+All matches of a tournament stage added together: Matches, Wins (medal icon), Finish pts, Position pts, Total, Last 5 placements. Stage tabs: Grand Finals / Semi Finals / League Stage.
 
 ### Other pages
 - **Schedule:** Upcoming / Results toggle. Results list finished matches with winner and MVP, linking to Match result.
@@ -107,11 +107,8 @@ There is no affordable public API for BGMI or Free Fire live data, so v1 uses an
 ## Assets
 The owner will put these in `frontend/public/images/`:
 - `logo.png` — ArenaBuzz logo
-- `helmet.png` — level-3 helmet (alive icon)
-- `chicken.png` — chicken dinner plate, without text (BGMI winner badge)
-- `booyah.png` — Booyah! badge (Free Fire winner badge)
 
-The helmet, chicken and Booyah images are game assets owned by Krafton and Garena. They are fine for a resume demo. Replace them with original icons before any public launch.
+The alive bars and the winner medal are our own (CSS and SVG in `frontend/src/components/match/`), so no game assets are used for them. The ArenaBuzz logo still shows characters that look like BGMI and Free Fire characters; replace it with an original logo before an official launch.
 
 ## Build order
 1. Repo setup: `frontend/` (Next.js + Tailwind) and `backend/` (Express), README, `.env.example`.
@@ -119,7 +116,7 @@ The helmet, chicken and Booyah images are game assets owned by Krafton and Garen
 3. Backend REST APIs + points calculation service + tests for scoring.
 4. Admin panel (login, live match control, undo, post-match damage entry).
 5. Frontend pages, matching the prototype.
-6. Socket.io live updates (match points, alive helmets, kill feed).
+6. Socket.io live updates (match points, alive bars, kill feed).
 7. Deploy: frontend on Vercel, backend on Render, database on Atlas.
 8. README with screenshots, live link and architecture diagram (for the resume).
 

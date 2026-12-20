@@ -1,17 +1,18 @@
 // The two games. `slug` is used in URLs (/bgmi, /free-fire), `code` by the backend.
-// Winner badges: chicken dinner for BGMI, Booyah! for Free Fire. Never the text "WWCD".
+// The match winner is shown with a gold medal; its label is "Chicken dinner" (BGMI) or "Booyah!" (Free Fire).
+// Never the text "WWCD".
 export const GAMES = [
   {
     slug: "bgmi",
     code: "BGMI",
     name: "BGMI",
-    winner: { image: "/images/chicken.png", label: "Chicken dinner", plural: "Chicken dinners" },
+    winner: { label: "Chicken dinner", plural: "Chicken dinners" },
   },
   {
     slug: "free-fire",
     code: "FREE_FIRE",
     name: "Free Fire",
-    winner: { image: "/images/booyah.png", label: "Booyah!", plural: "Booyahs" },
+    winner: { label: "Booyah!", plural: "Booyahs" },
   },
 ];
 

@@ -33,6 +33,7 @@
   --color-night-link: #7fe0b5; /* links on dark */
   --color-live-dot: #ff5a4e; /* LIVE dot on dark */
   --color-gold: #f5c451; /* winner label on dark */
+  --color-medal: #d99a00; /* winner medal icon on light backgrounds */
   --radius-card: 12px;
   --font-sans: var(--font-inter);
 }

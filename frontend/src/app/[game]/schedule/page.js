@@ -117,7 +117,7 @@ function ResultRow({ match, game }) {
       <span className="flex shrink-0 items-center gap-3">
         {match.winner && (
           <span className="flex items-center gap-1.5">
-            <WinnerBadge game={game} className="h-6 w-9" />
+            <WinnerBadge game={game} className="h-6 w-6" />
             <span>
               <span className="block font-bold">{match.winner.team.name}</span>
               <span className="block text-xs text-muted">

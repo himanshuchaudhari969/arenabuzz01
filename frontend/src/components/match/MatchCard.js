@@ -43,7 +43,7 @@ export default function MatchCard({ match, game }) {
         {isFinished && match.winner && (
           <>
             {match.winner.team.name}
-            <WinnerBadge game={game} className="h-5 w-8" />
+            <WinnerBadge game={game} className="h-5 w-5" />
           </>
         )}
         {match.status === "upcoming" && "Upcoming"}

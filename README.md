@@ -12,9 +12,9 @@ Live scores, points tables and player stats for **BGMI** and **Free Fire** espor
 
 ## Features
 
-- **Live match points:** the points of the match being played (this match only), sorted by total points with eliminated teams kept in the table. Four helmets per team show who is alive. Click a team to see its players.
-- **Live updates without reloading:** when the admin records a kill, viewers see the new points, helmets and kill feed within about 2 seconds (Socket.io).
-- **Match result:** the winner with a chicken dinner (BGMI) or Booyah! (Free Fire) badge, the match MVP and the final points table.
+- **Live match points:** the points of the match being played (this match only), sorted by total points with eliminated teams kept in the table. Four bars per team show who is alive (green = alive, grey = eliminated). Click a team to see its players.
+- **Live updates without reloading:** when the admin records a kill, viewers see the new points, alive bars and kill feed within about 2 seconds (Socket.io).
+- **Match result:** the winner with a gold medal, the match MVP and the final points table.
 - **Overall points table:** all matches of a stage added together, with wins, finish points, position points and the last 5 placements. Tabs for Grand Finals, Semi Finals and League Stage.
 - **Schedule, tournaments, squads, team and player profiles, news and videos.**
 - **Admin panel** that one person can run during a live match: click the killer, then the victim. Undo, keyboard shortcuts, one-click placement, and damage entry after the match.
@@ -234,4 +234,4 @@ The backend tests cover the scoring rules, table sorting, live match rules (kill
 
 ## Credits
 
-The helmet, chicken dinner and Booyah! images are game assets owned by Krafton and Garena, used here only for a non-commercial student demo. They would be replaced with original icons before any public launch. BGMI and Free Fire belong to their publishers.
+The alive bars and the winner medal are original (CSS and SVG). BGMI and Free Fire are trademarks of Krafton and Garena; ArenaBuzz is not affiliated with them.
