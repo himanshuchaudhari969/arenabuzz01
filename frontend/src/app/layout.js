@@ -17,6 +17,8 @@ export const metadata = {
   applicationName: "ArenaBuzz",
   openGraph: { type: "website", siteName: "ArenaBuzz", description: DESCRIPTION, images: ["/images/logo.png"] },
   twitter: { card: "summary" },
+  // Proves to Google Search Console that this site is ours. Public by design.
+  verification: { google: "qqm3mKgCpwjrwtOp81Dr4QqoUyk5iuwsNMcy9jQNZs4" },
 };
 
 export default function RootLayout({ children }) {
