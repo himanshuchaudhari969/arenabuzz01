@@ -1,5 +1,5 @@
 // The two games. `slug` is used in URLs (/bgmi, /free-fire), `code` by the backend.
-// The winner is shown with a trophy icon; its label is "Chicken dinner" (BGMI) or "Booyah!" (Free Fire).
+// The match winner is shown with a gold medal; its label is "Chicken dinner" (BGMI) or "Booyah!" (Free Fire).
 // Never the text "WWCD".
 export const GAMES = [
   {

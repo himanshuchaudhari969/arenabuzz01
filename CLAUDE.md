@@ -59,13 +59,13 @@ Secrets go in `.env` files, never committed. Add `.env.example` files with place
 - Sidebar: kill feed, match MVP so far.
 
 ### Match result page (finished match)
-- Winner card with our own **trophy** icon (both games). Its label is "Chicken dinner" (BGMI) or "Booyah!" (Free Fire). Never show the text "WWCD".
+- Winner card with our own gold **medal with "1"** (both games). Its label is "Chicken dinner" (BGMI) or "Booyah!" (Free Fire). Never show the text "WWCD".
 - In place of zone/teams-alive stats: **Match MVP with photo**, kills, damage, knocks.
-- That match's final points table: `#`, Team, Placement, Finish, Position, Total. Winner row gets the trophy.
+- That match's final points table: `#`, Team, Placement, Finish, Position, Total. Winner row gets the medal.
 - Tabs: Match points | Overall table | Squads.
 
 ### Overall points table
-All matches of a tournament stage added together: Matches, Wins (trophy icon), Finish pts, Position pts, Total, Last 5 placements. Stage tabs: Grand Finals / Semi Finals / League Stage.
+All matches of a tournament stage added together: Matches, Wins (medal icon), Finish pts, Position pts, Total, Last 5 placements. Stage tabs: Grand Finals / Semi Finals / League Stage.
 
 ### Other pages
 - **Schedule:** Upcoming / Results toggle. Results list finished matches with winner and MVP, linking to Match result.
@@ -108,7 +108,7 @@ There is no affordable public API for BGMI or Free Fire live data, so v1 uses an
 The owner will put these in `frontend/public/images/`:
 - `logo.png` — ArenaBuzz logo
 
-The alive bars and the winner trophy are our own (CSS and SVG in `frontend/src/components/match/`), so no game assets are used for them. The ArenaBuzz logo still shows characters that look like BGMI and Free Fire characters; replace it with an original logo before an official launch.
+The alive bars and the winner medal are our own (CSS and SVG in `frontend/src/components/match/`), so no game assets are used for them. The ArenaBuzz logo still shows characters that look like BGMI and Free Fire characters; replace it with an original logo before an official launch.
 
 ## Build order
 1. Repo setup: `frontend/` (Next.js + Tailwind) and `backend/` (Express), README, `.env.example`.
