@@ -147,7 +147,7 @@ Open http://localhost:3000. It opens the BGMI home page.
 Live data is entered by one admin at `/admin`.
 
 1. Create the admin login once (in `backend/`): `npm run create-admin`. It asks for a username and password and saves them in `backend/.env` (the password only as a bcrypt hash). Restart the backend after it.
-2. Log in at `/admin/login`.
+2. Log in at `/admin/login` (or open the ☰ menu at the top left of any page and choose **Admin login**).
 3. **Live control:** click the killer, then the victim. The killer gets +1 kill and the victim is eliminated.
    - `Z` = zone death, `U` or `Ctrl+Z` = undo the last action, `Esc` = cancel.
    - When a team is wiped, click **Mark 7th** (or whichever placement is shown).
