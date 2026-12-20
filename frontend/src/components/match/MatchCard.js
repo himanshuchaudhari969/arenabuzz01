@@ -18,7 +18,8 @@ export default function MatchCard({ match, game }) {
       className="block rounded-[10px] border border-field-line bg-white px-3.5 py-3 text-ink hover:border-brand"
     >
       <div className="mb-2 flex justify-between gap-2 text-xs text-muted">
-        <span className="truncate">
+        {/* Light blue only here, in the home page match strip (owner's choice). */}
+        <span className="truncate font-semibold text-series">
           {match.tournament.name} · {match.stage?.name}
         </span>
         <span className={`shrink-0 font-bold ${status.className}`}>{status.text}</span>
