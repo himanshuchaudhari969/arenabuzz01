@@ -4,6 +4,11 @@ import TournamentCard, { TournamentGridSkeleton } from "@/components/tournament/
 import { apiGet } from "@/lib/api";
 import { gameOrNotFound } from "@/lib/data";
 import { formatYear } from "@/lib/format";
+import { gameMetadata } from "@/lib/seo";
+
+export function generateMetadata({ params }) {
+  return gameMetadata(params, "tournament archive", "Every completed {game} esports tournament, by year.");
+}
 
 // Every completed tournament of one game, grouped by the year it started, newest first.
 export default function TournamentArchivePage({ params }) {

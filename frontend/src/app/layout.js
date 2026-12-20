@@ -1,4 +1,5 @@
 import { Inter } from "next/font/google";
+import { SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
 const inter = Inter({
@@ -6,10 +7,16 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
+const DESCRIPTION = "Live scores, points tables and player stats for BGMI and Free Fire esports tournaments.";
+
+// Defaults for every page. A page's own title becomes "<title> · ArenaBuzz".
 export const metadata = {
-  title: "ArenaBuzz",
-  description:
-    "Live scores, points tables and player stats for BGMI and Free Fire esports.",
+  metadataBase: new URL(SITE_URL),
+  title: { default: "ArenaBuzz · BGMI and Free Fire live scores", template: "%s · ArenaBuzz" },
+  description: DESCRIPTION,
+  applicationName: "ArenaBuzz",
+  openGraph: { type: "website", siteName: "ArenaBuzz", description: DESCRIPTION, images: ["/images/logo.png"] },
+  twitter: { card: "summary" },
 };
 
 export default function RootLayout({ children }) {

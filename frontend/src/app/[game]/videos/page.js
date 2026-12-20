@@ -5,6 +5,7 @@ import { SkeletonBox } from "@/components/ui/Skeleton";
 import { apiGet } from "@/lib/api";
 import { gameOrNotFound } from "@/lib/data";
 import { formatDay, formatDuration } from "@/lib/format";
+import { gameMetadata } from "@/lib/seo";
 
 // Same values as the backend's video categories.
 const CATEGORIES = [
@@ -12,6 +13,10 @@ const CATEGORIES = [
   { value: "full-match", label: "Full matches" },
   { value: "interview", label: "Interviews" },
 ];
+
+export function generateMetadata({ params }) {
+  return gameMetadata(params, "videos", "{game} esports highlights, full matches and interviews.");
+}
 
 // Videos of one game, filtered by ?category=.
 export default function VideosPage({ params, searchParams }) {

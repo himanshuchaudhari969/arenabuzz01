@@ -9,6 +9,15 @@ import { PageSkeleton } from "@/components/ui/Skeleton";
 import { apiGet } from "@/lib/api";
 import { gameOrNotFound, getOrNotFound } from "@/lib/data";
 import { formatDateTime, ordinal } from "@/lib/format";
+import { itemMetadata } from "@/lib/seo";
+
+export async function generateMetadata({ params }) {
+  const { id } = await params;
+  return itemMetadata(`/tournaments/${id}`, (t) => ({
+    title: `${t.name} points table`,
+    description: `Overall points table of ${t.name} (${t.game.name}): wins, finish points, position points and totals.`,
+  }));
+}
 
 // Overall points table: all finished matches of one stage added together.
 // The stage comes from ?stage=<stageId>; without it the backend picks the latest started stage.

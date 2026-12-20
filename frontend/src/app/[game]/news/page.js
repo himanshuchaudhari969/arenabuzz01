@@ -4,6 +4,11 @@ import { SkeletonBox } from "@/components/ui/Skeleton";
 import { apiGet } from "@/lib/api";
 import { gameOrNotFound } from "@/lib/data";
 import { formatDateTime } from "@/lib/format";
+import { gameMetadata } from "@/lib/seo";
+
+export function generateMetadata({ params }) {
+  return gameMetadata(params, "esports news", "The latest {game} esports news: transfers, results and interviews.");
+}
 
 // News of one game: the featured story big at the top, then a card grid.
 export default function NewsPage({ params }) {

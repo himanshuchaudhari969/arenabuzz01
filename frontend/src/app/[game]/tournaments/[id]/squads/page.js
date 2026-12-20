@@ -8,6 +8,15 @@ import { PageSkeleton } from "@/components/ui/Skeleton";
 import { apiGet } from "@/lib/api";
 import { gameOrNotFound, getOrNotFound } from "@/lib/data";
 import { ordinal } from "@/lib/format";
+import { itemMetadata } from "@/lib/seo";
+
+export async function generateMetadata({ params }) {
+  const { id } = await params;
+  return itemMetadata(`/tournaments/${id}`, (t) => ({
+    title: `${t.name} squads`,
+    description: `Teams and players of ${t.name} (${t.game.name}).`,
+  }));
+}
 
 // Squads of one tournament: every team with its players. A team opens its profile.
 export default function SquadsPage({ params }) {

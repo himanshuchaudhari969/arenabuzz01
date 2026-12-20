@@ -4,6 +4,11 @@ import Avatar from "@/components/ui/Avatar";
 import { SkeletonBox } from "@/components/ui/Skeleton";
 import { apiGet } from "@/lib/api";
 import { gameOrNotFound } from "@/lib/data";
+import { gameMetadata } from "@/lib/seo";
+
+export function generateMetadata({ params }) {
+  return gameMetadata(params, "players", "{game} esports players: search by name and see the top fraggers.");
+}
 
 // Players: kills leaderboard of the current tournament, or search results (?search=).
 // The search box in the header sends people here.
