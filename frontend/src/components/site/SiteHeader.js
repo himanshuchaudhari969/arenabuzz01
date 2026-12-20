@@ -11,23 +11,35 @@ export default function SiteHeader({ game }) {
     <div>
       <header className="border-b border-line bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 gap-y-2 px-4 py-2 sm:gap-x-4 sm:px-6">
-          <SiteMenu />
-          <Link href={`/${game.slug}`} aria-label="ArenaBuzz home">
-            <Image
-              src="/images/logo.png"
-              alt="ArenaBuzz"
-              width={180}
-              height={60}
-              priority
-              className="h-12 w-auto sm:h-[60px]"
-            />
-          </Link>
+          {/* ☰ and logo sit close together; the ☰ icon lines up with the content below */}
+          <div className="-ml-2.5 flex items-center gap-1">
+            <SiteMenu />
+            <Link href={`/${game.slug}`} aria-label="ArenaBuzz home">
+              {/* logo-header.png is logo.png with its empty margins cut off */}
+              <Image
+                src="/images/logo-header.png"
+                alt="ArenaBuzz"
+                width={418}
+                height={168}
+                priority
+                className="h-11 w-auto sm:h-14"
+              />
+            </Link>
+          </div>
           <form
             action={`/${game.slug}/players`}
             role="search"
             className="order-last flex h-11 min-w-0 flex-[1_1_260px] items-center gap-2 rounded-lg border border-field-line bg-page px-3 sm:order-none"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" strokeWidth="2" className="stroke-muted" aria-hidden="true">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              strokeWidth="2"
+              className="stroke-muted"
+              aria-hidden="true"
+            >
               <circle cx="11" cy="11" r="7" />
               <path d="M20 20l-4-4" />
             </svg>
@@ -43,7 +55,9 @@ export default function SiteHeader({ game }) {
 
       <div className="bg-brand-dark">
         <div className="mx-auto flex max-w-6xl gap-1 px-4 sm:px-6">
-          <Suspense fallback={<GameSwitchLinks current={game.slug} section="" />}>
+          <Suspense
+            fallback={<GameSwitchLinks current={game.slug} section="" />}
+          >
             <GameSwitch current={game.slug} />
           </Suspense>
         </div>

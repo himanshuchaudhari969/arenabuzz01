@@ -10,10 +10,19 @@ export default function InfoLayout({ children }) {
     <>
       <header className="border-b border-line bg-white">
         <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2 sm:gap-4 sm:px-6">
-          <SiteMenu />
-          <Link href="/bgmi" aria-label="ArenaBuzz home">
-            <Image src="/images/logo.png" alt="ArenaBuzz" width={180} height={60} className="h-12 w-auto sm:h-[60px]" />
-          </Link>
+          {/* ☰ and logo sit close together; the ☰ icon lines up with the content below */}
+          <div className="-ml-2.5 flex items-center gap-1">
+            <SiteMenu />
+            <Link href="/bgmi" aria-label="ArenaBuzz home">
+              <Image
+                src="/images/logo-header.png"
+                alt="ArenaBuzz"
+                width={418}
+                height={168}
+                className="h-11 w-auto sm:h-14"
+              />
+            </Link>
+          </div>
         </div>
       </header>
       <main className="flex-1">{children}</main>
