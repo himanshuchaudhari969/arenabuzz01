@@ -3,13 +3,15 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { GameSwitch, GameSwitchLinks } from "./GameSwitch";
 import { MainNav, MainNavLinks } from "./MainNav";
+import SiteMenu from "./SiteMenu";
 
-// Top bar (logo, search, login), then the game switch, then the menu of that game.
+// Top bar (☰ menu, logo, search), then the game switch, then the menu of that game.
 export default function SiteHeader({ game }) {
   return (
     <div>
       <header className="border-b border-line bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-4 py-2 sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 gap-y-2 px-4 py-2 sm:gap-x-4 sm:px-6">
+          <SiteMenu />
           <Link href={`/${game.slug}`} aria-label="ArenaBuzz home">
             <Image
               src="/images/logo.png"
@@ -36,12 +38,6 @@ export default function SiteHeader({ game }) {
               className="min-w-0 flex-1 bg-transparent text-sm outline-none"
             />
           </form>
-          <Link
-            href="/admin/login"
-            className="ml-auto flex h-11 items-center rounded-lg border border-brand px-4 text-sm font-semibold text-brand hover:bg-brand hover:text-white sm:ml-0"
-          >
-            Login
-          </Link>
         </div>
       </header>
 
