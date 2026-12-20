@@ -17,8 +17,7 @@ export default function SiteFooter() {
           </nav>
         </div>
         <p className="text-xs">
-          BGMI and Free Fire are trademarks of Krafton and Garena. ArenaBuzz is not affiliated with them. Scores
-          shown are demo data.
+          BGMI and Free Fire are trademarks of Krafton and Garena. ArenaBuzz is not affiliated with them.
         </p>
       </div>
     </footer>
