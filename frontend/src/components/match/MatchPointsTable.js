@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { Fragment, useState } from "react";
 import { ordinal } from "@/lib/format";
-import Helmets from "./Helmets";
+import AliveBars from "./AliveBars";
 import WinnerBadge from "./WinnerBadge";
 
 /**
  * Points table of ONE match (never earlier matches). The backend sends it sorted.
- * Live: an Alive column with helmets. Finished: a Placement column and the winner badge.
+ * Live: an Alive column with one bar per player. Finished: a Placement column and the winner badge.
  * Click a team to see its players.
  */
 export default function MatchPointsTable({ rows, game, isLive, limit }) {
@@ -58,7 +58,7 @@ export default function MatchPointsTable({ rows, game, isLive, limit }) {
                   </td>
                   <td>
                     {isLive ? (
-                      <Helmets alive={row.aliveCount} total={row.players.length || 4} />
+                      <AliveBars alive={row.aliveCount} total={row.players.length || 4} />
                     ) : (
                       <span className="text-ink-soft">{row.placement ? ordinal(row.placement) : "—"}</span>
                     )}

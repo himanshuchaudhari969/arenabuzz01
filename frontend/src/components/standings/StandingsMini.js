@@ -21,7 +21,7 @@ export default function StandingsMini({ standings, game, limit = 8 }) {
             <th className="py-1.5 font-semibold">#</th>
             <th className="font-semibold">Team</th>
             <th className="text-right font-semibold">
-              <WinnerBadge game={game} className="h-5 w-8" />
+              <WinnerBadge game={game} className="h-5 w-5" />
             </th>
             <th className="text-right font-semibold">Pts</th>
           </tr>

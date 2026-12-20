@@ -100,7 +100,7 @@ function LiveMatch({ match, feed, game }) {
           </div>
           <p className="mt-2.5 text-xs text-muted">
             Finish = 1 point per kill. Position = placement points (given when a team is eliminated or
-            wins). Sorted by total, eliminated teams included. Faded helmet = player eliminated.
+            wins). Sorted by total, eliminated teams included. Grey bar = player eliminated.
           </p>
         </section>
 
@@ -152,7 +152,7 @@ function MatchResult({ match, game }) {
             </h1>
             {winner && (
               <div className="flex items-center gap-4 rounded-card bg-brand px-5 py-4">
-                <WinnerBadge game={game} className="h-[53px] w-20 shrink-0" />
+                <WinnerBadge game={game} onDark className="h-14 w-14" />
                 <div>
                   <p className="text-xs font-bold tracking-wider text-night-mint-light">WINNER</p>
                   <p className="text-2xl font-extrabold">
