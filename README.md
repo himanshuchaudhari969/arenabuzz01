@@ -167,6 +167,13 @@ Live data is entered by one admin at `/admin`.
    - The series becomes "ongoing" by itself when its first match starts. A match will not start if one of its teams has no players who are not Substitutes.
 8. **News & Videos** (`/admin/content`): add, edit or delete news stories and videos for each game. Images, thumbnails and story/video links are web links (`https://…` or `/images/…`). A story or video can belong to a tournament of the same game; that tournament's overall table page shows its 3 latest stories. A "Featured" story is shown big at the top of the News page. Video length is typed as `12:05`.
 
+## Search engines (SEO)
+
+- Every page has its own title and description, e.g. "ArenaBuzz Pro Series points table · ArenaBuzz".
+- `/robots.txt` lets search engines read every public page but not `/admin`.
+- `/sitemap.xml` lists the main pages of both games, every tournament and every team. It is built on each request, so new tournaments appear without a deploy.
+- When the site gets its own domain, set `NEXT_PUBLIC_SITE_URL` on Vercel to it.
+
 ## Deployment
 
 | Service | Settings |

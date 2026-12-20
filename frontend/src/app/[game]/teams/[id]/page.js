@@ -7,6 +7,15 @@ import TeamLogo from "@/components/ui/TeamLogo";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { gameOrNotFound, getOrNotFound } from "@/lib/data";
 import { formatDay, formatMonthYear, ordinal } from "@/lib/format";
+import { itemMetadata } from "@/lib/seo";
+
+export async function generateMetadata({ params }) {
+  const { id } = await params;
+  return itemMetadata(`/teams/${id}`, (team) => ({
+    title: team.name,
+    description: `${team.name}: ${team.game.name} esports roster, recent matches and achievements.`,
+  }));
+}
 
 // Team profile: roster, recent matches (link to results) and achievements.
 export default function TeamPage({ params }) {

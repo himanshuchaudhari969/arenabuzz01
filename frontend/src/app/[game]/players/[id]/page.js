@@ -5,6 +5,15 @@ import Avatar from "@/components/ui/Avatar";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { gameOrNotFound, getOrNotFound } from "@/lib/data";
 import { formatDate, formatMonthYear, formatYear, ordinal } from "@/lib/format";
+import { itemMetadata } from "@/lib/seo";
+
+export async function generateMetadata({ params }) {
+  const { id } = await params;
+  return itemMetadata(`/players/${id}`, (p) => ({
+    title: p.ign,
+    description: `${p.ign}${p.team ? ` (${p.team.name})` : ""}: ${p.game.name} player profile with career, stats and tournament history.`,
+  }));
+}
 
 // Player profile: biodata, esports career (teams played for) and tournament history.
 export default function PlayerPage({ params }) {

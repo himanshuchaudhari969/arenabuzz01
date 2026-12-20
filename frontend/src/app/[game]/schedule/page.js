@@ -7,6 +7,11 @@ import { SkeletonBox } from "@/components/ui/Skeleton";
 import { apiGet } from "@/lib/api";
 import { gameOrNotFound } from "@/lib/data";
 import { formatTime, groupByDay } from "@/lib/format";
+import { gameMetadata } from "@/lib/seo";
+
+export function generateMetadata({ params }) {
+  return gameMetadata(params, "schedule and results", "Upcoming {game} esports matches and results with winners and MVPs.");
+}
 
 // Schedule: Upcoming (live matches first) or Results (?tab=results), grouped by day.
 export default function SchedulePage({ params, searchParams }) {

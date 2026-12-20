@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import TournamentCard, { TournamentGridSkeleton } from "@/components/tournament/TournamentCard";
 import { apiGet } from "@/lib/api";
 import { gameOrNotFound } from "@/lib/data";
+import { gameMetadata } from "@/lib/seo";
 
 // Completed tournaments shown here; older ones are on the Archive page.
 const RECENT_COMPLETED = 6;
@@ -12,6 +13,10 @@ const GROUPS = [
   { status: "upcoming", title: "Upcoming" },
   { status: "completed", title: "Completed" },
 ];
+
+export function generateMetadata({ params }) {
+  return gameMetadata(params, "tournaments", "Ongoing, upcoming and completed {game} esports tournaments.");
+}
 
 // Tournaments of one game: Ongoing / Upcoming / the latest Completed ones, then a link to the Archive.
 export default function TournamentsPage({ params }) {

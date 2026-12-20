@@ -8,6 +8,11 @@ import TopFraggers from "@/components/standings/TopFraggers";
 import { SkeletonBox } from "@/components/ui/Skeleton";
 import { apiGet } from "@/lib/api";
 import { gameOrNotFound } from "@/lib/data";
+import { gameMetadata } from "@/lib/seo";
+
+export function generateMetadata({ params }) {
+  return gameMetadata(params, "live scores", "Live {game} esports scores, match points, overall standings and top fraggers.");
+}
 
 // Home (Live Scores) of one game.
 export default async function GameHomePage({ params }) {

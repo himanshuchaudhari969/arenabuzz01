@@ -12,6 +12,15 @@ import { PageSkeleton } from "@/components/ui/Skeleton";
 import { apiGet } from "@/lib/api";
 import { gameOrNotFound, getOrNotFound } from "@/lib/data";
 import { formatDateTime, ordinal } from "@/lib/format";
+import { itemMetadata } from "@/lib/seo";
+
+export async function generateMetadata({ params }) {
+  const { id } = await params;
+  return itemMetadata(`/matches/${id}`, (m) => ({
+    title: `${m.status === "live" ? "LIVE: " : ""}${m.tournament.name} Match ${m.number} · ${m.map}`,
+    description: `Match ${m.number} (${m.map}) points table of ${m.tournament.name}, ${m.stage.name}: finishes, position points and totals.`,
+  }));
+}
 
 // One match: the live page while it is live, the result page once it is finished.
 export default function MatchPage({ params }) {

@@ -8,7 +8,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }) {
   const page = infoPageBySlug((await params).page);
-  return { title: page ? `${page.title} · ArenaBuzz` : "ArenaBuzz" };
+  return page ? { title: page.title } : {};
 }
 
 // About us, Get support, Advertise with us. Their content is still to be written.
