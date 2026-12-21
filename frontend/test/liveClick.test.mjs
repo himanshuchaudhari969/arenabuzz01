@@ -1,0 +1,37 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { decideClick } from "../src/components/admin/liveClick.js";
+
+// What one click on a player button does in the admin live control.
+const click = (mode, selection, status, playerId = "b1", teamId = "B") =>
+  decideClick({ mode, selection, status, playerId, teamId });
+const a1 = { playerId: "a1", teamId: "A" };
+
+test("kill mode: first click picks an alive killer", () => {
+  assert.deepEqual(click("kill", null, "alive"), { type: "select", playerId: "b1", teamId: "B" });
+  assert.deepEqual(click("kill", null, "knocked"), { type: "error", message: "A knocked player cannot be the killer" });
+  assert.deepEqual(click("kill", null, "down"), { type: "error", message: "This player is eliminated" });
+  assert.deepEqual(click("kill", null, "out"), { type: "error", message: "This player is eliminated" });
+});
+
+test("kill mode: second click on an enemy records the kill", () => {
+  assert.deepEqual(click("kill", a1, "knocked"), { type: "kill", killerId: "a1", victimId: "b1" });
+  assert.deepEqual(click("kill", a1, "alive"), { type: "kill", killerId: "a1", victimId: "b1" });
+  assert.deepEqual(click("kill", a1, "alive", "a1", "A"), { type: "clear" });
+  assert.deepEqual(click("kill", a1, "alive", "a2", "A"), { type: "select", playerId: "a2", teamId: "A" });
+  assert.deepEqual(click("kill", { zone: true }, "knocked"), { type: "kill", killerId: null, victimId: "b1" });
+});
+
+test("knock mode: knocker then victim; a click on a knocked player revives", () => {
+  assert.deepEqual(click("knock", null, "knocked"), { type: "revive", playerId: "b1" });
+  assert.deepEqual(click("knock", null, "alive"), { type: "select", playerId: "b1", teamId: "B" });
+  assert.deepEqual(click("knock", a1, "alive"), { type: "knock", knockerId: "a1", victimId: "b1" });
+  assert.deepEqual(click("knock", a1, "knocked"), { type: "error", message: "Only a player who is alive can be knocked" });
+  assert.deepEqual(click("knock", a1, "alive", "a1", "A"), { type: "clear" });
+});
+
+test("recall mode: only a dark grey player", () => {
+  assert.deepEqual(click("recall", null, "down"), { type: "recall", playerId: "b1" });
+  assert.deepEqual(click("recall", null, "alive"), { type: "error", message: "Only a dark grey player can be recalled" });
+  assert.deepEqual(click("recall", null, "out"), { type: "error", message: "Only a dark grey player can be recalled" });
+});

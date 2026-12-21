@@ -5,9 +5,12 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useState } from "react";
 import { useAdminApi } from "@/lib/adminSession";
 import { formatMatchTime, ordinal } from "@/lib/format";
+import { lineStatus } from "@/lib/playerStatus";
+import { decideClick } from "./liveClick";
 
 // One person runs a live match from this screen:
-// click the killer, then the victim. Z = zone death, U or Ctrl+Z = undo, Esc = cancel.
+// click the killer, then the victim. K = knock mode (knocker, then victim; a knocked player = revive),
+// R = recall mode (when Recall is on), Z = zone death, U or Ctrl+Z = undo, Esc = cancel.
 
 export default function LiveControl() {
   const { id } = useParams();
@@ -17,6 +20,7 @@ export default function LiveControl() {
   const [loadError, setLoadError] = useState(null);
   // { playerId, ign, teamId } for a killer, or { zone: true } for a zone death
   const [selection, setSelection] = useState(null);
+  const [mode, setMode] = useState("kill"); // "kill" | "knock" | "recall"
   const [notice, setNotice] = useState(null); // { kind: "info" | "error", text }
   const [busy, setBusy] = useState(false);
 
@@ -54,35 +58,66 @@ export default function LiveControl() {
     run("/undo", { method: "POST" });
   }
 
+  // Switches between kill, knock and recall modes. Pressing the current mode again goes back to kill.
+  function changeMode(next) {
+    setSelection(null);
+    setMode((current) => (current === next ? "kill" : next));
+  }
+
   function onPlayerClick(line, team) {
     if (busy) return;
     const { player } = line;
-
-    if (!selection) {
-      setSelection({ playerId: player._id, ign: player.ign, teamId: team._id });
-      setNotice(null);
-      return;
-    }
-    if (selection.playerId === player._id) {
+    const decision = decideClick({
+      mode,
+      selection,
+      status: lineStatus(line),
+      playerId: player._id,
+      teamId: team._id,
+    });
+    const post = (path, body, doneText) => {
       setSelection(null);
-      return;
-    }
-    // A teammate cannot be the victim, so a click on one changes the killer.
-    if (!selection.zone && selection.teamId === team._id) {
-      setSelection({ playerId: player._id, ign: player.ign, teamId: team._id });
-      return;
-    }
+      run(path, { method: "POST", body }, doneText);
+    };
 
-    const killer = selection.zone ? "Zone" : selection.ign;
-    setSelection(null);
-    run(
-      "/kills",
-      {
-        method: "POST",
-        body: { killerId: selection.zone ? null : selection.playerId, victimId: player._id },
-      },
-      `${killer} → ${player.ign}`,
-    );
+    switch (decision.type) {
+      case "select":
+        setSelection({ playerId: player._id, ign: player.ign, teamId: team._id });
+        setNotice(null);
+        break;
+      case "clear":
+        setSelection(null);
+        break;
+      case "kill":
+        post(
+          "/kills",
+          { killerId: decision.killerId, victimId: decision.victimId },
+          `${selection.zone ? "Zone" : selection.ign} → ${player.ign}`,
+        );
+        break;
+      case "knock":
+        post(
+          "/knocks",
+          { knockerId: decision.knockerId, victimId: decision.victimId },
+          `${selection.ign} knocked ${player.ign}`,
+        );
+        break;
+      case "revive":
+        post("/revives", { playerId: decision.playerId }, `${player.ign} revived`);
+        break;
+      case "recall":
+        post("/recalls", { playerId: decision.playerId }, `${player.ign} recalled`);
+        setMode("kill");
+        break;
+      default:
+        setNotice({ kind: "error", text: decision.message });
+    }
+  }
+
+  function toggleRecall() {
+    if (busy) return;
+    const recallEnabled = !control.match.recallEnabled;
+    if (!recallEnabled && mode === "recall") setMode("kill");
+    run("", { method: "PATCH", body: { recallEnabled } }, `Recall ${recallEnabled ? "on" : "off"}`);
   }
 
   function place(team, placement) {
@@ -112,10 +147,16 @@ export default function LiveControl() {
     const key = event.key.toLowerCase();
     if (key === "escape") {
       setSelection(null);
+      setMode("kill");
+    } else if (key === "k" && !event.ctrlKey && !event.metaKey) {
+      changeMode("knock");
+    } else if (key === "r" && !event.ctrlKey && !event.metaKey && control?.match.recallEnabled) {
+      changeMode("recall");
     } else if ((key === "z" && (event.ctrlKey || event.metaKey)) || key === "u") {
       event.preventDefault();
       undo();
     } else if (key === "z") {
+      setMode("kill");
       setSelection((current) => (current?.zone ? null : { zone: true }));
     }
   });
@@ -152,7 +193,15 @@ export default function LiveControl() {
 
   let instruction = "Click the killer, then the victim.";
   if (selection?.zone) instruction = "Zone death: click the player who died. Esc to cancel.";
-  else if (selection) instruction = `Killer: ${selection.ign}. Now click the victim. Esc to cancel.`;
+  else if (mode === "recall") instruction = "Recall: click a dark grey player. Esc to cancel.";
+  else if (mode === "knock" && selection) {
+    instruction = `Knocker: ${selection.ign}. Now click the knocked player. Esc to cancel.`;
+  } else if (mode === "knock") {
+    instruction = "Knock: click the knocker, then the victim. Click a red (knocked) player to revive. Esc to cancel.";
+  } else if (selection) instruction = `Killer: ${selection.ign}. Now click the victim. Esc to cancel.`;
+
+  const modeButton = (active) =>
+    `h-11 rounded-lg border px-3 text-sm font-semibold ${active ? "border-ink bg-ink text-white" : "border-line bg-white"}`;
 
   return (
     <div className="mx-auto max-w-screen-2xl px-4 py-3">
@@ -181,11 +230,35 @@ export default function LiveControl() {
           </div>
           <button
             type="button"
-            onClick={() => setSelection(selection?.zone ? null : { zone: true })}
+            onClick={toggleRecall}
+            disabled={busy}
+            aria-pressed={match.recallEnabled}
+            title="Turn on for maps with a recall machine"
+            className={`${modeButton(match.recallEnabled)} disabled:opacity-60`}
+          >
+            Recall: {match.recallEnabled ? "On" : "Off"}
+          </button>
+          <button type="button" onClick={() => changeMode("knock")} aria-pressed={mode === "knock"} className={modeButton(mode === "knock")}>
+            Knock (K)
+          </button>
+          {match.recallEnabled && (
+            <button
+              type="button"
+              onClick={() => changeMode("recall")}
+              aria-pressed={mode === "recall"}
+              className={modeButton(mode === "recall")}
+            >
+              Recall (R)
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setMode("kill");
+              setSelection(selection?.zone ? null : { zone: true });
+            }}
             aria-pressed={Boolean(selection?.zone)}
-            className={`h-11 rounded-lg border px-3 text-sm font-semibold ${
-              selection?.zone ? "border-ink bg-ink text-white" : "border-line bg-white"
-            }`}
+            className={modeButton(Boolean(selection?.zone))}
           >
             Zone death (Z)
           </button>
@@ -230,6 +303,7 @@ export default function LiveControl() {
               key={row.team._id}
               row={row}
               compact={compact}
+              mode={mode}
               selection={selection}
               busy={busy}
               suggestedPlacement={unplaced}
@@ -246,7 +320,16 @@ export default function LiveControl() {
 }
 
 // compact: more than 12 teams, so 16 cards fit on one laptop screen (players in one row).
-function TeamCard({ row, compact, selection, busy, suggestedPlacement, isLastTeamAlive, onPlayerClick, onPlace }) {
+// Player button look for each state. Knocked = red, can be recalled = dark grey, out = crossed out.
+const PLAYER_STYLE = {
+  alive: "border-line bg-white hover:border-brand",
+  knocked: "border-live bg-live-soft text-live-dark hover:border-live-dark",
+  down: "border-down bg-down text-white",
+  out: "border-line bg-page text-muted line-through",
+};
+const STATUS_TITLE = { alive: "alive", knocked: "knocked", down: "can be recalled", out: "eliminated" };
+
+function TeamCard({ row, compact, mode, selection, busy, suggestedPlacement, isLastTeamAlive, onPlayerClick, onPlace }) {
   const { team } = row;
   const isWiped = row.aliveCount === 0;
 
@@ -274,17 +357,17 @@ function TeamCard({ row, compact, selection, busy, suggestedPlacement, isLastTea
       <div className={`mt-1.5 grid gap-1 ${compact ? "grid-cols-4" : "grid-cols-2 gap-1.5"}`}>
         {row.players.map((line) => {
           const isSelected = selection?.playerId === line.player._id;
-          let style = "border-line bg-white hover:border-brand";
-          if (isSelected) style = "border-brand bg-brand text-white";
-          else if (!line.alive) style = "border-line bg-page text-muted line-through";
+          const status = lineStatus(line);
+          const style = isSelected ? "border-brand bg-brand text-white" : PLAYER_STYLE[status];
+          const canClick = status === "alive" || status === "knocked" || (status === "down" && mode === "recall");
           return (
             <button
               key={line.player._id}
               type="button"
-              disabled={!line.alive || busy}
+              disabled={!canClick || busy}
               aria-pressed={isSelected}
               onClick={() => onPlayerClick(line, team)}
-              title={`${line.player.ign} · ${line.kills} kills`}
+              title={`${line.player.ign} · ${line.kills} kills · ${STATUS_TITLE[status]}`}
               className={`flex items-center justify-between gap-1 rounded-lg border text-left ${
                 compact ? "min-h-9 px-1 text-xs" : "min-h-11 px-2 text-sm"
               } ${style}`}
@@ -329,7 +412,16 @@ function KillFeed({ feed }) {
         {feed.map((event) => (
           <li key={event._id} className="border-t border-line py-1.5">
             <span className="mr-2 text-xs text-muted">{formatMatchTime(event.time)}</span>
-            <b>{event.killer?.ign ?? "Zone"}</b> → <b>{event.victim.ign}</b>
+            {event.type === "knock" ? (
+              <>
+                <b>{event.killer?.ign ?? "Unknown player"}</b> <span className="text-live">knocked</span>{" "}
+                <b>{event.victim.ign}</b>
+              </>
+            ) : (
+              <>
+                <b>{event.killer?.ign ?? "Zone"}</b> → <b>{event.victim.ign}</b>
+              </>
+            )}
             {event.teamEliminated && (
               <div className="text-xs font-semibold text-live">
                 {event.teamEliminated.team.name} out · {ordinal(event.teamEliminated.placement)}
