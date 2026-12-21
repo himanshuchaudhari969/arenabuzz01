@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import AliveBars from "@/components/match/AliveBars";
 import AliveLegend from "@/components/match/AliveLegend";
+import TeamLogo from "@/components/ui/TeamLogo";
 import MatchCard from "@/components/match/MatchCard";
 import LiveUpdates from "@/components/match/LiveUpdates";
 import StandingsMini from "@/components/standings/StandingsMini";
@@ -120,7 +121,12 @@ async function FeaturedLive({ matchId, game }) {
                 className={`border-t border-line-soft ${row.aliveCount === 0 ? "text-muted-light" : ""}`}
               >
                 <td className="py-2.5">{row.rank}</td>
-                <td className="font-semibold">{row.team.name}</td>
+                <td className="font-semibold">
+                  <span className="flex items-center gap-2.5">
+                    <TeamLogo team={row.team} size={28} className="bg-ink" />
+                    {row.team.name}
+                  </span>
+                </td>
                 <td>
                   <AliveBars players={row.players} />
                 </td>
