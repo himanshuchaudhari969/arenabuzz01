@@ -6,6 +6,7 @@ import { ordinal } from "@/lib/format";
 import { STATUS_BADGE, lineStatus } from "@/lib/playerStatus";
 import AliveBars from "./AliveBars";
 import AliveLegend from "./AliveLegend";
+import TeamLogo from "@/components/ui/TeamLogo";
 import WinnerBadge from "./WinnerBadge";
 
 /**
@@ -49,8 +50,9 @@ export default function MatchPointsTable({ rows, game, isLive, limit }) {
                       type="button"
                       onClick={() => setOpenTeamId(isOpen ? null : row.team._id)}
                       aria-expanded={isOpen}
-                      className="flex min-h-11 items-center gap-2 text-left font-semibold"
+                      className="flex min-h-11 items-center gap-2.5 text-left font-semibold"
                     >
+                      <TeamLogo team={row.team} size={28} className="bg-ink" />
                       {row.team.name}
                       {isWinner && <WinnerBadge game={game} />}
                       <span className="text-[11px] text-brand" aria-hidden="true">
