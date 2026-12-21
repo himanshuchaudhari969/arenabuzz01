@@ -10,7 +10,7 @@ Admin panel backup rehta hai: adapter se galti ho toh panel se **Undo** ya hath 
 4. Backend ke admin API pe kill bhejta hai (`source: "api"`). Website Socket.io se turant update hoti hai.
 5. Koi team poori mar gayi toh uski placement khud daalta hai. Aakhri team ko #1.
 
-**Knock wali lines chhod deta hai** (knock = elimination nahi). Zone deaths nahi pakadta: unhe panel se daalo.
+**Knock wali lines chhod deta hai** (knock = elimination nahi). Knocks, revives aur recalls abhi adapter nahi padhta: unhe panel se daalo (Knock K, Recall R). Zone deaths bhi nahi pakadta: unhe panel se daalo.
 Jo line pakki nahi padh paata, terminal mein `CHECK BY HAND` dikhata hai.
 
 ## Step 1: tools install (sirf ek baar)

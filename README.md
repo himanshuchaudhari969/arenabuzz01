@@ -206,7 +206,8 @@ All routes start with `/api`. `game` is `BGMI` or `FREE_FIRE`.
 | `GET /videos?game=&category=&limit=` | Videos: `highlights`, `full-match` or `interview` |
 | `POST /admin/login` | Admin token (all other `/admin` routes need it) |
 | `POST /admin/matches/:id/start` · `/kills` · `/placements` · `/undo` · `/finish` | Live match control |
-| `PATCH /admin/matches/:id` | Zone phase |
+| `POST /admin/matches/:id/knocks` · `/revives` · `/recalls` | Knock (knocker → victim), revive, recall |
+| `PATCH /admin/matches/:id` | Zone phase, or Recall on/off (`recallEnabled`) |
 | `PUT /admin/matches/:id/player-stats` | Damage and knocks after the match |
 | `POST /admin/teams` · `PATCH` / `DELETE /admin/teams/:id` | Add (with a quick squad), edit, delete a team |
 | `POST /admin/teams/:id/archive` · `/restore` | Archive (releases its players) or restore a team |
@@ -230,7 +231,7 @@ cd backend && npm test
 cd frontend && npm test && npm run lint && npm run build
 ```
 
-The backend tests cover the scoring rules, table sorting, live match rules (kills, placements, undo), roster rules (starters, IGNs, transfers), tournament rules (stage teams, points-table lock, schedules), the admin API, input validation, the seed data and the Socket.io rooms.
+The backend tests cover the scoring rules, table sorting, live match rules (kills, knocks, revives, recalls, placements, undo), roster rules (starters, IGNs, transfers), tournament rules (stage teams, points-table lock, schedules), the admin API, input validation, the seed data and the Socket.io rooms.
 
 ## Credits
 
