@@ -7,8 +7,12 @@ import {
   finishMatch,
   getControlState,
   recordKill,
+  recordKnock,
+  recordRecall,
+  recordRevive,
   savePlayerResults,
   setPlacement,
+  setRecallEnabled,
   setZonePhase,
   startMatch,
   undoLastAction,
@@ -99,13 +103,47 @@ export function createAdminRouter(admin) {
     res.json(await setPlacement(matchId, { teamId, placement }, source));
   });
 
+  // { knockerId, victimId, source?: "admin" | "api" }
+  router.post("/matches/:id/knocks", async (req, res) => {
+    const matchId = parseId(req.params.id);
+    const body = req.body ?? {};
+    const knockerId = parseId(body.knockerId, "knockerId");
+    const victimId = parseId(body.victimId, "victimId");
+    const source = parseSource(body.source);
+    res.json(await recordKnock(matchId, { knockerId, victimId }, source));
+  });
+
+  // { playerId, source? }: a knocked player is back up.
+  router.post("/matches/:id/revives", async (req, res) => {
+    const matchId = parseId(req.params.id);
+    const body = req.body ?? {};
+    const playerId = parseId(body.playerId, "playerId");
+    res.json(await recordRevive(matchId, { playerId }, parseSource(body.source)));
+  });
+
+  // { playerId, source? }: a down player is brought back by the recall machine.
+  router.post("/matches/:id/recalls", async (req, res) => {
+    const matchId = parseId(req.params.id);
+    const body = req.body ?? {};
+    const playerId = parseId(body.playerId, "playerId");
+    res.json(await recordRecall(matchId, { playerId }, parseSource(body.source)));
+  });
+
   router.post("/matches/:id/undo", async (req, res) => {
     res.json(await undoLastAction(parseId(req.params.id), SOURCE));
   });
 
-  // { zonePhase }
+  // { zonePhase } or { recallEnabled }
   router.patch("/matches/:id", async (req, res) => {
     const matchId = parseId(req.params.id);
+    if (req.body?.recallEnabled !== undefined) {
+      const { recallEnabled } = req.body;
+      if (typeof recallEnabled !== "boolean") {
+        throw new HttpError(400, "recallEnabled must be true or false");
+      }
+      res.json(await setRecallEnabled(matchId, recallEnabled, SOURCE));
+      return;
+    }
     const zonePhase = parseInteger(req.body?.zonePhase, "zonePhase", { min: 0, max: 15 });
     res.json(await setZonePhase(matchId, zonePhase, SOURCE));
   });

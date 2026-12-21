@@ -15,10 +15,12 @@ const matchSchema = new mongoose.Schema(
     },
     startTime: { type: Date, required: true },
     zonePhase: { type: Number, min: 0, default: 0 },
+    // On maps with a recall machine, a dead player can come back once.
+    recallEnabled: { type: Boolean, default: false },
     mvpPlayerId: optionalRef("Player"),
     // Teams that play this match. Empty = all the stage's teams. Fixed once the match starts.
     teamIds: { type: [requiredRef("Team")], default: [] },
-    // Counts live actions (kills and placements), so Undo can find the latest one.
+    // Counts live actions (kills, knocks, revives, recalls, placements), so Undo can find the latest one.
     actionSeq: count,
     source,
   },

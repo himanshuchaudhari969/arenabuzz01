@@ -1,6 +1,14 @@
-import { KillEvent, Match, MatchPlayerStat, MatchTeamStat, Tournament } from "../models/index.js";
+import {
+  KillEvent,
+  Match,
+  MatchPlayerStat,
+  MatchTeamStat,
+  StatusEvent,
+  Tournament,
+} from "../models/index.js";
 import { groupBy } from "../utils/groupBy.js";
 import { notFound } from "../utils/http.js";
+import { statusOf } from "./liveRules.js";
 import { buildKillFeed, pickMvp, sortMatchTable } from "./matchTable.js";
 import { PLAYER_FIELDS, TEAM_FIELDS } from "./selects.js";
 
@@ -33,12 +41,19 @@ const teamPoints = (row) => ({
   totalPts: row.totalPts,
 });
 
-const playerLine = (stat) => ({
+// After a match ends nobody can be recalled, so "down" shows as "out".
+const finalStatus = (stat, isFinished) => {
+  const status = statusOf(stat);
+  return isFinished && status === "down" ? "out" : status;
+};
+
+const playerLine = (stat, isFinished = false) => ({
   player: stat.playerId,
   kills: stat.kills,
   damage: stat.damage,
   knocks: stat.knocks,
   alive: stat.alive,
+  status: finalStatus(stat, isFinished),
 });
 
 // Match cards: top 3 teams, winner with points (finished) and teams alive (live).
@@ -94,9 +109,10 @@ export async function getMatch(matchId) {
     MatchPlayerStat.find({ matchId }).populate("playerId", PLAYER_FIELDS).lean(),
   ]);
 
+  const isFinished = match.status === "finished";
   const playersByTeam = groupBy(playerStats, (stat) => stat.teamId);
   const table = sortMatchTable(teamStats).map((row, index) => {
-    const players = (playersByTeam.get(String(row.teamId._id)) ?? []).map(playerLine);
+    const players = (playersByTeam.get(String(row.teamId._id)) ?? []).map((stat) => playerLine(stat, isFinished));
     return {
       rank: index + 1,
       ...teamPoints(row),
@@ -116,8 +132,9 @@ export async function getMatch(matchId) {
   return {
     ...matchSummary(match, tournament),
     game: tournament.gameId,
+    recallEnabled: Boolean(match.recallEnabled),
     pointsTable: tournament.pointsTable,
-    mvp: mvpStat ? { ...playerLine(mvpStat), team: mvpTeam?.teamId ?? null } : null,
+    mvp: mvpStat ? { ...playerLine(mvpStat, isFinished), team: mvpTeam?.teamId ?? null } : null,
     teamsAlive: table.filter((row) => row.aliveCount > 0).length,
     totalTeams: table.length,
     playersAlive: playerStats.filter((stat) => stat.alive).length,
@@ -128,10 +145,11 @@ export async function getMatch(matchId) {
 
 export async function getKillFeed(matchId, limit) {
   await findMatch(matchId);
-  const [events, teamStats, playerStats] = await Promise.all([
+  const [events, knocks, teamStats, playerStats] = await Promise.all([
     KillEvent.find({ matchId }).sort({ time: 1, _id: 1 }).lean(),
+    StatusEvent.find({ matchId, type: "knock" }).lean(),
     MatchTeamStat.find({ matchId }).populate("teamId", TEAM_FIELDS).lean(),
     MatchPlayerStat.find({ matchId }).populate("playerId", "ign").lean(),
   ]);
-  return buildKillFeed({ events, teamStats, playerStats }).slice(0, limit);
+  return buildKillFeed({ events, knocks, teamStats, playerStats }).slice(0, limit);
 }

@@ -53,7 +53,7 @@ Secrets go in `.env` files, never committed. Add `.env.example` files with place
 - **Match points table = this match only.** Never add earlier matches here.
   - Columns: `#`, Team, Alive, **Finish**, **Position**, **Total**.
   - Sort by Total (tie → more Finish points), **including eliminated teams**.
-  - Alive column: one upright bar per player (4 per team). Green = alive, grey = eliminated.
+  - Alive column: one upright bar per player (4 per team). Green = alive, red = knocked, dark grey = eliminated but can be recalled, light grey = out for this match.
   - Click a team → its 4 players show: name, kills, damage, Alive/Eliminated badge.
   - Click a player → Player profile.
 - Sidebar: kill feed, match MVP so far.
@@ -76,6 +76,7 @@ All matches of a tournament stage added together: Matches, Wins (medal icon), Fi
 
 ## Scoring rules
 - **Finish points:** 1 per kill.
+- **Knocked player's kill:** finished by the knocker's own team, or bled out / team wiped → the kill goes to the knocker (even if the knocker is knocked or dead by then). Finished by a third team → the finisher gets it.
 - **Position points (BGMI default):** 1st 10, 2nd 6, 3rd 5, 4th 4, 5th 3, 6th 2, 7th 1, 8th 1, 9th+ 0.
 - Keep the position-points table in **config per tournament**, because organizers (and Free Fire) use different tables.
 - Position points are given when a team is eliminated (its placement is then known) or wins.
@@ -89,8 +90,9 @@ Use IDs everywhere, not names.
 - `Player` (teamId, ign, realName, role, bio fields, careerHistory[])
 - `Match` (tournamentId, stage, number, map, status: upcoming | live | finished, startTime, zonePhase, mvpPlayerId)
 - `MatchTeamStat` (matchId, teamId, placement, finishPts, positionPts, totalPts)
-- `MatchPlayerStat` (matchId, playerId, teamId, kills, damage, knocks, alive)
-- `KillEvent` (matchId, killerId, victimId, time, source) — the source of truth for live updates; also powers the kill feed and Undo.
+- `MatchPlayerStat` (matchId, playerId, teamId, kills, damage, knocks, alive, status: alive | knocked | down | out, recalled)
+- `KillEvent` (matchId, killerId, victimId, life, time, seq, source) — with `StatusEvent`, the source of truth for live updates; also powers the kill feed and Undo.
+- `StatusEvent` (matchId, playerId, byPlayerId, type: knock | revive | recall, time, seq, source). Recall is on or off per match (`Match.recallEnabled`); each player can be recalled once.
 - Every write stores `source: "admin" | "api"`.
 
 ## Live data: admin panel first, API later (adapter pattern)

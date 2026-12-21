@@ -87,6 +87,12 @@ test("bad input is rejected with 400", async () => {
     [`/api/admin/matches/${MATCH}/player-stats`, "PUT", { stats: "x" }, "stats must be a list of at most 200 rows"],
     [`/api/admin/matches/${MATCH}/player-stats`, "PUT", { stats: [{ playerId: MATCH, damage: -1 }] }, "damage must be a whole number from 0 to 100000"],
     ["/api/admin/matches/abc/start", "POST", undefined, "id is not a valid id"],
+    [`/api/admin/matches/${MATCH}/knocks`, "POST", { knockerId: "x", victimId: MATCH }, "knockerId is not a valid id"],
+    [`/api/admin/matches/${MATCH}/knocks`, "POST", { victimId: MATCH }, "knockerId is not a valid id"],
+    [`/api/admin/matches/${MATCH}/knocks`, "POST", { knockerId: MATCH }, "victimId is not a valid id"],
+    [`/api/admin/matches/${MATCH}/revives`, "POST", {}, "playerId is not a valid id"],
+    [`/api/admin/matches/${MATCH}/recalls`, "POST", { playerId: MATCH, source: "x" }, 'source must be "admin" or "api"'],
+    [`/api/admin/matches/${MATCH}`, "PATCH", { recallEnabled: "yes" }, "recallEnabled must be true or false"],
   ];
   for (const [path, method, body, error] of cases) {
     const res = await call(path, { method, body, auth: token });

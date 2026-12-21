@@ -9,6 +9,8 @@ const killEventSchema = new mongoose.Schema(
     victimId: requiredRef("Player"),
     time: { ...count, required: true }, // seconds since the match started
     seq: { ...count, required: true }, // order of actions in the match, for Undo
+    // 1 = the victim's first death, 2 = their death after a recall.
+    life: { type: Number, min: 1, default: 1 },
     source,
   },
   { timestamps: true },
@@ -16,7 +18,7 @@ const killEventSchema = new mongoose.Schema(
 
 killEventSchema.index({ matchId: 1, time: 1 });
 killEventSchema.index({ matchId: 1, seq: -1 });
-// A player can be eliminated only once per match (no revives in v1).
-killEventSchema.index({ matchId: 1, victimId: 1 }, { unique: true });
+// A player dies at most once per life: so the same kill can never be saved twice.
+killEventSchema.index({ matchId: 1, victimId: 1, life: 1 }, { unique: true });
 
 export default mongoose.model("KillEvent", killEventSchema);

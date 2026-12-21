@@ -3,18 +3,40 @@ import { test } from "node:test";
 import {
   canFinish,
   checkKill,
+  checkKnock,
   checkPlacement,
+  checkRecall,
+  checkRevive,
+  creditedKiller,
   pickLastAction,
   rebuildMatchStats,
+  statusOf,
+  victimLife,
 } from "../src/services/liveRules.js";
 import { setEnvValues } from "../src/scripts/envFile.js";
 
-// Two teams of two: A (a1, a2) and B (b1, b2).
-const player = (playerId, teamId, alive = true) => ({ _id: `s-${playerId}`, playerId, teamId, alive });
+// Players carry one of four states: alive, knocked, down (can be recalled), out.
+const IN_GAME = new Set(["alive", "knocked"]);
+const player = (playerId, teamId, status = "alive", recalled = false) => ({
+  _id: `s-${playerId}`,
+  playerId,
+  teamId,
+  status,
+  alive: IN_GAME.has(status),
+  recalled,
+});
 const team = (teamId, placement = null) => ({ _id: `s-${teamId}`, teamId, placement });
 
+test("statusOf reads old rows from the alive flag", () => {
+  assert.equal(statusOf({ alive: true }), "alive");
+  assert.equal(statusOf({ alive: false }), "out");
+  assert.equal(statusOf({ alive: true, status: "knocked" }), "knocked");
+  assert.equal(victimLife({}), 1);
+  assert.equal(victimLife({ recalled: true }), 2);
+});
+
 test("a kill needs a live victim and a live killer from another team", () => {
-  const playerStats = [player("a1", "A"), player("a2", "A", false), player("b1", "B")];
+  const playerStats = [player("a1", "A"), player("a2", "A", "out"), player("b1", "B")];
   const kill = (killerId, victimId) => checkKill({ playerStats, killerId, victimId });
 
   assert.equal(kill("a1", "b1"), null);
@@ -29,8 +51,79 @@ test("a kill needs a live victim and a live killer from another team", () => {
   );
 });
 
+test("kill: victim alive or knocked, killer alive, other team", () => {
+  const stats = [player("a1", "A"), player("a2", "A", "knocked"), player("b1", "B"), player("b2", "B", "down")];
+  const kill = (killerId, victimId) => checkKill({ playerStats: stats, killerId, victimId });
+  assert.equal(kill("b1", "a2"), null); // finishing a knocked player
+  assert.equal(kill("a2", "b1"), "A knocked player cannot be the killer");
+  assert.equal(kill("a1", "b2"), "The victim is already eliminated");
+  assert.equal(kill(null, "a2"), null);
+});
+
+test("finishing a knocked player: the knocker's team gets the kill to the knocker", () => {
+  // a1 knocked b1. a2 is a1's teammate, c1 is on a third team.
+  const stats = [
+    player("a1", "A", "knocked"),
+    player("a2", "A"),
+    player("a3", "A", "out"),
+    player("b1", "B", "knocked"),
+    player("b2", "B"),
+    player("c1", "C"),
+    player("c2", "C", "knocked"),
+  ];
+  const credit = (killerId) => creditedKiller({ playerStats: stats, knockerId: "a1", killerId, victimId: "b1" });
+  const check = (killerId) => checkKill({ playerStats: stats, knockerId: "a1", killerId, victimId: "b1" });
+
+  assert.equal(credit("a2"), "a1"); // a teammate finished: the knocker gets it
+  assert.equal(credit(null), "a1"); // bled out or team wiped
+  assert.equal(credit("a1"), "a1");
+  assert.equal(credit("c1"), "c1"); // a third team finished: the finisher gets it
+
+  assert.equal(check("a1"), null); // the knocker may be knocked or dead
+  assert.equal(checkKill({ playerStats: stats, knockerId: "a3", killerId: "a3", victimId: "b1" }), null);
+  assert.equal(check("a2"), null);
+  assert.equal(check("c2"), "A knocked player cannot be the killer");
+  assert.equal(check(null), null);
+
+  // Not knocked: nothing changes.
+  assert.equal(creditedKiller({ playerStats: stats, knockerId: null, killerId: "c1", victimId: "b2" }), "c1");
+  assert.equal(creditedKiller({ playerStats: stats, knockerId: null, killerId: null, victimId: "b2" }), null);
+});
+
+test("knock: two players of different teams, both alive", () => {
+  const stats = [player("a1", "A"), player("a2", "A", "knocked"), player("b1", "B"), player("b2", "B", "out")];
+  const knock = (knockerId, victimId) => checkKnock({ playerStats: stats, knockerId, victimId });
+  assert.equal(knock("a1", "b1"), null);
+  assert.equal(knock("a1", "a2"), "Only a player who is alive can be knocked");
+  assert.equal(knock("a1", "b2"), "Only a player who is alive can be knocked");
+  assert.equal(knock("a2", "b1"), "The knocker must be alive");
+  assert.equal(knock("b1", "x9"), "The victim is not playing in this match");
+  assert.equal(knock("x9", "b1"), "The knocker is not playing in this match");
+  assert.equal(
+    checkKnock({ playerStats: [...stats, player("a3", "A")], knockerId: "a3", victimId: "a1" }),
+    "A player cannot knock a teammate",
+  );
+});
+
+test("revive needs a knocked player", () => {
+  const stats = [player("a1", "A"), player("a2", "A", "knocked")];
+  assert.equal(checkRevive({ playerStats: stats, playerId: "a2" }), null);
+  assert.equal(checkRevive({ playerStats: stats, playerId: "a1" }), "Only a knocked player can be revived");
+  assert.equal(checkRevive({ playerStats: stats, playerId: "x9" }), "This player is not playing in this match");
+});
+
+test("recall: switch on, a down player, an alive teammate", () => {
+  const stats = [player("a1", "A"), player("a2", "A", "down"), player("b1", "B", "knocked"), player("b2", "B", "down")];
+  const recall = (playerId, recallEnabled = true) => checkRecall({ playerStats: stats, playerId, recallEnabled });
+  assert.equal(recall("a2"), null);
+  assert.equal(recall("a2", false), "Recall is off for this match");
+  assert.equal(recall("a1"), "This player cannot be recalled");
+  assert.equal(recall("b2"), "A teammate must be alive to recall");
+  assert.equal(recall("x9"), "This player is not playing in this match");
+});
+
 test("placement: only for a wiped team, or #1 for the last team alive", () => {
-  const playerStats = [player("a1", "A"), player("b1", "B", false), player("c1", "C")];
+  const playerStats = [player("a1", "A"), player("b1", "B", "out"), player("c1", "C")];
   const teamStats = [team("A"), team("B"), team("C")];
   const place = (teamId, placement, stats = teamStats, players = playerStats) =>
     checkPlacement({ teamStats: stats, playerStats: players, teamId, placement });
@@ -43,7 +136,7 @@ test("placement: only for a wiped team, or #1 for the last team alive", () => {
   assert.equal(place("B", 3, [team("A"), team("B"), team("C", 3)]), "Another team is already #3");
   assert.equal(place("B", 2, [team("A"), team("B", 3), team("C")]), "This team already has a placement. Undo it first");
 
-  const lastTeamStanding = [player("a1", "A"), player("b1", "B", false), player("c1", "C", false)];
+  const lastTeamStanding = [player("a1", "A"), player("b1", "B", "out"), player("c1", "C", "out")];
   assert.equal(place("A", 1, teamStats, lastTeamStanding), null);
 });
 
@@ -53,12 +146,13 @@ test("a match can finish only when every team has a placement", () => {
   assert.equal(canFinish([]), false);
 });
 
-test("undo picks the action with the highest number", () => {
-  assert.equal(pickLastAction({ lastEvent: null, lastPlaced: null }), null);
-  assert.equal(pickLastAction({ lastEvent: { seq: 4 }, lastPlaced: null }), "kill");
-  assert.equal(pickLastAction({ lastEvent: null, lastPlaced: { placedSeq: 2 } }), "placement");
-  assert.equal(pickLastAction({ lastEvent: { seq: 4 }, lastPlaced: { placedSeq: 5 } }), "placement");
-  assert.equal(pickLastAction({ lastEvent: { seq: 6 }, lastPlaced: { placedSeq: 5 } }), "kill");
+test("undo picks the highest action number of kills, status events and placements", () => {
+  assert.equal(pickLastAction({ lastEvent: null, lastStatus: null, lastPlaced: null }), null);
+  assert.equal(pickLastAction({ lastEvent: { seq: 4 }, lastStatus: null, lastPlaced: null }), "kill");
+  assert.equal(pickLastAction({ lastEvent: { seq: 4 }, lastStatus: null, lastPlaced: { placedSeq: 5 } }), "placement");
+  assert.equal(pickLastAction({ lastEvent: { seq: 4 }, lastStatus: { seq: 5 }, lastPlaced: null }), "status");
+  assert.equal(pickLastAction({ lastEvent: { seq: 6 }, lastStatus: { seq: 5 }, lastPlaced: { placedSeq: 2 } }), "kill");
+  assert.equal(pickLastAction({ lastEvent: null, lastStatus: { seq: 1 }, lastPlaced: { placedSeq: 3 } }), "placement");
 });
 
 test("stats are rebuilt from kill events, so an undo is just a deleted event", () => {
@@ -66,26 +160,89 @@ test("stats are rebuilt from kill events, so an undo is just a deleted event", (
   const teamStats = [team("A"), team("B", 2)];
   const pointsTable = [10, 6];
   const events = [
-    { killerId: "a1", victimId: "b1" },
-    { killerId: null, victimId: "b2" }, // zone
-    { killerId: "a1", victimId: "a2" }, // only possible in test data
+    { killerId: "a1", victimId: "b1", seq: 1 },
+    { killerId: null, victimId: "b2", seq: 2 }, // zone
+    { killerId: "a1", victimId: "a2", seq: 3 }, // only possible in test data
   ];
+  const rebuild = (kills) =>
+    rebuildMatchStats({ events: kills, statusEvents: [], playerStats, teamStats, pointsTable, recallEnabled: false });
 
-  const { players, teams } = rebuildMatchStats({ events, playerStats, teamStats, pointsTable });
+  const { players, teams } = rebuild(events);
   const byId = Object.fromEntries(players.map((p) => [p._id, p]));
 
   assert.equal(byId["s-a1"].kills, 2);
   assert.equal(byId["s-a1"].alive, true);
   assert.equal(byId["s-b1"].alive, false);
+  assert.equal(byId["s-b1"].status, "out");
   assert.equal(byId["s-b2"].kills, 0);
   assert.deepEqual(teams, [
     { _id: "s-A", finishPts: 2, positionPts: 0, totalPts: 2 },
     { _id: "s-B", finishPts: 0, positionPts: 6, totalPts: 6 },
   ]);
 
-  const afterUndo = rebuildMatchStats({ events: events.slice(0, 1), playerStats, teamStats, pointsTable });
+  const afterUndo = rebuild(events.slice(0, 1));
   assert.equal(afterUndo.players.find((p) => p._id === "s-b2").alive, true);
   assert.equal(afterUndo.players.find((p) => p._id === "s-a1").kills, 1);
+});
+
+test("replay: knock, kill, recall and wipe give the four states", () => {
+  const playerStats = [player("a1", "A"), player("a2", "A"), player("b1", "B"), player("b2", "B")];
+  const teamStats = [team("A"), team("B")];
+  const knock = { type: "knock", byPlayerId: "a1", playerId: "b1", seq: 1 };
+  const kill = { killerId: "a1", victimId: "b1", seq: 2 };
+  const recall = { type: "recall", playerId: "b1", seq: 3 };
+  const secondKill = { killerId: "a2", victimId: "b1", seq: 4 };
+  const wipe = { killerId: "a1", victimId: "b2", seq: 5 };
+  const revive = { type: "revive", playerId: "b1", seq: 6 };
+
+  const run = (events, statusEvents, recallEnabled = true) => {
+    const { players, teams } = rebuildMatchStats({
+      events,
+      statusEvents,
+      playerStats,
+      teamStats,
+      pointsTable: [10, 6],
+      recallEnabled,
+    });
+    return { by: Object.fromEntries(players.map((p) => [p._id.slice(2), p])), teams };
+  };
+
+  let { by, teams } = run([kill], [knock]);
+  assert.equal(by.b1.status, "down");
+  assert.equal(by.b1.alive, false);
+  assert.equal(by.b2.status, "alive");
+  assert.equal(by.a1.kills, 1);
+  assert.equal(teams.find((t) => t._id === "s-A").finishPts, 1);
+
+  ({ by } = run([kill], [knock, recall]));
+  assert.equal(by.b1.status, "alive");
+  assert.equal(by.b1.recalled, true);
+  assert.equal(by.a1.kills, 1); // the kill stays with the killer
+
+  ({ by } = run([kill, secondKill], [knock, recall]));
+  assert.equal(by.b1.status, "out"); // recall already used
+  assert.equal(by.a2.kills, 1);
+
+  // Recall switched off, then on again.
+  assert.equal(run([kill], [knock], false).by.b1.status, "out");
+  assert.equal(run([kill], [knock], true).by.b1.status, "down");
+
+  // Team wiped: nobody can recall, so everyone is out.
+  ({ by } = run([kill, wipe], [knock]));
+  assert.equal(by.b1.status, "out");
+  assert.equal(by.b2.status, "out");
+  assert.equal(by.b2.alive, false);
+
+  ({ by } = run([], [knock]));
+  assert.equal(by.b1.status, "knocked");
+  assert.equal(by.b1.alive, true);
+  assert.equal(run([], [knock, revive]).by.b1.status, "alive");
+
+  // Undo of the recall: back to down, same kills.
+  ({ by } = run([kill], [knock]));
+  assert.equal(by.b1.status, "down");
+  assert.equal(by.b1.recalled, false);
+  assert.equal(by.a1.kills, 1);
 });
 
 test("setEnvValues replaces keys and keeps other lines", () => {

@@ -12,6 +12,7 @@
     "seed:content": "node src/seed/content.js",
     "create-admin": "node src/scripts/createAdmin.js",
     "migrate:player-game": "node src/scripts/migratePlayerGame.js",
+    "migrate:kill-index": "node src/scripts/migrateKillIndex.js",
     "adapter": "node src/adapters/youtube/run.js",
     "test": "node --test"
   },
