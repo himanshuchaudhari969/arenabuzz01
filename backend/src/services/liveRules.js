@@ -20,19 +20,36 @@ export function victimLife(stat) {
 const finder = (playerStats) => (id) => playerStats.find((stat) => sameId(stat.playerId, id));
 const isInGame = (stat) => ["alive", "knocked"].includes(statusOf(stat));
 
-export function checkKill({ playerStats, killerId, victimId }) {
+// knockerId: who knocked the victim, when the victim is knocked (null otherwise).
+// The knocker (or their teammate, or the zone after a bleed-out) finishing a knocked
+// player gives the kill to the knocker, who may be knocked or dead by then.
+export function checkKill({ playerStats, killerId, victimId, knockerId = null }) {
   const find = finder(playerStats);
   const victim = find(victimId);
   if (!victim) return "The victim is not playing in this match";
   if (!isInGame(victim)) return "The victim is already eliminated";
-  if (killerId === null) return null; // zone death
+  if (killerId === null) return null; // zone death or bleed-out
 
   const killer = find(killerId);
   if (!killer) return "The killer is not playing in this match";
+  if (sameId(killer.teamId, victim.teamId)) return "A player cannot kill a teammate";
+  if (knockerId !== null && sameId(killerId, knockerId) && statusOf(victim) === "knocked") return null;
   if (statusOf(killer) === "knocked") return "A knocked player cannot be the killer";
   if (statusOf(killer) !== "alive") return "The killer is already eliminated";
-  if (sameId(killer.teamId, victim.teamId)) return "A player cannot kill a teammate";
   return null;
+}
+
+// Who gets the kill. A knocked victim finished by the knocker's team (or bled out)
+// counts for the knocker; finished by a third team, for the finisher.
+export function creditedKiller({ playerStats, knockerId, killerId, victimId }) {
+  const find = finder(playerStats);
+  const victim = find(victimId);
+  if (!knockerId || !victim || statusOf(victim) !== "knocked") return killerId;
+  if (killerId === null) return knockerId;
+  const killer = find(killerId);
+  const knocker = find(knockerId);
+  if (killer && knocker && sameId(killer.teamId, knocker.teamId)) return knockerId;
+  return killerId;
 }
 
 export function checkKnock({ playerStats, knockerId, victimId }) {

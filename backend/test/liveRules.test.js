@@ -7,6 +7,7 @@ import {
   checkPlacement,
   checkRecall,
   checkRevive,
+  creditedKiller,
   pickLastAction,
   rebuildMatchStats,
   statusOf,
@@ -57,6 +58,36 @@ test("kill: victim alive or knocked, killer alive, other team", () => {
   assert.equal(kill("a2", "b1"), "A knocked player cannot be the killer");
   assert.equal(kill("a1", "b2"), "The victim is already eliminated");
   assert.equal(kill(null, "a2"), null);
+});
+
+test("finishing a knocked player: the knocker's team gets the kill to the knocker", () => {
+  // a1 knocked b1. a2 is a1's teammate, c1 is on a third team.
+  const stats = [
+    player("a1", "A", "knocked"),
+    player("a2", "A"),
+    player("a3", "A", "out"),
+    player("b1", "B", "knocked"),
+    player("b2", "B"),
+    player("c1", "C"),
+    player("c2", "C", "knocked"),
+  ];
+  const credit = (killerId) => creditedKiller({ playerStats: stats, knockerId: "a1", killerId, victimId: "b1" });
+  const check = (killerId) => checkKill({ playerStats: stats, knockerId: "a1", killerId, victimId: "b1" });
+
+  assert.equal(credit("a2"), "a1"); // a teammate finished: the knocker gets it
+  assert.equal(credit(null), "a1"); // bled out or team wiped
+  assert.equal(credit("a1"), "a1");
+  assert.equal(credit("c1"), "c1"); // a third team finished: the finisher gets it
+
+  assert.equal(check("a1"), null); // the knocker may be knocked or dead
+  assert.equal(checkKill({ playerStats: stats, knockerId: "a3", killerId: "a3", victimId: "b1" }), null);
+  assert.equal(check("a2"), null);
+  assert.equal(check("c2"), "A knocked player cannot be the killer");
+  assert.equal(check(null), null);
+
+  // Not knocked: nothing changes.
+  assert.equal(creditedKiller({ playerStats: stats, knockerId: null, killerId: "c1", victimId: "b2" }), "c1");
+  assert.equal(creditedKiller({ playerStats: stats, knockerId: null, killerId: null, victimId: "b2" }), null);
 });
 
 test("knock: two players of different teams, both alive", () => {

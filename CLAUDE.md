@@ -76,6 +76,7 @@ All matches of a tournament stage added together: Matches, Wins (medal icon), Fi
 
 ## Scoring rules
 - **Finish points:** 1 per kill.
+- **Knocked player's kill:** finished by the knocker's own team, or bled out / team wiped → the kill goes to the knocker (even if the knocker is knocked or dead by then). Finished by a third team → the finisher gets it.
 - **Position points (BGMI default):** 1st 10, 2nd 6, 3rd 5, 4th 4, 5th 3, 6th 2, 7th 1, 8th 1, 9th+ 0.
 - Keep the position-points table in **config per tournament**, because organizers (and Free Fire) use different tables.
 - Position points are given when a team is eliminated (its placement is then known) or wins.

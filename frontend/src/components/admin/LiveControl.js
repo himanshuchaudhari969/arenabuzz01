@@ -192,7 +192,9 @@ export default function LiveControl() {
   const teamsWithAlive = match.table.filter((row) => row.aliveCount > 0);
 
   let instruction = "Click the killer, then the victim.";
-  if (selection?.zone) instruction = "Zone death: click the player who died. Esc to cancel.";
+  if (selection?.zone) {
+    instruction = "Zone death or bleed-out: click the player who died (a knocked player's kill goes to the knocker). Esc to cancel.";
+  }
   else if (mode === "recall") instruction = "Recall: click a dark grey player. Esc to cancel.";
   else if (mode === "knock" && selection) {
     instruction = `Knocker: ${selection.ign}. Now click the knocked player. Esc to cancel.`;

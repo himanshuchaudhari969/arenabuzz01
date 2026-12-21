@@ -17,6 +17,7 @@ import {
   checkPlacement,
   checkRecall,
   checkRevive,
+  creditedKiller,
   pickLastAction,
   rebuildMatchStats,
   victimLife,
@@ -148,12 +149,18 @@ async function startMatchUnlocked(matchId, source) {
   return afterChange(matchId);
 }
 
-// One click on the killer, one on the victim. killerId null = died to the zone.
-async function recordKillUnlocked(matchId, { killerId, victimId }, source) {
+// One click on the killer, one on the victim. killerId null = died to the zone (or bled out).
+// A knocked victim finished by the knocker's team, or bled out, counts for the knocker.
+async function recordKillUnlocked(matchId, { killerId: finisherId, victimId }, source) {
   const match = await findLiveMatch(matchId);
-  const playerStats = await MatchPlayerStat.find({ matchId }).lean();
-  const error = checkKill({ playerStats, killerId, victimId });
+  const [playerStats, lastKnock] = await Promise.all([
+    MatchPlayerStat.find({ matchId }).lean(),
+    StatusEvent.findOne({ matchId, playerId: victimId, type: "knock" }).sort({ seq: -1 }).lean(),
+  ]);
+  const knockerId = lastKnock?.byPlayerId ? String(lastKnock.byPlayerId) : null;
+  const error = checkKill({ playerStats, killerId: finisherId, victimId, knockerId });
   if (error) throw conflict(error);
+  const killerId = creditedKiller({ playerStats, knockerId, killerId: finisherId, victimId });
 
   const victim = playerStats.find((stat) => String(stat.playerId) === String(victimId));
   const seq = await nextActionSeq(matchId);
