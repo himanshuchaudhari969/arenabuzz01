@@ -24,6 +24,7 @@ import {
 import { findMatch, getKillFeed, getMatch } from "./matchService.js";
 import { pickMvp } from "./matchTable.js";
 import { announceMatchChange } from "../realtime/matchEvents.js";
+import { withMatchLock } from "../utils/matchLock.js";
 import { checkStartable, resolveMatchTeamIds } from "./manage/tournamentRules.js";
 
 // Every live write goes through this file. The admin panel calls it today; a future
@@ -72,7 +73,8 @@ async function nextActionSeq(matchId) {
 // Saves kills, player states and points again from the kill and status events.
 async function rebuildMatch(match, source) {
   const matchId = match._id;
-  const [events, statusEvents, playerStats, teamStats, tournament] = await Promise.all([
+  const [current, events, statusEvents, playerStats, teamStats, tournament] = await Promise.all([
+    Match.findById(matchId).select("recallEnabled").lean(), // fresh: the switch may have just changed
     KillEvent.find({ matchId }).lean(),
     StatusEvent.find({ matchId }).lean(),
     MatchPlayerStat.find({ matchId }).lean(),
@@ -85,7 +87,7 @@ async function rebuildMatch(match, source) {
     playerStats,
     teamStats,
     pointsTable: tournament.pointsTable,
-    recallEnabled: Boolean(match.recallEnabled),
+    recallEnabled: Boolean(current?.recallEnabled),
   });
 
   const update = (rows, pick) =>
@@ -102,7 +104,7 @@ async function rebuildMatch(match, source) {
 
 // upcoming → live. Adds the match's teams (match → stage → tournament list), each with
 // up to 4 non-substitute players. Refuses if a team has no such player.
-export async function startMatch(matchId, source) {
+async function startMatchUnlocked(matchId, source) {
   const planned = await findMatch(matchId); // 404 if it does not exist
   if (planned.status !== "upcoming") throw conflict("Only an upcoming match can be started");
   const tournament = await Tournament.findById(planned.tournamentId).lean();
@@ -147,7 +149,7 @@ export async function startMatch(matchId, source) {
 }
 
 // One click on the killer, one on the victim. killerId null = died to the zone.
-export async function recordKill(matchId, { killerId, victimId }, source) {
+async function recordKillUnlocked(matchId, { killerId, victimId }, source) {
   const match = await findLiveMatch(matchId);
   const playerStats = await MatchPlayerStat.find({ matchId }).lean();
   const error = checkKill({ playerStats, killerId, victimId });
@@ -179,7 +181,7 @@ async function recordStatus(matchId, { type, playerId, byPlayerId = null }, chec
   return afterChange(matchId);
 }
 
-export function recordKnock(matchId, { knockerId, victimId }, source) {
+function recordKnockUnlocked(matchId, { knockerId, victimId }, source) {
   return recordStatus(
     matchId,
     { type: "knock", playerId: victimId, byPlayerId: knockerId },
@@ -188,7 +190,7 @@ export function recordKnock(matchId, { knockerId, victimId }, source) {
   );
 }
 
-export function recordRevive(matchId, { playerId }, source) {
+function recordReviveUnlocked(matchId, { playerId }, source) {
   return recordStatus(
     matchId,
     { type: "revive", playerId },
@@ -197,7 +199,7 @@ export function recordRevive(matchId, { playerId }, source) {
   );
 }
 
-export function recordRecall(matchId, { playerId }, source) {
+function recordRecallUnlocked(matchId, { playerId }, source) {
   return recordStatus(
     matchId,
     { type: "recall", playerId },
@@ -207,7 +209,7 @@ export function recordRecall(matchId, { playerId }, source) {
 }
 
 // The map's recall machine: on or off for this match. Not an undo-able action.
-export async function setRecallEnabled(matchId, recallEnabled, source) {
+async function setRecallEnabledUnlocked(matchId, recallEnabled, source) {
   const match = await Match.findOneAndUpdate(
     { _id: matchId, status: "live" },
     { $set: { recallEnabled, source } },
@@ -221,7 +223,7 @@ export async function setRecallEnabled(matchId, recallEnabled, source) {
   return afterChange(matchId);
 }
 
-export async function setPlacement(matchId, { teamId, placement }, source) {
+async function setPlacementUnlocked(matchId, { teamId, placement }, source) {
   const match = await findLiveMatch(matchId);
   const [teamStats, playerStats] = await Promise.all([
     MatchTeamStat.find({ matchId }).lean(),
@@ -251,7 +253,7 @@ async function ignFinder(ids) {
 }
 
 // Removes the latest kill, knock/revive/recall or placement, whichever came last.
-export async function undoLastAction(matchId, source) {
+async function undoLastActionUnlocked(matchId, source) {
   const match = await findLiveMatch(matchId);
   const [lastEvent, lastStatus, lastPlaced] = await Promise.all([
     KillEvent.findOne({ matchId }).sort({ seq: -1 }).lean(),
@@ -287,7 +289,7 @@ export async function undoLastAction(matchId, source) {
   return { ...(await afterChange(matchId)), undone };
 }
 
-export async function setZonePhase(matchId, zonePhase, source) {
+async function setZonePhaseUnlocked(matchId, zonePhase, source) {
   const result = await Match.updateOne(
     { _id: matchId, status: "live" },
     { $set: { zonePhase, source } },
@@ -300,7 +302,7 @@ export async function setZonePhase(matchId, zonePhase, source) {
 }
 
 // live → finished. Every team needs a placement first.
-export async function finishMatch(matchId, source) {
+async function finishMatchUnlocked(matchId, source) {
   await findLiveMatch(matchId);
   const [teamStats, playerStats] = await Promise.all([
     MatchTeamStat.find({ matchId }).lean(),
@@ -318,7 +320,7 @@ export async function finishMatch(matchId, source) {
 }
 
 // After the match: damage and knocks from the final results screen.
-export async function savePlayerResults(matchId, entries, source) {
+async function savePlayerResultsUnlocked(matchId, entries, source) {
   const match = await findMatch(matchId);
   if (match.status !== "finished") {
     throw conflict("Damage can be entered only after the match is finished");
@@ -342,3 +344,22 @@ export async function savePlayerResults(matchId, entries, source) {
   await Match.updateOne({ _id: matchId }, { $set: { mvpPlayerId: mvp?.playerId ?? null, source } });
   return afterChange(matchId);
 }
+
+// Every write runs alone for its match (see utils/matchLock.js): check, save and rebuild
+// finish before the next write to the same match starts.
+const locked =
+  (write) =>
+  (matchId, ...args) =>
+    withMatchLock(matchId, () => write(matchId, ...args));
+
+export const startMatch = locked(startMatchUnlocked);
+export const recordKill = locked(recordKillUnlocked);
+export const recordKnock = locked(recordKnockUnlocked);
+export const recordRevive = locked(recordReviveUnlocked);
+export const recordRecall = locked(recordRecallUnlocked);
+export const setRecallEnabled = locked(setRecallEnabledUnlocked);
+export const setPlacement = locked(setPlacementUnlocked);
+export const undoLastAction = locked(undoLastActionUnlocked);
+export const setZonePhase = locked(setZonePhaseUnlocked);
+export const finishMatch = locked(finishMatchUnlocked);
+export const savePlayerResults = locked(savePlayerResultsUnlocked);
