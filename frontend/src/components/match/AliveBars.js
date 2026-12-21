@@ -22,7 +22,7 @@ export default function AliveBars({ players }) {
   return (
     <div role="img" aria-label={label} className="flex items-center gap-[3px]">
       {statuses.map((status, index) => (
-        <span key={index} className={`h-[18px] w-[5px] rounded-[2px] ${BAR_COLOR[status]}`} />
+        <span key={index} className={`h-[22px] w-[7px] ${BAR_COLOR[status]}`} />
       ))}
     </div>
   );

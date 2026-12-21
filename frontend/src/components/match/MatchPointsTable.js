@@ -24,8 +24,8 @@ export default function MatchPointsTable({ rows, game, isLive, limit }) {
         <thead>
           <tr className="text-left text-xs text-muted">
             <th className="w-10 py-2.5 font-semibold">#</th>
-            <th className="font-semibold">Team</th>
-            <th className="font-semibold">{isLive ? "Alive" : "Placement"}</th>
+            <th className="w-[32%] font-semibold">Team</th>
+            <th className="w-[18%] font-semibold">{isLive ? "Alive" : "Placement"}</th>
             <th className="text-right font-semibold">Finish</th>
             <th className="text-right font-semibold">Position</th>
             <th className="text-right font-semibold">Total</th>

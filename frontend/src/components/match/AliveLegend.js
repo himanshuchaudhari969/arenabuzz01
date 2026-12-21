@@ -7,7 +7,7 @@ export default function AliveLegend() {
     <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Bar colours">
       {STATUSES.map((status) => (
         <li key={status} className="flex items-center gap-1.5">
-          <span className={`h-3 w-[5px] rounded-[2px] ${BAR_COLOR[status]}`} aria-hidden="true" />
+          <span className={`h-3.5 w-[6px] ${BAR_COLOR[status]}`} aria-hidden="true" />
           {STATUS_LEGEND[status]}
         </li>
       ))}

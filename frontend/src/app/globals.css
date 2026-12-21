@@ -13,7 +13,7 @@
   /* Extra shades. Name a new colour here instead of writing #hex in a component. */
   --color-line-soft: #eef1ef; /* row dividers and quiet chips */
   --color-field-line: #dce2de; /* form input border; also the "out" player bar */
-  --color-down: #5b6660; /* eliminated player who can still be recalled (dark grey bar) */
+  --color-down: #8f9994; /* eliminated player who can still be recalled (dark grey bar) */
   --color-skeleton: #e4e9e6; /* loading placeholders */
   --color-row-hover: #f7f9f8; /* table row on hover */
   --color-row-active: #f1faf5; /* open or winning row */
