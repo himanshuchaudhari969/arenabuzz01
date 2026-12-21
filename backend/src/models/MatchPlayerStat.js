@@ -12,7 +12,10 @@ const matchPlayerStatSchema = new mongoose.Schema(
     // Entered after the match. null = not entered yet.
     damage: { type: Number, min: 0, default: null },
     knocks: { type: Number, min: 0, default: null },
+    // Still in the game: alive or knocked.
     alive: { type: Boolean, default: true },
+    status: { type: String, enum: ["alive", "knocked", "down", "out"], default: "alive" },
+    recalled: { type: Boolean, default: false }, // used their one recall
     source,
   },
   { timestamps: true },

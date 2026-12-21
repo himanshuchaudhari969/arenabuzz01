@@ -47,12 +47,36 @@ test("kill feed is newest first and marks a team's elimination", () => {
     { _id: "e1", time: 30, killerId: "a1", victimId: "b1" },
   ];
 
-  const feed = buildKillFeed({ events, teamStats, playerStats });
+  const feed = buildKillFeed({ events, knocks: [], teamStats, playerStats });
 
   assert.deepEqual(feed.map((e) => e._id), ["e2", "e1"]);
   assert.equal(feed[0].killer, null);
   assert.deepEqual(feed[0].teamEliminated, { team: bravo, placement: 12 });
   assert.equal(feed[1].killer.ign, "Ace");
   assert.equal(feed[1].killer.team, alpha);
+  assert.equal(feed[1].teamEliminated, null);
+});
+
+test("kill feed mixes in knocks, newest first", () => {
+  const alpha = { _id: "ta", name: "Alpha" };
+  const bravo = { _id: "tb", name: "Bravo" };
+  const teamStats = [
+    { teamId: alpha, placement: null },
+    { teamId: bravo, placement: null },
+  ];
+  const playerStats = [
+    { playerId: { _id: "a1", ign: "Ace" }, teamId: "ta" },
+    { playerId: { _id: "b1", ign: "Bee" }, teamId: "tb" },
+    { playerId: { _id: "b2", ign: "Bop" }, teamId: "tb" },
+  ];
+  const knocks = [{ _id: "k1", time: 30, seq: 1, type: "knock", byPlayerId: "a1", playerId: "b1" }];
+  const events = [{ _id: "e1", time: 40, seq: 2, killerId: "a1", victimId: "b1" }];
+
+  const feed = buildKillFeed({ events, knocks, teamStats, playerStats });
+
+  assert.deepEqual(feed.map((e) => e.type), ["kill", "knock"]);
+  assert.equal(feed[1]._id, "k1");
+  assert.equal(feed[1].killer.ign, "Ace");
+  assert.equal(feed[1].victim.ign, "Bee");
   assert.equal(feed[1].teamEliminated, null);
 });

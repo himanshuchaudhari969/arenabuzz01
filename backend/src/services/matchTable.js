@@ -26,10 +26,11 @@ export function pickMvp(playerStats) {
  * playerStats need playerId populated with ign; teamStats need teamId populated.
  * A team's last death is marked as its elimination once it has a placement.
  */
-export function buildKillFeed({ events, teamStats, playerStats }) {
+// Kills and knocks (status events of type "knock"), newest first.
+export function buildKillFeed({ events, knocks = [], teamStats, playerStats }) {
   const statByPlayer = new Map(playerStats.map((stat) => [String(stat.playerId._id), stat]));
   const statByTeam = new Map(teamStats.map((stat) => [String(stat.teamId._id), stat]));
-  const sorted = [...events].sort((a, b) => a.time - b.time);
+  const sorted = [...events].sort((a, b) => a.time - b.time || (a.seq ?? 0) - (b.seq ?? 0));
 
   const person = (playerId) => {
     const stat = statByPlayer.get(String(playerId));
@@ -52,7 +53,9 @@ export function buildKillFeed({ events, teamStats, playerStats }) {
 
     return {
       _id: event._id,
+      type: "kill",
       time: event.time,
+      seq: event.seq ?? 0,
       killer: event.killerId ? person(event.killerId) : null, // null = zone
       victim,
       teamEliminated: isTeamWiped
@@ -61,5 +64,16 @@ export function buildKillFeed({ events, teamStats, playerStats }) {
     };
   });
 
-  return feed.reverse();
+  const knockLines = knocks.map((knock) => ({
+    _id: knock._id,
+    type: "knock",
+    time: knock.time,
+    seq: knock.seq ?? 0,
+    killer: knock.byPlayerId ? person(knock.byPlayerId) : null,
+    victim: person(knock.playerId),
+    teamEliminated: null,
+  }));
+  return [...feed, ...knockLines]
+    .sort((a, b) => b.time - a.time || b.seq - a.seq)
+    .map(({ seq, ...line }) => line);
 }

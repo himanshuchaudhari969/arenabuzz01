@@ -5,6 +5,7 @@ export { default as MatchPlayerStat } from "./MatchPlayerStat.js";
 export { default as MatchTeamStat } from "./MatchTeamStat.js";
 export { default as News } from "./News.js";
 export { default as Player } from "./Player.js";
+export { default as StatusEvent } from "./StatusEvent.js";
 export { default as Team } from "./Team.js";
 export { default as Tournament } from "./Tournament.js";
 export { default as Video } from "./Video.js";
