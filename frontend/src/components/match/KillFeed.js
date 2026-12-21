@@ -10,7 +10,12 @@ export default function KillFeed({ events }) {
           <li key={event._id} className="flex gap-2.5 border-t border-line-soft py-2 text-[13px]">
             <span className="w-10 shrink-0 text-muted">{formatMatchTime(event.time)}</span>
             <span>
-              {event.killer ? (
+              {event.type === "knock" ? (
+                <>
+                  <b>{event.killer?.ign ?? "Unknown player"}</b> <span className="text-live">knocked</span>{" "}
+                  <b>{event.victim.ign}</b>
+                </>
+              ) : event.killer ? (
                 <>
                   <b>{event.killer.ign}</b> <span className="text-muted">eliminated</span>{" "}
                   <b>{event.victim.ign}</b>

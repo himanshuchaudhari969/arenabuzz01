@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { Fragment, useState } from "react";
 import { ordinal } from "@/lib/format";
+import { STATUS_BADGE, lineStatus } from "@/lib/playerStatus";
 import AliveBars from "./AliveBars";
+import AliveLegend from "./AliveLegend";
 import WinnerBadge from "./WinnerBadge";
 
 /**
@@ -58,7 +60,7 @@ export default function MatchPointsTable({ rows, game, isLive, limit }) {
                   </td>
                   <td>
                     {isLive ? (
-                      <AliveBars alive={row.aliveCount} total={row.players.length || 4} />
+                      <AliveBars players={row.players} />
                     ) : (
                       <span className="text-ink-soft">{row.placement ? ordinal(row.placement) : "—"}</span>
                     )}
@@ -80,9 +82,17 @@ export default function MatchPointsTable({ rows, game, isLive, limit }) {
           })}
         </tbody>
       </table>
+      {isLive && <AliveLegend />}
     </div>
   );
 }
+
+const BADGE_STYLE = {
+  alive: "bg-brand-soft text-brand",
+  knocked: "bg-live-soft text-live-dark",
+  down: "bg-down text-white",
+  out: "bg-page text-muted",
+};
 
 function PlayerCards({ players, game, isLive }) {
   return (
@@ -96,12 +106,8 @@ function PlayerCards({ players, game, isLive }) {
           <div className="flex items-center justify-between gap-2">
             <span className="font-bold">{line.player.ign}</span>
             {isLive && (
-              <span
-                className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
-                  line.alive ? "bg-brand-soft text-brand" : "bg-live-soft text-live-dark"
-                }`}
-              >
-                {line.alive ? "Alive" : "Eliminated"}
+              <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${BADGE_STYLE[lineStatus(line)]}`}>
+                {STATUS_BADGE[lineStatus(line)]}
               </span>
             )}
           </div>

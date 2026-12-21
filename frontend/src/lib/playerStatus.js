@@ -1,0 +1,33 @@
+// A player in a live match is alive, knocked, down (eliminated, a teammate can still
+// recall them) or out (gone for this match). The backend works it out; we only show it.
+
+export const STATUSES = ["alive", "knocked", "down", "out"];
+
+export const STATUS_BADGE = {
+  alive: "Alive",
+  knocked: "Knocked",
+  down: "Eliminated · can be recalled",
+  out: "Eliminated",
+};
+
+// Short names for the legend under live tables.
+export const STATUS_LEGEND = {
+  alive: "Alive",
+  knocked: "Knocked",
+  down: "Can recall",
+  out: "Eliminated",
+};
+
+// Matches saved before knocks existed only have the alive flag.
+export function lineStatus(line) {
+  return line.status ?? (line.alive ? "alive" : "out");
+}
+
+// One bar per player, alive first, padded with "out" up to a full squad.
+export function barStatuses(players, total = 4) {
+  const statuses = players
+    .map(lineStatus)
+    .sort((a, b) => STATUSES.indexOf(a) - STATUSES.indexOf(b));
+  while (statuses.length < total) statuses.push("out");
+  return statuses;
+}

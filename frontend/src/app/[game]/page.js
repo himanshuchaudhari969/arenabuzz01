@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import AliveBars from "@/components/match/AliveBars";
+import AliveLegend from "@/components/match/AliveLegend";
 import MatchCard from "@/components/match/MatchCard";
 import LiveUpdates from "@/components/match/LiveUpdates";
 import StandingsMini from "@/components/standings/StandingsMini";
@@ -121,7 +122,7 @@ async function FeaturedLive({ matchId, game }) {
                 <td className="py-2.5">{row.rank}</td>
                 <td className="font-semibold">{row.team.name}</td>
                 <td>
-                  <AliveBars alive={row.aliveCount} total={row.players.length || 4} />
+                  <AliveBars players={row.players} />
                 </td>
                 <td className="text-right">{row.finishPts}</td>
                 <td className="text-right">{row.positionPts}</td>
@@ -130,6 +131,7 @@ async function FeaturedLive({ matchId, game }) {
             ))}
           </tbody>
         </table>
+        <AliveLegend />
         <Link
           href={`/${game.slug}/matches/${match._id}`}
           className="mt-3 inline-block text-sm font-semibold text-brand hover:text-brand-dark"
