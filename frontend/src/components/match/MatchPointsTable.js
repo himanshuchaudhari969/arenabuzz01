@@ -7,12 +7,14 @@ import { STATUS_BADGE, lineStatus } from "@/lib/playerStatus";
 import AliveBars from "./AliveBars";
 import AliveLegend from "./AliveLegend";
 import TeamLogo from "@/components/ui/TeamLogo";
+import ShortLabel from "@/components/ui/ShortLabel";
+import TeamName from "@/components/ui/TeamName";
 import WinnerBadge from "./WinnerBadge";
 
 /**
  * Points table of ONE match (never earlier matches). The backend sends it sorted.
  * Live: an Alive column with one bar per player. Finished: a Placement column and the winner badge.
- * Click a team to see its players.
+ * Click a team to see its players. On phones it fits without scrolling: team tags, short headers.
  */
 export default function MatchPointsTable({ rows, game, isLive, limit }) {
   const [openTeamId, setOpenTeamId] = useState(null);
@@ -21,14 +23,20 @@ export default function MatchPointsTable({ rows, game, isLive, limit }) {
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[600px] border-collapse text-sm">
+      <table className="w-full border-collapse text-sm sm:min-w-[600px]">
         <thead>
           <tr className="text-left text-xs text-muted">
-            <th className="w-10 py-2.5 font-semibold">#</th>
+            <th className="w-6 py-2.5 font-semibold sm:w-10">#</th>
             <th className="w-[32%] font-semibold">Team</th>
-            <th className="w-[18%] font-semibold">{isLive ? "Alive" : "Placement"}</th>
-            <th className="text-right font-semibold">Finish</th>
-            <th className="text-right font-semibold">Position</th>
+            <th className="w-[18%] font-semibold">
+              {isLive ? "Alive" : <ShortLabel short="Place" full="Placement" />}
+            </th>
+            <th className="text-right font-semibold">
+              <ShortLabel short="Fin" full="Finish" />
+            </th>
+            <th className="text-right font-semibold">
+              <ShortLabel short="Pos" full="Position" />
+            </th>
             <th className="text-right font-semibold">Total</th>
           </tr>
         </thead>
@@ -50,17 +58,17 @@ export default function MatchPointsTable({ rows, game, isLive, limit }) {
                       type="button"
                       onClick={() => setOpenTeamId(isOpen ? null : row.team._id)}
                       aria-expanded={isOpen}
-                      className="flex min-h-11 items-center gap-2.5 text-left font-semibold"
+                      className="flex min-h-11 items-center gap-1.5 text-left font-semibold sm:gap-2.5"
                     >
                       <TeamLogo team={row.team} size={28} className="bg-ink" />
-                      {row.team.name}
+                      <TeamName team={row.team} />
                       {isWinner && <WinnerBadge game={game} />}
                       <span className="text-[11px] text-brand" aria-hidden="true">
                         {isOpen ? "▲" : "▼"}
                       </span>
                     </button>
                   </td>
-                  <td>
+                  <td className="pl-2 sm:pl-0">
                     {isLive ? (
                       <AliveBars players={row.players} />
                     ) : (

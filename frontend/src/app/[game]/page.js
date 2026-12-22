@@ -2,7 +2,9 @@ import Link from "next/link";
 import { Suspense } from "react";
 import AliveBars from "@/components/match/AliveBars";
 import AliveLegend from "@/components/match/AliveLegend";
+import ShortLabel from "@/components/ui/ShortLabel";
 import TeamLogo from "@/components/ui/TeamLogo";
+import TeamName from "@/components/ui/TeamName";
 import MatchCard from "@/components/match/MatchCard";
 import LiveUpdates from "@/components/match/LiveUpdates";
 import StandingsMini from "@/components/standings/StandingsMini";
@@ -101,16 +103,20 @@ async function FeaturedLive({ matchId, game }) {
           Zone phase {match.zonePhase} · {match.teamsAlive} teams alive · {match.playersAlive} players alive
         </p>
       </div>
-      <div className="overflow-x-auto px-6 pt-2 pb-4">
+      <div className="overflow-x-auto px-4 pt-2 pb-4 sm:px-6">
         <p className="pt-2 pb-1 text-xs text-muted">This match only · top 5</p>
-        <table className="w-full min-w-[520px] border-collapse text-sm">
+        <table className="w-full border-collapse text-sm sm:min-w-[520px]">
           <thead>
             <tr className="text-left text-xs text-muted">
-              <th className="py-2.5 font-semibold">#</th>
+              <th className="w-6 py-2.5 font-semibold sm:w-10">#</th>
               <th className="font-semibold">Team</th>
               <th className="font-semibold">Alive</th>
-              <th className="text-right font-semibold">Finish</th>
-              <th className="text-right font-semibold">Position</th>
+              <th className="text-right font-semibold">
+                <ShortLabel short="Fin" full="Finish" />
+              </th>
+              <th className="text-right font-semibold">
+                <ShortLabel short="Pos" full="Position" />
+              </th>
               <th className="text-right font-semibold">Total</th>
             </tr>
           </thead>
@@ -122,9 +128,9 @@ async function FeaturedLive({ matchId, game }) {
               >
                 <td className="py-2.5">{row.rank}</td>
                 <td className="font-semibold">
-                  <span className="flex items-center gap-2.5">
+                  <span className="flex items-center gap-1.5 sm:gap-2.5">
                     <TeamLogo team={row.team} size={28} className="bg-ink" />
-                    {row.team.name}
+                    <TeamName team={row.team} />
                   </span>
                 </td>
                 <td>
