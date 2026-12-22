@@ -71,8 +71,9 @@ async function pickStage(tournament, stageId) {
   return stages.findLast((s) => started.has(String(s._id))) ?? stages[0];
 }
 
-// Overall points table of one stage. Only finished matches count.
-export async function getStandings(tournamentId, stageId = null) {
+// Overall points table of one stage. Only finished matches count, unless withLive.
+// withLive: also add the points of the stage's live match so far (the public overall table).
+export async function getStandings(tournamentId, stageId = null, { withLive = false } = {}) {
   const tournament = await findTournament(tournamentId);
   const stage = await pickStage(tournament, stageId);
 
@@ -84,7 +85,14 @@ export async function getStandings(tournamentId, stageId = null) {
     .sort({ startTime: 1 })
     .select("_id")
     .lean();
-  const stats = await MatchTeamStat.find({ matchId: { $in: matches.map((m) => m._id) } }).lean();
+  const liveMatches = withLive
+    ? await Match.find({ tournamentId: tournament._id, stageId: stage._id, status: "live" })
+        .sort({ startTime: 1 })
+        .select("_id number")
+        .lean()
+    : [];
+  const matchIds = [...matches, ...liveMatches].map((m) => m._id);
+  const stats = await MatchTeamStat.find({ matchId: { $in: matchIds } }).lean();
 
   // The stage's teams (or all the tournament's), plus any team that played in it.
   const teamIds = new Set([...stageTeamIds(stage, tournament), ...stats.map((s) => s.teamId)].map(String));
@@ -95,7 +103,8 @@ export async function getStandings(tournamentId, stageId = null) {
     stage: stageInfo(stage),
     stages: byOrder(tournament.stages).map(stageInfo),
     matchesPlayed: matches.length,
-    rows: buildStandings({ teams, matches, stats }),
+    liveMatches: liveMatches.map((m) => ({ _id: m._id, number: m.number })),
+    rows: buildStandings({ teams, matches, stats, liveMatchIds: liveMatches.map((m) => m._id) }),
   };
 }
 

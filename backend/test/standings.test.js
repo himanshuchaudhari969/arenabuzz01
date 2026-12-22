@@ -35,6 +35,7 @@ test("adds up all matches of the stage", () => {
     finishPts: 10,
     positionPts: 16,
     totalPts: 26,
+    livePts: 0,
     lastFive: [2, 1],
   });
   assert.equal(second.team.name, "Alpha");
@@ -59,6 +60,38 @@ test("ignores matches that are not in the list (e.g. live ones)", () => {
   const stats = [stat("m1", "t1", 1, 5, 10), stat("live", "t2", null, 9, 0)];
   const rows = buildStandings({ teams, matches, stats });
   assert.equal(rows.find((r) => r.team.name === "Bravo").totalPts, 0);
+});
+
+test("a live match adds its points now, but not matches, wins or placements", () => {
+  const stats = [
+    stat("m1", "t1", 1, 8, 10), // Alpha 18 after match 1
+    stat("m1", "t2", 2, 4, 6), // Bravo 10
+    stat("live", "t2", null, 9, 0), // Bravo +9 so far in the live match
+    stat("live", "t1", 16, 0, 0), // Alpha wiped out last, no points
+  ];
+  const rows = buildStandings({ teams, matches, stats, liveMatchIds: ["live"] });
+  const bravo = rows.find((r) => r.team.name === "Bravo");
+
+  assert.equal(rows[0].team.name, "Bravo"); // 19 beats Alpha's 18
+  assert.equal(bravo.totalPts, 19);
+  assert.equal(bravo.finishPts, 13);
+  assert.equal(bravo.livePts, 9);
+  assert.equal(bravo.matches, 1);
+  assert.deepEqual(bravo.lastFive, [2]);
+  const alpha = rows.find((r) => r.team.name === "Alpha");
+  assert.equal(alpha.livePts, 0);
+  assert.equal(alpha.wins, 1);
+  assert.deepEqual(alpha.lastFive, [1]);
+});
+
+test("a live match's winner gets no win until the match is finished", () => {
+  const stats = [stat("live", "t3", 1, 5, 10)];
+  const charlie = buildStandings({ teams, matches, stats, liveMatchIds: ["live"] }).find(
+    (r) => r.team.name === "Charlie",
+  );
+  assert.equal(charlie.totalPts, 15);
+  assert.equal(charlie.wins, 0);
+  assert.equal(charlie.matches, 0);
 });
 
 test("lastFive keeps only the 5 latest placements", () => {
