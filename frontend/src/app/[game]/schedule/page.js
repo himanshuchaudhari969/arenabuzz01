@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LiveBadge from "@/components/ui/LiveBadge";
 import { Suspense } from "react";
 import LiveUpdates from "@/components/match/LiveUpdates";
 import WinnerBadge from "@/components/match/WinnerBadge";
@@ -92,7 +93,7 @@ function UpcomingRow({ match, game }) {
         href={`/${game.slug}/matches/${match._id}`}
         className="flex items-center gap-4 px-5 py-3.5 text-sm hover:bg-row-hover"
       >
-        <span className="w-16 shrink-0 text-xs font-bold text-live">● LIVE</span>
+        <LiveBadge className="w-16 shrink-0 text-xs" />
         <MatchTitle match={match} />
         <span className="shrink-0 text-xs font-semibold text-brand">{match.teamsAlive} teams alive →</span>
       </Link>

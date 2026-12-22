@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import AliveBars from "@/components/match/AliveBars";
 import AliveLegend from "@/components/match/AliveLegend";
+import LiveBadge from "@/components/ui/LiveBadge";
 import ShortLabel from "@/components/ui/ShortLabel";
 import TeamLogo from "@/components/ui/TeamLogo";
 import TeamName from "@/components/ui/TeamName";
@@ -92,9 +93,8 @@ async function FeaturedLive({ matchId, game }) {
   return (
     <section className="overflow-hidden rounded-card border border-line bg-white">
       <div className="bg-ink px-6 py-5 text-white">
-        <p className="flex items-center gap-2 text-xs font-bold tracking-wider">
-          <span className="h-2 w-2 rounded-full bg-live-dot" aria-hidden="true" />
-          LIVE · {game.name.toUpperCase()} · {match.tournament.name.toUpperCase()} · {match.stage?.name.toUpperCase()}
+        <p className="text-xs font-bold tracking-wider">
+          <LiveBadge onDark className="align-middle" /> · {game.name.toUpperCase()} · {match.tournament.name.toUpperCase()} · {match.stage?.name.toUpperCase()}
         </p>
         <h1 className="mt-2 mb-1 text-[26px] font-extrabold">
           Match {match.number} · {match.map}

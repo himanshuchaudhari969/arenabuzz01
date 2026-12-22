@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LiveBadge from "@/components/ui/LiveBadge";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import WinnerBadge from "@/components/match/WinnerBadge";
@@ -76,7 +77,7 @@ async function OverallTable({ game, id, stageId }) {
           </div>
           {liveMatch && (
             <p className="mt-2 text-[13px] text-muted">
-              <span className="font-bold text-live">LIVE</span> Match {liveMatch.number} is not added yet.{" "}
+              <LiveBadge /> Match {liveMatch.number} is not added yet.{" "}
               <Link href={`/${game.slug}/matches/${liveMatch._id}`} className="font-semibold text-brand">
                 See live points →
               </Link>

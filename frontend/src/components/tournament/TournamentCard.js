@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LiveBadge from "@/components/ui/LiveBadge";
 import { SkeletonBox } from "@/components/ui/Skeleton";
 import TeamLogo from "@/components/ui/TeamLogo";
 import { formatDateRange, formatDay } from "@/lib/format";
@@ -28,7 +29,7 @@ function CardNote({ tournament: t, liveMatch }) {
   if (liveMatch) {
     return (
       <span className="text-live">
-        LIVE · Match {liveMatch.number} · {liveMatch.map}
+        <LiveBadge /> · Match {liveMatch.number} · {liveMatch.map}
       </span>
     );
   }

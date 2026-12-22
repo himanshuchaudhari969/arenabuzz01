@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LiveBadge from "@/components/ui/LiveBadge";
 import { formatDateTime } from "@/lib/format";
 import WinnerBadge from "./WinnerBadge";
 
@@ -9,7 +10,7 @@ export default function MatchCard({ match, game }) {
   const href = match.status === "upcoming" ? `/${game.slug}/schedule` : `/${game.slug}/matches/${match._id}`;
 
   let status = { text: formatDateTime(match.startTime), className: "text-muted" };
-  if (isLive) status = { text: "LIVE", className: "text-live" };
+  if (isLive) status = { text: <LiveBadge />, className: "" };
   if (isFinished) status = { text: "Result", className: "text-brand" };
 
   return (
