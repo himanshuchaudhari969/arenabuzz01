@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LiveBadge from "@/components/ui/LiveBadge";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import KillFeed from "@/components/match/KillFeed";
@@ -69,9 +70,8 @@ function LiveMatch({ match, feed, game }) {
     <>
       <section className="bg-ink text-white">
         <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-          <p className="flex items-center gap-2 text-xs font-bold tracking-wider">
-            <span className="h-2 w-2 rounded-full bg-live-dot" aria-hidden="true" />
-            LIVE · {titleLine(game, match)}
+          <p className="text-xs font-bold tracking-wider">
+            <LiveBadge onDark className="align-middle" /> · {titleLine(game, match)}
           </p>
           <h1 className="mt-2 mb-4 text-3xl font-extrabold">
             Match {match.number} · {match.map}
