@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useAdminApi } from "@/lib/adminSession";
+import { teamsForGame } from "@/lib/gameTeams";
 
 // The teams of one game that can take players, for team pickers. Archived teams are left out.
 // null while loading.
@@ -21,5 +22,5 @@ export default function useGameTeams(game) {
     };
   }, [game, token, request]);
 
-  return loaded?.game === game ? loaded.teams : null;
+  return teamsForGame(loaded, game);
 }
