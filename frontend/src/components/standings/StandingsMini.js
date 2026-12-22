@@ -3,7 +3,8 @@ import WinnerBadge from "@/components/match/WinnerBadge";
 
 // Top of the overall table, for the Home sidebar.
 export default function StandingsMini({ standings, game, limit = 8 }) {
-  const { tournament, stage, matchesPlayed, rows } = standings;
+  const { tournament, stage, matchesPlayed, rows, liveMatches = [] } = standings;
+  const live = liveMatches.map((m) => `Match ${m.number}`).join(", ");
   return (
     <section className="rounded-card border border-line bg-white px-5 py-4">
       <div className="flex items-baseline justify-between gap-2">
@@ -14,6 +15,7 @@ export default function StandingsMini({ standings, game, limit = 8 }) {
       </div>
       <p className="mt-1 mb-2 text-xs text-muted">
         {tournament.name} · {stage.name} · after {matchesPlayed} {matchesPlayed === 1 ? "match" : "matches"}
+        {live && <span className="font-semibold text-live"> + {live} live</span>}
       </p>
       <table className="w-full border-collapse text-[13px]">
         <thead>

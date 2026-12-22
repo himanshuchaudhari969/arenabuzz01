@@ -6,8 +6,10 @@ import KillFeed from "@/components/match/KillFeed";
 import LiveClock from "@/components/match/LiveClock";
 import LiveUpdates from "@/components/match/LiveUpdates";
 import MatchPointsTable from "@/components/match/MatchPointsTable";
-import MatchTabs from "@/components/match/MatchTabs";
+import MatchTabs, { matchTabFrom } from "@/components/match/MatchTabs";
 import WinnerBadge from "@/components/match/WinnerBadge";
+import OverallTableCard from "@/components/tournament/OverallTableCard";
+import SquadsGrid from "@/components/tournament/SquadsGrid";
 import Avatar from "@/components/ui/Avatar";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { apiGet } from "@/lib/api";
@@ -24,33 +26,39 @@ export async function generateMetadata({ params }) {
 }
 
 // One match: the live page while it is live, the result page once it is finished.
-export default function MatchPage({ params }) {
+// ?tab=table and ?tab=squads open the overall table and squads inside this page.
+export default function MatchPage({ params, searchParams }) {
   return (
     <Suspense fallback={<PageSkeleton />}>
-      {params.then(({ game, id }) => (
-        <MatchContent game={gameOrNotFound(game)} id={id} />
+      {Promise.all([params, searchParams]).then(([{ game, id }, query]) => (
+        <MatchContent game={gameOrNotFound(game)} id={id} tab={matchTabFrom(query.tab)} />
       ))}
     </Suspense>
   );
 }
 
-async function MatchContent({ game, id }) {
+async function MatchContent({ game, id, tab }) {
   const match = await getOrNotFound(`/matches/${id}`);
   if (match.game.code !== game.code) notFound();
 
   // Every status listens: an upcoming match can start, a live one changes all the time,
   // and a finished one gets damage and MVP after the match. Only live pages poll when offline.
   const isLive = match.status === "live";
-  let page = <UpcomingMatch match={match} game={game} />;
+  let page = <UpcomingMatch match={match} game={game} tab={tab} />;
   if (isLive) {
-    const { events } = await apiGet(`/matches/${id}/kill-feed?limit=10`);
-    page = <LiveMatch match={match} feed={events} game={game} />;
+    const { events } = tab === "points" ? await apiGet(`/matches/${id}/kill-feed?limit=10`) : { events: [] };
+    page = <LiveMatch match={match} feed={events} game={game} tab={tab} />;
   }
-  if (match.status === "finished") page = <MatchResult match={match} game={game} />;
+  if (match.status === "finished") page = <MatchResult match={match} game={game} tab={tab} />;
 
   return (
     <>
-      <LiveUpdates matchId={match._id} fallbackSeconds={isLive ? 20 : 0} />
+      {/* The overall table also changes when another match of the game is played. */}
+      {tab === "table" ? (
+        <LiveUpdates game={game.code} fallbackSeconds={isLive ? 20 : 0} />
+      ) : (
+        <LiveUpdates matchId={match._id} fallbackSeconds={isLive ? 20 : 0} />
+      )}
       {page}
     </>
   );
@@ -58,7 +66,7 @@ async function MatchContent({ game, id }) {
 
 const titleLine = (game, match) => `${game.name} · ${match.tournament.name} · ${match.stage?.name}`;
 
-function LiveMatch({ match, feed, game }) {
+function LiveMatch({ match, feed, game, tab }) {
   const stats = [
     { label: "Zone phase", value: match.zonePhase },
     { label: "Teams alive", value: `${match.teamsAlive} / ${match.totalTeams}` },
@@ -86,57 +94,58 @@ function LiveMatch({ match, feed, game }) {
           </dl>
         </div>
       </section>
-      <MatchTabs game={game} match={match} showSchedule />
-
-      <div className="mx-auto flex max-w-6xl flex-wrap gap-5 px-4 pt-5 pb-10 sm:px-6">
-        <section className="min-w-0 flex-[999_1_600px] rounded-card border border-line bg-white px-6 py-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-lg font-bold">Match {match.number} points table</h2>
-            <span className="text-xs text-muted">This match only · updates every 15 seconds</span>
-          </div>
-          <p className="mt-1 text-[13px] text-muted">Tap a team to see its players.</p>
-          <div className="mt-2">
-            <MatchPointsTable rows={match.table} game={game} isLive />
-          </div>
-          <p className="mt-2.5 text-xs text-muted">
-            Finish = 1 point per kill. Position = placement points (given when a team is eliminated or
-            wins). Sorted by total, eliminated teams included. Grey bar = player eliminated.
-          </p>
-        </section>
-
-        <aside className="flex flex-[1_1_300px] flex-col gap-5">
-          <KillFeed events={feed} />
-          <section className="rounded-card border border-line bg-white px-5 py-4">
-            <h2 className="mb-2 text-lg font-bold">Match MVP so far</h2>
-            {match.mvp ? (
-              <Link
-                href={`/${game.slug}/players/${match.mvp.player._id}`}
-                className="flex items-center gap-3 text-ink hover:text-brand"
-              >
-                <Avatar name={match.mvp.player.ign} photo={match.mvp.player.photo} size={48} />
-                <span>
-                  <span className="block text-base font-bold">{match.mvp.player.ign}</span>
-                  <span className="block text-[13px] text-muted">
-                    {match.mvp.team?.name} · {match.mvp.kills} {match.mvp.kills === 1 ? "kill" : "kills"}
-                  </span>
-                </span>
-              </Link>
-            ) : (
-              <p className="text-sm text-muted">No kills yet.</p>
-            )}
+      <MatchTabs game={game} match={match} active={tab} showSchedule />
+      {tab !== "points" ? (
+        <TournamentTab match={match} game={game} tab={tab} />
+      ) : (
+        <div className="mx-auto flex max-w-6xl flex-wrap gap-5 px-4 pt-5 pb-10 sm:px-6">
+          <section className="min-w-0 flex-[999_1_600px] rounded-card border border-line bg-white px-6 py-4">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="text-lg font-bold">Match {match.number} points table</h2>
+              <span className="text-xs text-muted">This match only · updates every 15 seconds</span>
+            </div>
+            <p className="mt-1 text-[13px] text-muted">Tap a team to see its players.</p>
+            <div className="mt-2">
+              <MatchPointsTable rows={match.table} game={game} isLive />
+            </div>
+            <p className="mt-2.5 text-xs text-muted">
+              Finish = 1 point per kill. Position = placement points (given when a team is eliminated or wins). Sorted
+              by total, eliminated teams included. Grey bar = player eliminated.
+            </p>
           </section>
-        </aside>
-      </div>
+
+          <aside className="flex flex-[1_1_300px] flex-col gap-5">
+            <KillFeed events={feed} />
+            <section className="rounded-card border border-line bg-white px-5 py-4">
+              <h2 className="mb-2 text-lg font-bold">Match MVP so far</h2>
+              {match.mvp ? (
+                <Link
+                  href={`/${game.slug}/players/${match.mvp.player._id}`}
+                  className="flex items-center gap-3 text-ink hover:text-brand"
+                >
+                  <Avatar name={match.mvp.player.ign} photo={match.mvp.player.photo} size={48} />
+                  <span>
+                    <span className="block text-base font-bold">{match.mvp.player.ign}</span>
+                    <span className="block text-[13px] text-muted">
+                      {match.mvp.team?.name} · {match.mvp.kills} {match.mvp.kills === 1 ? "kill" : "kills"}
+                    </span>
+                  </span>
+                </Link>
+              ) : (
+                <p className="text-sm text-muted">No kills yet.</p>
+              )}
+            </section>
+          </aside>
+        </div>
+      )}
     </>
   );
 }
 
-function MatchResult({ match, game }) {
+function MatchResult({ match, game, tab }) {
   const winner = match.table.find((row) => row.placement === 1);
   const mvp = match.mvp;
-  const positionRule = match.pointsTable
-    .map((points, index) => `${ordinal(index + 1)} ${points}`)
-    .join(" · ");
+  const positionRule = match.pointsTable.map((points, index) => `${ordinal(index + 1)} ${points}`).join(" · ");
 
   return (
     <>
@@ -197,27 +206,28 @@ function MatchResult({ match, game }) {
           )}
         </div>
       </section>
-      <MatchTabs game={game} match={match} />
-
-      <div className="mx-auto max-w-6xl px-4 pt-5 pb-10 sm:px-6">
-        <section className="rounded-card border border-line bg-white px-6 py-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-lg font-bold">Match {match.number} points table</h2>
-            <span className="text-xs text-muted">Final · this match only</span>
-          </div>
-          <div className="mt-2">
-            <MatchPointsTable rows={match.table} game={game} isLive={false} />
-          </div>
-          <p className="mt-2.5 text-xs text-muted">
-            Finish = 1 point per kill. Position: {positionRule}.
-          </p>
-        </section>
-      </div>
+      <MatchTabs game={game} match={match} active={tab} />
+      {tab !== "points" ? (
+        <TournamentTab match={match} game={game} tab={tab} />
+      ) : (
+        <div className="mx-auto max-w-6xl px-4 pt-5 pb-10 sm:px-6">
+          <section className="rounded-card border border-line bg-white px-6 py-4">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="text-lg font-bold">Match {match.number} points table</h2>
+              <span className="text-xs text-muted">Final · this match only</span>
+            </div>
+            <div className="mt-2">
+              <MatchPointsTable rows={match.table} game={game} isLive={false} />
+            </div>
+            <p className="mt-2.5 text-xs text-muted">Finish = 1 point per kill. Position: {positionRule}.</p>
+          </section>
+        </div>
+      )}
     </>
   );
 }
 
-function UpcomingMatch({ match, game }) {
+function UpcomingMatch({ match, game, tab }) {
   return (
     <>
       <section className="bg-ink text-white">
@@ -229,10 +239,46 @@ function UpcomingMatch({ match, game }) {
           <p className="mt-2 text-night-muted">Starts {formatDateTime(match.startTime)}</p>
         </div>
       </section>
-      <MatchTabs game={game} match={match} showSchedule />
-      <p className="mx-auto max-w-6xl px-4 py-8 text-muted sm:px-6">
-        The points table will show here when the match goes live.
-      </p>
+      <MatchTabs game={game} match={match} active={tab} showSchedule />
+      {tab !== "points" ? (
+        <TournamentTab match={match} game={game} tab={tab} />
+      ) : (
+        <p className="mx-auto max-w-6xl px-4 py-8 text-muted sm:px-6">
+          The points table will show here when the match goes live.
+        </p>
+      )}
     </>
   );
+}
+
+// Overall table or squads of the match's tournament, shown under the match header.
+async function TournamentTab({ match, game, tab }) {
+  const tournamentId = match.tournament._id;
+  let body;
+  if (tab === "squads") {
+    const [{ teams }, standings] = await Promise.all([
+      apiGet(`/teams?tournamentId=${tournamentId}`),
+      match.stage ? apiGet(`/tournaments/${tournamentId}/standings?stageId=${match.stage._id}`) : null,
+    ]);
+    body = <SquadsGrid teams={teams} standings={standings} game={game} />;
+  } else if (!match.stage) {
+    body = (
+      <p className="rounded-card border border-line bg-white px-6 py-5 text-muted">This match has no stage yet.</p>
+    );
+  } else {
+    const [standings, { matches }] = await Promise.all([
+      apiGet(`/tournaments/${tournamentId}/standings?stageId=${match.stage._id}`),
+      apiGet(`/matches?game=${game.code}&tournamentId=${tournamentId}&limit=100`),
+    ]);
+    body = (
+      <OverallTableCard
+        standings={standings}
+        stageMatchCount={matches.filter((m) => m.stage?._id === match.stage._id).length}
+        game={game}
+        // Another live match links to its page; this one's live points are the first tab.
+        liveHref={(live) => (live._id === match._id ? null : `/${game.slug}/matches/${live._id}`)}
+      />
+    );
+  }
+  return <div className="mx-auto max-w-6xl px-4 pt-5 pb-10 sm:px-6">{body}</div>;
 }
