@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LinkPending from "@/components/ui/LinkPending";
 
 // The tabs that open inside the match page (?tab=...). "points" is the page without ?tab.
 export const MATCH_TABS = ["points", "table", "squads"];
@@ -35,8 +36,9 @@ export default function MatchTabs({ game, match, active = "points", showSchedule
               {tab.label}
             </span>
           ) : (
-            <Link key={tab.key} href={tab.href} scroll={false} className="py-3.5 text-muted hover:text-ink">
+            <Link key={tab.key} href={tab.href} scroll={false} className="relative py-3.5 text-muted hover:text-ink">
               {tab.label}
+              <LinkPending />
             </Link>
           ),
         )}
