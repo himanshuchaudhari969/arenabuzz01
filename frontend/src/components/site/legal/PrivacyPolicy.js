@@ -18,10 +18,15 @@ export default function PrivacyPolicy() {
         </p>
       </PageSection>
       <PageSection title="Cookies and tracking">
-        <p>ArenaBuzz does not use cookies, analytics or advertising trackers.</p>
+        <p>ArenaBuzz does not use cookies or advertising trackers.</p>
         <p>
-          If we add ads or analytics in the future, we will update this page before they go live and say what they
-          collect.
+          We use Vercel Web Analytics to count visits and see which pages are read most. It does not use cookies and
+          does not identify you. It sees the page you open, the site that sent you, your country, and your device and
+          browser type.
+        </p>
+        <p>
+          If we add ads or other analytics in the future, we will update this page before they go live and say what
+          they collect.
         </p>
       </PageSection>
       <PageSection title="Admin login">
@@ -32,7 +37,7 @@ export default function PrivacyPolicy() {
       </PageSection>
       <PageSection title="Services we use">
         <ul className="list-disc space-y-1 pl-5">
-          <li>Vercel hosts the website.</li>
+          <li>Vercel hosts the website and counts visits (Vercel Web Analytics).</li>
           <li>Render hosts our server.</li>
           <li>MongoDB Atlas stores match, team and player data.</li>
           <li>Videos open on YouTube, which has its own privacy policy.</li>

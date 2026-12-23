@@ -6,9 +6,10 @@ export const INFO_PAGES = [
   { slug: "advertise", title: "Advertise with us" },
 ];
 
+// `updated` is the "Last updated" date shown on the page: change it with the text.
 export const LEGAL_PAGES = [
-  { slug: "privacy", title: "Privacy Policy" },
-  { slug: "terms", title: "Terms of Use" },
+  { slug: "privacy", title: "Privacy Policy", updated: "24 December 2026" },
+  { slug: "terms", title: "Terms of Use", updated: "23 December 2026" },
 ];
 
 export const SITE_PAGES = [...INFO_PAGES, ...LEGAL_PAGES];
@@ -27,8 +28,5 @@ export function contactLinks(instagramHandle = INSTAGRAM_HANDLE) {
   }
   return links;
 }
-
-// Legal pages show a "Last updated" date; info pages do not.
-export const isLegalPage = (slug) => LEGAL_PAGES.some((page) => page.slug === slug);
 
 export const infoPageBySlug = (slug) => SITE_PAGES.find((page) => page.slug === slug) ?? null;

@@ -1,5 +1,6 @@
 import { Inter } from "next/font/google";
 import { SITE_URL } from "@/lib/seo";
+import SiteAnalytics from "@/components/site/SiteAnalytics";
 import { websiteSchema } from "@/lib/siteSchema";
 import "./globals.css";
 
@@ -31,6 +32,7 @@ export default function RootLayout({ children }) {
       <body className="flex min-h-full flex-col">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: SITE_SCHEMA }} />
         {children}
+        <SiteAnalytics />
       </body>
     </html>
   );

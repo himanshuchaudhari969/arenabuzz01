@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CONTACT_EMAIL, INFO_PAGES, LEGAL_PAGES, SITE_PAGES, contactLinks, infoPageBySlug, isLegalPage } from "../src/lib/infoPages.js";
+import { CONTACT_EMAIL, INFO_PAGES, LEGAL_PAGES, SITE_PAGES, contactLinks, infoPageBySlug } from "../src/lib/infoPages.js";
 
-test("legal pages are Privacy Policy and Terms of Use", () => {
+test("legal pages are Privacy Policy and Terms of Use, each with its last-updated date", () => {
   assert.deepEqual(
-    LEGAL_PAGES.map((page) => [page.slug, page.title]),
-    [["privacy", "Privacy Policy"], ["terms", "Terms of Use"]],
+    LEGAL_PAGES.map((page) => [page.slug, page.title, page.updated]),
+    [["privacy", "Privacy Policy", "24 December 2026"], ["terms", "Terms of Use", "23 December 2026"]],
   );
 });
 
@@ -36,8 +36,3 @@ test("contact links: email always, Instagram only when a handle is set", () => {
   assert.equal(contactLinks("arena.buzz")[1].label, "@arena.buzz");
 });
 
-test("only legal pages show a last-updated date", () => {
-  assert.equal(isLegalPage("privacy"), true);
-  assert.equal(isLegalPage("terms"), true);
-  assert.equal(isLegalPage("about"), false);
-});

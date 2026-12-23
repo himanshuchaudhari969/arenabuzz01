@@ -1,7 +1,6 @@
 import { CONTACT_EMAIL, contactLinks } from "@/lib/infoPages";
 
 // Building blocks for the info and legal pages (About us, Privacy Policy, ...).
-export const LEGAL_UPDATED = "23 December 2026";
 
 export function PageSection({ title, children }) {
   return (

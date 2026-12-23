@@ -4,8 +4,7 @@ import AdvertiseWithUs from "@/components/site/info/AdvertiseWithUs";
 import GetSupport from "@/components/site/info/GetSupport";
 import PrivacyPolicy from "@/components/site/legal/PrivacyPolicy";
 import TermsOfUse from "@/components/site/legal/TermsOfUse";
-import { LEGAL_UPDATED } from "@/components/site/PageText";
-import { SITE_PAGES, infoPageBySlug, isLegalPage } from "@/lib/infoPages";
+import { SITE_PAGES, infoPageBySlug } from "@/lib/infoPages";
 
 // The text of each page, by slug.
 const CONTENT = {
@@ -34,7 +33,7 @@ export default async function InfoPage({ params }) {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <h1 className="text-[28px] font-extrabold">{page.title}</h1>
-      {isLegalPage(page.slug) && <p className="mt-1 text-sm text-muted">Last updated: {LEGAL_UPDATED}</p>}
+      {page.updated && <p className="mt-1 text-sm text-muted">Last updated: {page.updated}</p>}
       <article className="mt-5 rounded-card border border-line bg-white px-6 py-7">
         <Content />
       </article>
