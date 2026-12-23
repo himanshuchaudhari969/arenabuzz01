@@ -3,7 +3,7 @@ import Link from "next/link";
 import SiteFooter from "@/components/site/SiteFooter";
 import SiteMenu from "@/components/site/SiteMenu";
 
-// Info pages (About us, Get support, Advertise with us) belong to no game,
+// Info and legal pages (About us, Privacy Policy, ...) belong to no game,
 // so they get a short header: the ☰ menu and the logo.
 export default function InfoLayout({ children }) {
   return (

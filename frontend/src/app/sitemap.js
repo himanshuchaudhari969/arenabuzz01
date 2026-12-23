@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { apiGet } from "@/lib/api";
 import { GAMES, SECTIONS } from "@/lib/games";
-import { INFO_PAGES } from "@/lib/infoPages";
+import { SITE_PAGES } from "@/lib/infoPages";
 import { SITE_URL } from "@/lib/seo";
 
 // sitemap.xml: the pages search engines should know about.
@@ -17,7 +17,7 @@ export default async function sitemap() {
     entries.push(page(`/${game.slug}/tournaments/archive`, 0.5));
     entries.push(...(await gameItems(game, page)));
   }
-  entries.push(...INFO_PAGES.map((p) => page(`/info/${p.slug}`, 0.3)));
+  entries.push(...SITE_PAGES.map((p) => page(`/info/${p.slug}`, 0.3)));
   return entries;
 }
 
