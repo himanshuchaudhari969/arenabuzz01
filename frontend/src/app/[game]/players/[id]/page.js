@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import Avatar from "@/components/ui/Avatar";
+import TeamFlag from "@/components/ui/TeamFlag";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { gameOrNotFound, getOrNotFound } from "@/lib/data";
 import { formatDate, formatMonthYear, formatYear, ordinal } from "@/lib/format";
@@ -58,9 +59,12 @@ async function PlayerProfile({ game, id }) {
             <p className="text-[13px] font-semibold text-night-muted">
               {game.name} · {player.role} ·{" "}
               {player.team ? (
-                <Link href={`/${game.slug}/teams/${player.team._id}`} className="text-night-link hover:underline">
-                  {player.team.name}
-                </Link>
+                <>
+                  <Link href={`/${game.slug}/teams/${player.team._id}`} className="text-night-link hover:underline">
+                    {player.team.name}
+                  </Link>
+                  <TeamFlag team={player.team} inline />
+                </>
               ) : (
                 "Free agent"
               )}

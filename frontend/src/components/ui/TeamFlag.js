@@ -1,8 +1,9 @@
 import Image from "next/image";
 import { flagPath } from "@/lib/flags";
 
-// A small flag of the team's country, shown before its logo in tables. Nothing when the country is not known.
-export default function TeamFlag({ team }) {
+// A small flag of the team's country. Nothing when the country is not known.
+// In tables it sits before the logo; inline: inside a line of text, after the country or team name.
+export default function TeamFlag({ team, inline = false }) {
   const src = flagPath(team.country);
   if (!src) return null;
   return (
@@ -13,7 +14,9 @@ export default function TeamFlag({ team }) {
       unoptimized
       width={18}
       height={14}
-      className="h-3 w-4 shrink-0 rounded-[2px] border border-line object-cover sm:h-3.5 sm:w-[18px]"
+      className={`shrink-0 rounded-[2px] object-cover ${
+        inline ? "ml-2 inline-block h-[15px] w-5 align-[-2px]" : "h-3 w-4 border border-line sm:h-3.5 sm:w-[18px]"
+      }`}
     />
   );
 }

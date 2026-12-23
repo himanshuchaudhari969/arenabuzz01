@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import WinnerBadge from "@/components/match/WinnerBadge";
 import Avatar from "@/components/ui/Avatar";
+import TeamFlag from "@/components/ui/TeamFlag";
 import TeamLogo from "@/components/ui/TeamLogo";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { gameOrNotFound, getOrNotFound } from "@/lib/data";
@@ -32,8 +33,6 @@ async function TeamProfile({ game, id }) {
   const team = await getOrNotFound(`/teams/${id}`);
   if (team.game.code !== game.code) notFound();
 
-  const facts = [game.name, team.country, team.foundedYear && `Founded ${team.foundedYear}`].filter(Boolean);
-
   return (
     <>
       <section className="bg-ink text-white">
@@ -48,7 +47,17 @@ async function TeamProfile({ game, id }) {
                 </span>
               )}
             </h1>
-            <p className="mt-1 text-sm text-night-muted">{facts.join(" · ")}</p>
+            <p className="mt-1 text-sm text-night-muted">
+              {game.name}
+              {team.country && (
+                <>
+                  {" · "}
+                  {team.country}
+                  <TeamFlag team={team} inline />
+                </>
+              )}
+              {team.foundedYear && ` · Founded ${team.foundedYear}`}
+            </p>
           </div>
         </div>
       </section>
