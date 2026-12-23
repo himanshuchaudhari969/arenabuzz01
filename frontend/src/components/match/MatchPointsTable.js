@@ -24,12 +24,12 @@ export default function MatchPointsTable({ rows, game, isLive, limit }) {
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-sm sm:min-w-[600px]">
+      <table className="w-full border-collapse text-sm sm:min-w-[560px]">
         <thead>
           <tr className="text-left text-xs text-muted">
             <th className="w-6 py-2.5 font-semibold sm:w-8">#</th>
-            <th className="w-[32%] font-semibold">Team</th>
-            <th className="w-[18%] font-semibold">
+            <th className="w-[32%] font-semibold sm:w-[42%]">Team</th>
+            <th className="w-[18%] font-semibold sm:w-[15%]">
               {isLive ? "Alive" : <ShortLabel short="Place" full="Placement" />}
             </th>
             <th className="text-right font-semibold">
@@ -59,7 +59,7 @@ export default function MatchPointsTable({ rows, game, isLive, limit }) {
                       type="button"
                       onClick={() => setOpenTeamId(isOpen ? null : row.team._id)}
                       aria-expanded={isOpen}
-                      className="flex min-h-11 items-center gap-1.5 text-left font-semibold sm:gap-2.5"
+                      className="flex min-h-11 items-center gap-1.5 text-left font-semibold sm:gap-2"
                     >
                       <TeamFlag team={row.team} />
                       <TeamLogo team={row.team} size={28} className="bg-ink" />
