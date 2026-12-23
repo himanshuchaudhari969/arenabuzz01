@@ -13,6 +13,8 @@
     "create-admin": "node src/scripts/createAdmin.js",
     "migrate:player-game": "node src/scripts/migratePlayerGame.js",
     "migrate:kill-index": "node src/scripts/migrateKillIndex.js",
+    "backup": "node src/scripts/backup.js",
+    "restore": "node src/scripts/restore.js",
     "adapter": "node src/adapters/youtube/run.js",
     "test": "node --test"
   },
