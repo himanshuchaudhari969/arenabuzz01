@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { decideClick } from "../src/components/admin/liveClick.js";
+import { decideClick, modeAfter } from "../src/components/admin/liveClick.js";
 
 // What one click on a player button does in the admin live control.
 const click = (mode, selection, status, playerId = "b1", teamId = "B") =>
@@ -34,4 +34,14 @@ test("recall mode: only a dark grey player", () => {
   assert.deepEqual(click("recall", null, "down"), { type: "recall", playerId: "b1" });
   assert.deepEqual(click("recall", null, "alive"), { type: "error", message: "Only a dark grey player can be recalled" });
   assert.deepEqual(click("recall", null, "out"), { type: "error", message: "Only a dark grey player can be recalled" });
+});
+
+test("after a knock, revive or recall the control goes back to kill mode", () => {
+  assert.equal(modeAfter("knock", "knock"), "kill");
+  assert.equal(modeAfter("knock", "revive"), "kill");
+  assert.equal(modeAfter("recall", "recall"), "kill");
+  assert.equal(modeAfter("knock", "select"), "knock");
+  assert.equal(modeAfter("knock", "clear"), "knock");
+  assert.equal(modeAfter("knock", "error"), "knock");
+  assert.equal(modeAfter("kill", "kill"), "kill");
 });

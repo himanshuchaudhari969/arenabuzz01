@@ -18,6 +18,11 @@ export const STATUS_LEGEND = {
   out: "Eliminated",
 };
 
+// Legend states for a match: "Can recall" only when Recall is on.
+export function legendStatuses(recallEnabled) {
+  return recallEnabled ? STATUSES : STATUSES.filter((status) => status !== "down");
+}
+
 // Matches saved before knocks existed only have the alive flag.
 export function lineStatus(line) {
   return line.status ?? (line.alive ? "alive" : "out");

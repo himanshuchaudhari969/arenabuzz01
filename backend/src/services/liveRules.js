@@ -12,6 +12,16 @@ export function statusOf(stat) {
   return stat.status ?? (stat.alive ? "alive" : "out");
 }
 
+// What viewers see once a match has ended: nobody can be recalled any more, so "down" is "out";
+// a player still knocked when the match ends was on the winning team, so they survived ("alive").
+export function finalStatus(stat, isFinished) {
+  const status = statusOf(stat);
+  if (!isFinished) return status;
+  if (status === "down") return "out";
+  if (status === "knocked") return "alive";
+  return status;
+}
+
 // Which death of this player a kill is: 2 after a recall. Stops the same kill saving twice.
 export function victimLife(stat) {
   return stat.recalled ? 2 : 1;

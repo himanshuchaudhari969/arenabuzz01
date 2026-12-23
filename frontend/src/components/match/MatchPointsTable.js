@@ -17,7 +17,7 @@ import WinnerBadge from "./WinnerBadge";
  * Live: an Alive column with one bar per player. Finished: a Placement column and the winner badge.
  * Click a team to see its players. On phones it fits without scrolling: team tags, short headers.
  */
-export default function MatchPointsTable({ rows, game, isLive, limit }) {
+export default function MatchPointsTable({ rows, game, isLive, limit, recallEnabled = false }) {
   const [openTeamId, setOpenTeamId] = useState(null);
   const shown = limit ? rows.slice(0, limit) : rows;
   const columns = 6;
@@ -94,7 +94,7 @@ export default function MatchPointsTable({ rows, game, isLive, limit }) {
           })}
         </tbody>
       </table>
-      {isLive && <AliveLegend />}
+      {isLive && <AliveLegend recallEnabled={recallEnabled} />}
     </div>
   );
 }

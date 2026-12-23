@@ -106,7 +106,7 @@ function LiveMatch({ match, feed, game, tab }) {
             </div>
             <p className="mt-1 text-[13px] text-muted">Tap a team to see its players.</p>
             <div className="mt-2">
-              <MatchPointsTable rows={match.table} game={game} isLive />
+              <MatchPointsTable rows={match.table} game={game} isLive recallEnabled={match.recallEnabled} />
             </div>
             <p className="mt-2.5 text-xs text-muted">
               Finish = 1 point per kill. Position = placement points (given when a team is eliminated or wins). Sorted

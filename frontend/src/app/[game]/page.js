@@ -145,7 +145,7 @@ async function FeaturedLive({ matchId, game }) {
             ))}
           </tbody>
         </table>
-        <AliveLegend />
+        <AliveLegend recallEnabled={match.recallEnabled} />
         <Link
           href={`/${game.slug}/matches/${match._id}`}
           className="mt-3 inline-block text-sm font-semibold text-brand hover:text-brand-dark"

@@ -6,7 +6,7 @@ import { useEffect, useEffectEvent, useState } from "react";
 import { useAdminApi } from "@/lib/adminSession";
 import { formatMatchTime, ordinal } from "@/lib/format";
 import { lineStatus } from "@/lib/playerStatus";
-import { decideClick } from "./liveClick";
+import { decideClick, modeAfter } from "./liveClick";
 
 // One person runs a live match from this screen:
 // click the killer, then the victim. K = knock mode (knocker, then victim; a knocked player = revive),
@@ -76,6 +76,7 @@ export default function LiveControl() {
     });
     const post = (path, body, doneText) => {
       setSelection(null);
+      setMode(modeAfter(mode, decision.type));
       run(path, { method: "POST", body }, doneText);
     };
 
@@ -106,7 +107,6 @@ export default function LiveControl() {
         break;
       case "recall":
         post("/recalls", { playerId: decision.playerId }, `${player.ign} recalled`);
-        setMode("kill");
         break;
       default:
         setNotice({ kind: "error", text: decision.message });

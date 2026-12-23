@@ -39,3 +39,9 @@ export function decideClick({ mode, selection, status, playerId, teamId }) {
     ? { type: "kill", killerId: selection.playerId, victimId: playerId }
     : error(ELIMINATED);
 }
+
+// The mode after a click. A knock, revive or recall is a one-off action, so the control
+// goes back to kill mode; picking, clearing or an error keeps the mode for the next try.
+export function modeAfter(mode, decisionType) {
+  return ["knock", "revive", "recall"].includes(decisionType) ? "kill" : mode;
+}

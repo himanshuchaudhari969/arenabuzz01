@@ -27,3 +27,9 @@ test("badge text for every state", () => {
     out: "Eliminated",
   });
 });
+
+test("the bar legend leaves out 'Can recall' when Recall is off for the match", async () => {
+  const { legendStatuses } = await import("../src/lib/playerStatus.js");
+  assert.deepEqual(legendStatuses(true), ["alive", "knocked", "down", "out"]);
+  assert.deepEqual(legendStatuses(false), ["alive", "knocked", "out"]);
+});

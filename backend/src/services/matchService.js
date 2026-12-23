@@ -8,7 +8,7 @@ import {
 } from "../models/index.js";
 import { groupBy } from "../utils/groupBy.js";
 import { notFound } from "../utils/http.js";
-import { statusOf } from "./liveRules.js";
+import { finalStatus } from "./liveRules.js";
 import { buildKillFeed, pickMvp, sortMatchTable } from "./matchTable.js";
 import { PLAYER_FIELDS, TEAM_FIELDS } from "./selects.js";
 
@@ -41,11 +41,6 @@ const teamPoints = (row) => ({
   totalPts: row.totalPts,
 });
 
-// After a match ends nobody can be recalled, so "down" shows as "out".
-const finalStatus = (stat, isFinished) => {
-  const status = statusOf(stat);
-  return isFinished && status === "down" ? "out" : status;
-};
 
 const playerLine = (stat, isFinished = false) => ({
   player: stat.playerId,

@@ -271,3 +271,14 @@ test("a hash saved by create-admin is read back correctly from .env", async () =
   assert.equal(parsed.ADMIN_PASSWORD_HASH, hash);
   assert.equal(bcrypt.compareSync("my$pass#word", parsed.ADMIN_PASSWORD_HASH), true);
 });
+
+test("after the match ends: can-recall shows as eliminated, a knocked winner as alive", async () => {
+  const { finalStatus } = await import("../src/services/liveRules.js");
+  assert.equal(finalStatus({ status: "down" }, true), "out");
+  assert.equal(finalStatus({ status: "knocked" }, true), "alive");
+  assert.equal(finalStatus({ status: "alive" }, true), "alive");
+  assert.equal(finalStatus({ status: "out" }, true), "out");
+  // while the match is live nothing changes
+  assert.equal(finalStatus({ status: "down" }, false), "down");
+  assert.equal(finalStatus({ status: "knocked" }, false), "knocked");
+});
