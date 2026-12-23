@@ -1,7 +1,8 @@
 import Image from "next/image";
 
 // A team's logo, or its short name in a dark box when there is no logo.
-export default function TeamLogo({ team, size = 52, className = "bg-ink" }) {
+// onDark: a white tile behind the logo, so dark logos can be seen on a dark background.
+export default function TeamLogo({ team, size = 52, className = "bg-ink", onDark = false }) {
   if (team.logo) {
     return (
       <Image
@@ -10,7 +11,7 @@ export default function TeamLogo({ team, size = 52, className = "bg-ink" }) {
         unoptimized
         width={size}
         height={size}
-        className="shrink-0 rounded-xl object-contain"
+        className={`shrink-0 rounded-xl object-contain ${onDark ? "bg-white p-1.5" : ""}`}
         style={{ width: size, height: size }}
       />
     );

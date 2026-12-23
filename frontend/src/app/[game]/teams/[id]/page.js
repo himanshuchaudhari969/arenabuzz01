@@ -38,7 +38,7 @@ async function TeamProfile({ game, id }) {
     <>
       <section className="bg-ink text-white">
         <div className="mx-auto flex max-w-6xl items-center gap-5 px-4 py-6 sm:px-6">
-          <TeamLogo team={team} size={72} className="bg-brand" />
+          <TeamLogo team={team} size={72} className="bg-brand" onDark />
           <div>
             <h1 className="text-3xl font-extrabold">
               {team.name}
