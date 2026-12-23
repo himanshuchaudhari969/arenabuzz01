@@ -1,6 +1,7 @@
 import Link from "next/link";
 import WinnerBadge from "@/components/match/WinnerBadge";
 import LiveBadge from "@/components/ui/LiveBadge";
+import TeamFlag from "@/components/ui/TeamFlag";
 import TeamLogo from "@/components/ui/TeamLogo";
 import { ordinal } from "@/lib/format";
 
@@ -40,7 +41,7 @@ export default function OverallTableCard({ standings, stageMatchCount, game, liv
         <table className="w-full min-w-[720px] border-collapse text-sm">
           <thead>
             <tr className="text-left text-xs text-muted">
-              <th className="w-10 py-2.5 font-semibold">#</th>
+              <th className="w-8 py-2.5 font-semibold">#</th>
               <th className="font-semibold">Team</th>
               <th className="text-right font-semibold">Matches</th>
               <th className="text-right font-semibold">
@@ -62,6 +63,7 @@ export default function OverallTableCard({ standings, stageMatchCount, game, liv
                     href={`/${game.slug}/teams/${row.team._id}`}
                     className="flex items-center gap-2.5 font-semibold hover:text-brand"
                   >
+                    <TeamFlag team={row.team} />
                     <TeamLogo team={row.team} size={28} className="bg-ink" />
                     {row.team.name}
                   </Link>

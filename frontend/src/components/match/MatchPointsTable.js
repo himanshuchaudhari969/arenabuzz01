@@ -6,6 +6,7 @@ import { ordinal } from "@/lib/format";
 import { STATUS_BADGE, lineStatus } from "@/lib/playerStatus";
 import AliveBars from "./AliveBars";
 import AliveLegend from "./AliveLegend";
+import TeamFlag from "@/components/ui/TeamFlag";
 import TeamLogo from "@/components/ui/TeamLogo";
 import ShortLabel from "@/components/ui/ShortLabel";
 import TeamName from "@/components/ui/TeamName";
@@ -26,7 +27,7 @@ export default function MatchPointsTable({ rows, game, isLive, limit }) {
       <table className="w-full border-collapse text-sm sm:min-w-[600px]">
         <thead>
           <tr className="text-left text-xs text-muted">
-            <th className="w-6 py-2.5 font-semibold sm:w-10">#</th>
+            <th className="w-6 py-2.5 font-semibold sm:w-8">#</th>
             <th className="w-[32%] font-semibold">Team</th>
             <th className="w-[18%] font-semibold">
               {isLive ? "Alive" : <ShortLabel short="Place" full="Placement" />}
@@ -60,6 +61,7 @@ export default function MatchPointsTable({ rows, game, isLive, limit }) {
                       aria-expanded={isOpen}
                       className="flex min-h-11 items-center gap-1.5 text-left font-semibold sm:gap-2.5"
                     >
+                      <TeamFlag team={row.team} />
                       <TeamLogo team={row.team} size={28} className="bg-ink" />
                       <TeamName team={row.team} />
                       {isWinner && <WinnerBadge game={game} />}

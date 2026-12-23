@@ -4,6 +4,7 @@ import AliveBars from "@/components/match/AliveBars";
 import AliveLegend from "@/components/match/AliveLegend";
 import LiveBadge from "@/components/ui/LiveBadge";
 import ShortLabel from "@/components/ui/ShortLabel";
+import TeamFlag from "@/components/ui/TeamFlag";
 import TeamLogo from "@/components/ui/TeamLogo";
 import TeamName from "@/components/ui/TeamName";
 import MatchCard from "@/components/match/MatchCard";
@@ -108,7 +109,7 @@ async function FeaturedLive({ matchId, game }) {
         <table className="w-full border-collapse text-sm sm:min-w-[520px]">
           <thead>
             <tr className="text-left text-xs text-muted">
-              <th className="w-6 py-2.5 font-semibold sm:w-10">#</th>
+              <th className="w-6 py-2.5 font-semibold sm:w-8">#</th>
               <th className="font-semibold">Team</th>
               <th className="font-semibold">Alive</th>
               <th className="text-right font-semibold">
@@ -129,6 +130,7 @@ async function FeaturedLive({ matchId, game }) {
                 <td className="py-2.5">{row.rank}</td>
                 <td className="font-semibold">
                   <span className="flex items-center gap-1.5 sm:gap-2.5">
+                    <TeamFlag team={row.team} />
                     <TeamLogo team={row.team} size={28} className="bg-ink" />
                     <TeamName team={row.team} />
                   </span>
