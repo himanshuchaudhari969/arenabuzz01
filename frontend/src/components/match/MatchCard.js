@@ -1,5 +1,6 @@
 import Link from "next/link";
 import LiveBadge from "@/components/ui/LiveBadge";
+import TeamLogo from "@/components/ui/TeamLogo";
 import { formatDateTime } from "@/lib/format";
 import WinnerBadge from "./WinnerBadge";
 
@@ -31,9 +32,12 @@ export default function MatchCard({ match, game }) {
 
       {match.topTeams.length > 0 ? (
         match.topTeams.map((row) => (
-          <div key={row.team._id} className="flex justify-between py-0.5 text-[13px]">
-            <span>{row.team.name}</span>
-            <span className="font-bold">{row.totalPts} pts</span>
+          <div key={row.team._id} className="flex items-center justify-between gap-2 py-0.5 text-[13px]">
+            <span className="flex min-w-0 items-center gap-2">
+              <TeamLogo team={row.team} size={22} />
+              <span className="truncate">{row.team.name}</span>
+            </span>
+            <span className="shrink-0 font-bold">{row.totalPts} pts</span>
           </div>
         ))
       ) : (
