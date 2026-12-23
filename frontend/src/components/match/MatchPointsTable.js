@@ -15,6 +15,7 @@ import WinnerBadge from "./WinnerBadge";
 /**
  * Points table of ONE match (never earlier matches). The backend sends it sorted.
  * Live: an Alive column with one bar per player. Finished: a Placement column and the winner badge.
+ * A wiped-out team's text, flag and logo are faded while the match is live.
  * Click a team to see its players. On phones it fits without scrolling: team tags, short headers.
  */
 export default function MatchPointsTable({ rows, game, isLive, limit, recallEnabled = false }) {
@@ -61,8 +62,10 @@ export default function MatchPointsTable({ rows, game, isLive, limit, recallEnab
                       aria-expanded={isOpen}
                       className="flex min-h-11 items-center gap-1.5 text-left font-semibold sm:gap-2"
                     >
-                      <TeamFlag team={row.team} />
-                      <TeamLogo team={row.team} size={28} className="bg-ink" />
+                      <span className={`flex shrink-0 items-center gap-1.5 sm:gap-2 ${isOut ? "opacity-40" : ""}`}>
+                        <TeamFlag team={row.team} />
+                        <TeamLogo team={row.team} size={28} className="bg-ink" />
+                      </span>
                       <TeamName team={row.team} />
                       {isWinner && <WinnerBadge game={game} />}
                       <span className="text-[11px] text-brand" aria-hidden="true">
