@@ -162,3 +162,6 @@ adapter-snapshot.png
 
 # Claude Code personal settings
 .claude/settings.local.json
+
+# Database backups (npm run backup): real data, never commit (the repo is public)
+backend/backups/

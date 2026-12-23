@@ -184,6 +184,20 @@ Live data is entered by one admin at `/admin`.
 
 Secrets live only in `.env` files and in the hosts' settings. They are never committed; see the `.env.example` files.
 
+### Database backup
+
+Atlas's free plan keeps no backups, so take one yourself (for example before and after every match day). From `backend/`:
+
+```bash
+npm run backup                                              # saves every collection to backend/backups/<date_time>/
+npm run restore -- backups/2026-12-23_15-30-05 --dry-run    # checks the backup and shows what a restore would do
+npm run restore -- backups/2026-12-23_15-30-05 --replace    # puts it back; asks you to type the database name first
+```
+
+- `backup` only reads the database. Each collection becomes a `.jsonl` file (MongoDB Extended JSON, so ids and dates come back exactly), with a `manifest.json` of counts.
+- `restore` refuses a damaged backup, and refuses a database that already has data unless you pass `--replace`.
+- `backend/backups/` is never committed, because it holds real data and the repo is public. Copy backups somewhere safe too, such as Google Drive.
+
 ## API
 
 All routes start with `/api`. `game` is `BGMI` or `FREE_FIRE`.
