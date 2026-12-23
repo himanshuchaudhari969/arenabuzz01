@@ -1,5 +1,6 @@
 import { Inter } from "next/font/google";
 import { SITE_URL } from "@/lib/seo";
+import { websiteSchema } from "@/lib/siteSchema";
 import "./globals.css";
 
 const inter = Inter({
@@ -21,10 +22,16 @@ export const metadata = {
   verification: { google: "qqm3mKgCpwjrwtOp81Dr4QqoUyk5iuwsNMcy9jQNZs4" },
 };
 
+// The site name for Google, as JSON-LD. "<" is escaped so the JSON cannot close the script tag.
+const SITE_SCHEMA = JSON.stringify(websiteSchema(SITE_URL)).replace(/</g, "\\u003c");
+
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${inter.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: SITE_SCHEMA }} />
+        {children}
+      </body>
     </html>
   );
 }
