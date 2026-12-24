@@ -38,7 +38,8 @@ Secrets go in `.env` files, never committed. Add `.env.example` files with place
 ### Header (every page)
 1. Top bar: logo, search box, Login.
 2. **Game switch: BGMI | Free Fire.** It sits above the menu. Each game has its own data.
-3. Menu (per game): Live Scores, Schedule, Tournaments, Players, News, Videos.
+3. Menu (per game): Live Scores, Schedule, Tournaments, News, Videos.
+   - Players are **not** in the menu (owner's choice): the search box in the top bar finds them by name or team, and forgives small typos.
    - Points Table and Teams are **not** in the menu. The overall table opens from a match's "Overall table" tab. Teams open from the "Squads" tab.
 
 ### Home (Live Scores)

@@ -7,11 +7,11 @@ import { gameOrNotFound } from "@/lib/data";
 import { gameMetadata } from "@/lib/seo";
 
 export function generateMetadata({ params }) {
-  return gameMetadata(params, "players", "{game} esports players: search by name and see the top fraggers.");
+  return gameMetadata(params, "players", "{game} esports players: search by name or team, and see the top fraggers.");
 }
 
-// Players: kills leaderboard of the current tournament, or search results (?search=).
-// The search box in the header sends people here.
+// Players found by the search box in the header (?search=). Without a search: the kills
+// leaderboard of the current tournament, opened from "Top fraggers" on the home page.
 export default function PlayersPage({ params, searchParams }) {
   return (
     <div className="mx-auto max-w-6xl px-4 pt-6 pb-10 sm:px-6">
@@ -26,35 +26,18 @@ export default function PlayersPage({ params, searchParams }) {
 }
 
 function Players({ game, search }) {
-  return (
-    <>
-      <h1 className="mb-1 text-[28px] font-extrabold">Players</h1>
-      <form action={`/${game.slug}/players`} role="search" className="my-4 flex max-w-md gap-2">
-        <input
-          name="search"
-          defaultValue={search}
-          aria-label={`Search ${game.name} players`}
-          placeholder="Search by in-game name"
-          className="h-11 min-w-0 flex-1 rounded-lg border border-field-line bg-white px-3 text-sm outline-none focus:border-brand"
-        />
-        <button type="submit" className="h-11 rounded-lg bg-brand px-5 text-sm font-bold text-white hover:bg-brand-dark">
-          Search
-        </button>
-      </form>
-      {search ? <SearchResults game={game} search={search} /> : <Leaderboard game={game} />}
-    </>
-  );
+  return search ? <SearchResults game={game} search={search} /> : <Leaderboard game={game} />;
 }
 
 async function SearchResults({ game, search }) {
   const { players } = await apiGet(`/players?game=${game.code}&search=${encodeURIComponent(search)}&limit=50`);
   return (
     <>
+      <h1 className="mb-1 text-[28px] font-extrabold break-words">Results for “{search}”</h1>
       <p className="mb-4 text-sm text-muted">
-        {players.length} {players.length === 1 ? "player" : "players"} found for “{search}” ·{" "}
-        <Link href={`/${game.slug}/players`} className="font-semibold text-brand">
-          Show all
-        </Link>
+        {players.length === 0
+          ? `No ${game.name} player found. Check the spelling, or search by team name.`
+          : `${players.length} ${players.length === 1 ? "player" : "players"} found`}
       </p>
       {players.length > 0 && (
         <TableBox minWidth={480}>
@@ -89,48 +72,53 @@ async function Leaderboard({ game }) {
   const { tournaments } = await apiGet(`/tournaments?game=${game.code}`);
   const tournament =
     tournaments.find((t) => t.status === "ongoing") ?? tournaments.find((t) => t.status === "completed");
-  if (!tournament) return <p className="text-muted">No tournament stats yet.</p>;
-
-  const { players } = await apiGet(`/tournaments/${tournament._id}/top-fraggers?limit=50`);
+  const { players } = tournament
+    ? await apiGet(`/tournaments/${tournament._id}/top-fraggers?limit=50`)
+    : { players: [] };
+  if (players.length === 0) {
+    return (
+      <>
+        <h1 className="mb-1 text-[28px] font-extrabold">Find a player</h1>
+        <p className="text-muted">Type a player or team name in the search box at the top.</p>
+      </>
+    );
+  }
   return (
     <>
+      <h1 className="mb-1 text-[28px] font-extrabold">Top fraggers</h1>
       <p className="mb-4 text-sm text-muted">
         {game.name} · {tournament.name} · all finished matches · sorted by kills
       </p>
-      {players.length === 0 ? (
-        <p className="text-muted">No finished matches yet.</p>
-      ) : (
-        <TableBox minWidth={680}>
-          <thead>
-            <tr className="text-left text-xs text-muted">
-              <th className="w-10 py-3 font-semibold">#</th>
-              <th className="font-semibold">Player</th>
-              <th className="font-semibold">Team</th>
-              <th className="font-semibold">Role</th>
-              <th className="text-right font-semibold">Matches</th>
-              <th className="text-right font-semibold">Kills</th>
-              <th className="text-right font-semibold">Avg dmg</th>
-              <th className="text-right font-semibold">Knocks</th>
+      <TableBox minWidth={680}>
+        <thead>
+          <tr className="text-left text-xs text-muted">
+            <th className="w-10 py-3 font-semibold">#</th>
+            <th className="font-semibold">Player</th>
+            <th className="font-semibold">Team</th>
+            <th className="font-semibold">Role</th>
+            <th className="text-right font-semibold">Matches</th>
+            <th className="text-right font-semibold">Kills</th>
+            <th className="text-right font-semibold">Avg dmg</th>
+            <th className="text-right font-semibold">Knocks</th>
+          </tr>
+        </thead>
+        <tbody>
+          {players.map((row) => (
+            <tr key={row.player._id} className="border-t border-line-soft">
+              <td className="py-2.5 text-muted">{row.rank}</td>
+              <td>
+                <PlayerLink player={row.player} game={game} />
+              </td>
+              <td>{row.team && <TeamLink team={row.team} game={game} />}</td>
+              <td className="text-muted">{row.player.role}</td>
+              <td className="text-right">{row.matches}</td>
+              <td className="text-right font-extrabold">{row.kills}</td>
+              <td className="text-right">{row.avgDamage ?? "–"}</td>
+              <td className="text-right">{row.knocks ?? "–"}</td>
             </tr>
-          </thead>
-          <tbody>
-            {players.map((row) => (
-              <tr key={row.player._id} className="border-t border-line-soft">
-                <td className="py-2.5 text-muted">{row.rank}</td>
-                <td>
-                  <PlayerLink player={row.player} game={game} />
-                </td>
-                <td>{row.team && <TeamLink team={row.team} game={game} />}</td>
-                <td className="text-muted">{row.player.role}</td>
-                <td className="text-right">{row.matches}</td>
-                <td className="text-right font-extrabold">{row.kills}</td>
-                <td className="text-right">{row.avgDamage ?? "–"}</td>
-                <td className="text-right">{row.knocks ?? "–"}</td>
-              </tr>
-            ))}
-          </tbody>
-        </TableBox>
-      )}
+          ))}
+        </tbody>
+      </TableBox>
     </>
   );
 }

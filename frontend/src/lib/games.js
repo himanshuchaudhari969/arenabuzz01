@@ -19,11 +19,11 @@ export const GAMES = [
 export const gameBySlug = (slug) => GAMES.find((game) => game.slug === slug) ?? null;
 
 // Menu items. `path` comes after the game, e.g. /bgmi/schedule.
+// Players has no menu item: the search box at the top finds them.
 export const SECTIONS = [
   { label: "Live Scores", path: "" },
   { label: "Schedule", path: "/schedule" },
   { label: "Tournaments", path: "/tournaments" },
-  { label: "Players", path: "/players" },
   { label: "News", path: "/news" },
   { label: "Videos", path: "/videos" },
 ];

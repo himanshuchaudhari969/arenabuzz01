@@ -17,6 +17,7 @@ Live scores, points tables and player stats for **BGMI** and **Free Fire** espor
 - **Match result:** the winner with a gold medal, the match MVP and the final points table.
 - **Overall points table:** all matches of a stage added together, with wins, finish points, position points and the last 5 placements. Tabs for Grand Finals, Semi Finals and League Stage.
 - **Schedule, tournaments, squads, team and player profiles, news and videos.**
+- **Player search** by in-game name, real name or team. It ignores capitals, dots and accents, and forgives a small typo ("xyz" finds XZY).
 - **Admin panel** that one person can run during a live match: click the killer, then the victim. Undo, keyboard shortcuts, one-click placement, and damage entry after the match.
 - **Points are calculated only in the backend.** Each tournament has its own position-points table, because organizers and the two games use different ones.
 - Works on phones. Wide tables scroll inside their box.
@@ -215,7 +216,7 @@ All routes start with `/api`. `game` is `BGMI` or `FREE_FIRE`.
 | `GET /tournaments/:id/top-fraggers?stageId=&limit=` | Most kills, with average damage and knocks |
 | `GET /teams?game=` or `?tournamentId=` | Teams with their players |
 | `GET /teams/:id` | Team profile with recent matches |
-| `GET /players?game=&search=` or `?teamId=` | Players |
+| `GET /players?game=&search=` or `?teamId=` | Players; `search` matches names and teams, best match first |
 | `GET /players/:id` | Player profile: biodata, career, tournament history |
 | `GET /news?game=&limit=` (`&tournamentId=` for one tournament) | News, featured story first |
 | `GET /videos?game=&category=&limit=` | Videos: `highlights`, `full-match` or `interview` |

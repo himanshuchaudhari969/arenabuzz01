@@ -1,25 +1,23 @@
 import { Match, MatchPlayerStat, Player, Tournament } from "../models/index.js";
 import { groupBy } from "../utils/groupBy.js";
 import { notFound } from "../utils/http.js";
+import { searchPlayers } from "./playerSearch.js";
 import { summarizePlayerStats } from "./playerStats.js";
 import { TEAM_FIELDS } from "./selects.js";
 import { getStandings } from "./tournamentService.js";
 
-const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-// Players of a game (free agents too) or of one team, optionally filtered by in-game name.
-// A free agent has team: null.
+// Players of a game (free agents too) or of one team, by in-game name.
+// With `search`: the best matches first (see playerSearch.js). A free agent has team: null.
 export async function listPlayers({ gameId, teamId, search, limit }) {
-  const filter = teamId ? { teamId } : { gameId };
-  if (search) filter.ign = { $regex: escapeRegex(search), $options: "i" };
-
-  const players = await Player.find(filter)
-    .select("ign photo role teamId")
+  const query = Player.find(teamId ? { teamId } : { gameId })
+    .select("ign photo role teamId realName")
     .sort({ ign: 1 })
-    .limit(limit)
-    .populate("teamId", TEAM_FIELDS)
-    .lean();
-  return players.map(({ teamId: team, ...player }) => ({ ...player, team }));
+    .populate("teamId", TEAM_FIELDS);
+  if (!search) query.limit(limit);
+
+  const players = (await query.lean()).map(({ teamId: team, ...player }) => ({ ...player, team }));
+  const found = search ? searchPlayers(players, search).slice(0, limit) : players;
+  return found.map(({ realName, ...player }) => player);
 }
 
 export async function getPlayer(playerId) {
