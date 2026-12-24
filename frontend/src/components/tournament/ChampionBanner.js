@@ -15,7 +15,7 @@ export default function ChampionBanner({ tournament: t, game }) {
     >
       <span className="relative isolate flex flex-col @xl:min-h-60 @xl:justify-center">
         {t.championPhoto && (
-          <span className="relative -z-10 block aspect-[16/7] @xl:absolute @xl:top-1/2 @xl:right-0 @xl:w-[56%] @xl:-translate-y-1/2">
+          <span className="relative -z-10 block aspect-[16/7] @xl:absolute @xl:top-1/2 @xl:right-0 @xl:w-[54%] @xl:-translate-y-1/2">
             <Image src={t.championPhoto} alt="" fill unoptimized className="fade-edges object-cover object-top" />
           </span>
         )}
