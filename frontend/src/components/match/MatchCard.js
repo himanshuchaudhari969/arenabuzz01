@@ -10,9 +10,9 @@ export default function MatchCard({ match, game }) {
   const isFinished = match.status === "finished";
   const href = match.status === "upcoming" ? `/${game.slug}/schedule` : `/${game.slug}/matches/${match._id}`;
 
-  let status = { text: formatDateTime(match.startTime), className: "text-muted" };
-  if (isLive) status = { text: <LiveBadge />, className: "" };
-  if (isFinished) status = { text: "Result", className: "text-brand" };
+  let status = { text: formatDateTime(match.startTime), className: "font-bold text-muted" };
+  if (isLive) status = { text: <LiveBadge />, className: "font-bold" };
+  if (isFinished) status = { text: "Result →", className: "font-semibold text-ink-soft" };
 
   return (
     <Link
@@ -20,11 +20,11 @@ export default function MatchCard({ match, game }) {
       className="block rounded-[10px] border border-field-line bg-white px-3.5 py-3 text-ink hover:border-brand"
     >
       <div className="mb-2 flex justify-between gap-2 text-xs text-muted">
-        {/* Light blue only here, in the home page match strip (owner's choice). */}
-        <span className="truncate font-semibold text-series">
+        {/* Dark green tournament name, blue winner: only in this strip (owner's choice). */}
+        <span className="truncate font-semibold text-brand-dark">
           {match.tournament.name} · {stageLabel(match)}
         </span>
-        <span className={`shrink-0 font-bold ${status.className}`}>{status.text}</span>
+        <span className={`shrink-0 ${status.className}`}>{status.text}</span>
       </div>
       <div className="mb-2 text-sm font-bold">
         Match {match.number} · {match.map}
@@ -48,7 +48,7 @@ export default function MatchCard({ match, game }) {
         {isLive && `${match.teamsAlive} teams alive`}
         {isFinished && match.winner && (
           <>
-            {match.winner.team.name}
+            <span className="text-series">{match.winner.team.name}</span>
             <WinnerBadge game={game} className="h-5 w-5" />
           </>
         )}
