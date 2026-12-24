@@ -45,6 +45,8 @@ async function HomeContent({ game }) {
 
   const strip = [...live, ...upcoming.slice(0, 1), ...finished].slice(0, 4);
   const featured = live[0] ?? null;
+  // Only results in the strip: say so. With a live or upcoming match the cards speak for themselves.
+  const onlyResults = live.length === 0 && upcoming.length === 0 && finished.length > 0;
   const tournamentId = (featured ?? finished[0])?.tournament._id;
 
   return (
@@ -54,7 +56,9 @@ async function HomeContent({ game }) {
       <NextTournamentBar game={game} />
       <section className="border-b border-line bg-white">
         <div className="mx-auto max-w-6xl px-4 pt-3.5 pb-4.5 sm:px-6">
-          <h2 className="mb-3 text-[13px] font-bold text-ink-soft">{game.name} matches</h2>
+          <h2 className={onlyResults ? "mb-3 text-[13px] font-bold text-ink-soft" : "sr-only"}>
+            {onlyResults ? "Recent matches" : `${game.name} matches`}
+          </h2>
           {strip.length === 0 ? (
             <p className="text-sm text-muted">No matches yet.</p>
           ) : (
