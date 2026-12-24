@@ -102,6 +102,7 @@ There is no affordable public API for BGMI or Free Fire live data, so v1 uses an
 - Mark team placement in 1 click when a team is wiped.
 - **Undo** last action. Keyboard shortcuts.
 - **Damage is not entered live.** It is entered after the match from the final results screen.
+- **Match not run live:** the "Final result" form takes every team's placement and kills and finishes the match on its own date. No player stats, MVP or kill feed. Live control stays as it is.
 - Updates reach viewers through Socket.io. A delay of 10–20 seconds is fine.
 
 **Rule:** the frontend only talks to our backend (`/api/...` + Socket.io), never to a data source directly. Admin panel and any future external API both write the same `KillEvent` / stat format through a service layer. A future API = one new adapter file in `backend/src/adapters/`. No frontend changes.

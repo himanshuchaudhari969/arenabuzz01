@@ -95,3 +95,9 @@ export function formatDate(value) {
 export function formatDuration(seconds) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
+
+// "2026-12-21T12:30:00.000Z" → "2026-12-21T18:00" in the browser's time, for <input type="datetime-local">.
+export function localDateTimeInput(value) {
+  const date = new Date(value);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}

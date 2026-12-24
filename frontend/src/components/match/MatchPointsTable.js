@@ -110,6 +110,9 @@ const BADGE_STYLE = {
 };
 
 function PlayerCards({ players, game, isLive }) {
+  if (players.length === 0) {
+    return <p className="text-[13px] text-muted">Player kills are not available for this match.</p>;
+  }
   return (
     <div className="grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-2">
       {players.map((line) => (

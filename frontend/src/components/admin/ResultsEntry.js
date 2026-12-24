@@ -86,6 +86,18 @@ export default function ResultsEntry() {
     );
   }
 
+  // Entered from the final points table: there are no players to give damage to.
+  if (match.totalPlayers === 0) {
+    return (
+      <p className="px-4 py-10 text-center text-muted">
+        This match only has team results.{" "}
+        <Link href={`/admin/matches/${id}/final`} className="font-semibold text-brand underline">
+          Edit the final result
+        </Link>
+      </p>
+    );
+  }
+
   return (
     <form onSubmit={save} className="mx-auto max-w-4xl px-4 py-6">
       <Link href="/admin" className="text-sm font-semibold text-brand">

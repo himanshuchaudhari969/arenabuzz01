@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import {
   KillEvent,
   Match,
@@ -22,6 +23,7 @@ import {
   rebuildMatchStats,
   victimLife,
 } from "./liveRules.js";
+import { checkFinalResult, finalResultRows } from "./finalResult.js";
 import { findMatch, getKillFeed, getMatch } from "./matchService.js";
 import { pickMvp } from "./matchTable.js";
 import { announceMatchChange } from "../realtime/matchEvents.js";
@@ -352,6 +354,43 @@ async function savePlayerResultsUnlocked(matchId, entries, source) {
   return afterChange(matchId);
 }
 
+// A match that was not run live: every team's placement and kills at once → finished.
+// No player numbers are saved (they are not known), so the match has no MVP or kill feed.
+// startTime puts back the real time of a match that was started late by mistake.
+async function saveFinalResultUnlocked(matchId, { teams, startTime }, source) {
+  const match = await findMatch(matchId);
+  const [tournament, teamStats, hasPlayers, hasKills, hasStatusEvents] = await Promise.all([
+    Tournament.findById(match.tournamentId).lean(),
+    MatchTeamStat.find({ matchId }).select("teamId").lean(),
+    MatchPlayerStat.exists({ matchId }),
+    KillEvent.exists({ matchId }),
+    StatusEvent.exists({ matchId }),
+  ]);
+  if (hasKills || hasStatusEvents || (match.status === "finished" && hasPlayers)) {
+    throw conflict("This match has kill-by-kill data, so its result comes from live control");
+  }
+
+  const stage = tournament.stages.find((s) => s._id.equals(match.stageId));
+  const teamIds =
+    match.status === "upcoming"
+      ? resolveMatchTeamIds({ match, stage, tournament })
+      : teamStats.map((stat) => stat.teamId);
+  const error = checkFinalResult({ teams, teamIds });
+  if (error) throw new HttpError(400, error);
+
+  const rows = finalResultRows({ matchId, teams, pointsTable: tournament.pointsTable, source });
+  const changes = { status: "finished", mvpPlayerId: null, source, ...(startTime ? { startTime } : {}) };
+  await mongoose.connection.transaction(async (session) => {
+    const result = await Match.updateOne({ _id: matchId, status: match.status }, { $set: changes }, { session });
+    if (result.matchedCount === 0) throw conflict("This match just changed. Reload and try again.");
+    await MatchPlayerStat.deleteMany({ matchId }, { session });
+    await MatchTeamStat.deleteMany({ matchId }, { session });
+    await MatchTeamStat.insertMany(rows, { session });
+    await Tournament.updateOne({ _id: tournament._id, status: "upcoming" }, { status: "ongoing" }, { session });
+  });
+  return afterChange(matchId);
+}
+
 // Every write runs alone for its match (see utils/matchLock.js): check, save and rebuild
 // finish before the next write to the same match starts.
 const locked =
@@ -370,3 +409,4 @@ export const undoLastAction = locked(undoLastActionUnlocked);
 export const setZonePhase = locked(setZonePhaseUnlocked);
 export const finishMatch = locked(finishMatchUnlocked);
 export const savePlayerResults = locked(savePlayerResultsUnlocked);
+export const saveFinalResult = locked(saveFinalResultUnlocked);

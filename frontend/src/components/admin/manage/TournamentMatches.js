@@ -2,16 +2,11 @@
 
 import { useState } from "react";
 import { useAdminApi } from "@/lib/adminSession";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, localDateTimeInput } from "@/lib/format";
 import FormField, { FormError, inputClass, primaryButton, secondaryButton } from "./FormField";
 
 const DEFAULT_MAPS = { BGMI: "Erangel, Miramar, Sanhok", FREE_FIRE: "Bermuda, Purgatory, Kalahari" };
 
-// "2026-12-21T12:30:00.000Z" → "2026-12-21T18:00" in the browser's time, for <input type="datetime-local">.
-function localInput(value) {
-  const date = new Date(value);
-  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
-}
 const splitMaps = (text) => String(text).split(",").map((m) => m.trim()).filter(Boolean);
 
 // Matches section: schedule many at once, then edit or delete each one until it starts.
@@ -236,7 +231,7 @@ function MatchEditForm({ match, stage, data, onDone, onCancel }) {
           <input name="map" defaultValue={match.map} required maxLength={30} className={inputClass} />
         </FormField>
         <FormField label="Starts">
-          <input name="startTime" type="datetime-local" defaultValue={localInput(match.startTime)} required className={inputClass} />
+          <input name="startTime" type="datetime-local" defaultValue={localDateTimeInput(match.startTime)} required className={inputClass} />
         </FormField>
       </div>
       <label className="flex items-center gap-2 text-sm font-semibold">

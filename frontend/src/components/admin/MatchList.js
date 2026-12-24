@@ -73,6 +73,12 @@ export default function MatchList() {
             {current.live.map((m) => (
               <Row key={m._id} title={matchTitle(m)} sub={`${m.map} · ${m.teamsAlive} teams alive`}>
                 <Link
+                  href={`/admin/matches/${m._id}/final`}
+                  className="flex h-11 items-center rounded-lg border border-line px-4 text-sm font-semibold"
+                >
+                  Final result
+                </Link>
+                <Link
                   href={`/admin/matches/${m._id}`}
                   className="flex h-11 items-center rounded-lg bg-live px-4 text-sm font-bold text-white"
                 >
@@ -85,6 +91,12 @@ export default function MatchList() {
           <Section title="Upcoming" empty="No upcoming matches.">
             {current.upcoming.map((m) => (
               <Row key={m._id} title={matchTitle(m)} sub={`${m.map} · ${formatDateTime(m.startTime)}`}>
+                <Link
+                  href={`/admin/matches/${m._id}/final`}
+                  className="flex h-11 items-center rounded-lg border border-line px-4 text-sm font-semibold"
+                >
+                  Final result
+                </Link>
                 <button
                   type="button"
                   onClick={() => startMatch(m)}

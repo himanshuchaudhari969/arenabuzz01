@@ -103,3 +103,19 @@ export function parseMatchEdit(body) {
     true,
   );
 }
+
+// A finished match's table: { teams: [{ teamId, placement, finishPts }], startTime? }
+export function parseFinalResult(body) {
+  const input = body ?? {};
+  if (!Array.isArray(input.teams) || input.teams.length < 2 || input.teams.length > 64) {
+    throw badRequest("teams must be a list of 2 to 64 teams");
+  }
+  return {
+    teams: input.teams.map((row) => ({
+      teamId: parseId(row?.teamId, "teamId"),
+      placement: parseInteger(row?.placement, "placement", { min: 1, max: 64 }),
+      finishPts: parseInteger(row?.finishPts, "finishPts", { min: 0, max: 200 }),
+    })),
+    startTime: input.startTime === undefined ? null : dateTime(input.startTime, "startTime"),
+  };
+}

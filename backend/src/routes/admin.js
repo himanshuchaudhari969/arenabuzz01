@@ -10,6 +10,7 @@ import {
   recordKnock,
   recordRecall,
   recordRevive,
+  saveFinalResult,
   savePlayerResults,
   setPlacement,
   setRecallEnabled,
@@ -17,6 +18,7 @@ import {
   startMatch,
   undoLastAction,
 } from "../services/liveMatchService.js";
+import { parseFinalResult } from "../utils/tournamentInput.js";
 import {
   HttpError,
   parseId,
@@ -150,6 +152,13 @@ export function createAdminRouter(admin) {
 
   router.post("/matches/:id/finish", async (req, res) => {
     res.json(await finishMatch(parseId(req.params.id), SOURCE));
+  });
+
+  // The whole result at once, for a match that was not run live:
+  // { teams: [{ teamId, placement, finishPts }], startTime? }
+  router.put("/matches/:id/final-result", async (req, res) => {
+    const matchId = parseId(req.params.id);
+    res.json(await saveFinalResult(matchId, parseFinalResult(req.body), SOURCE));
   });
 
   // { stats: [{ playerId, damage, knocks }] }  damage/knocks may be null

@@ -5,7 +5,7 @@ export default function TopFraggers({ players, game }) {
   return (
     <section className="rounded-card border border-line bg-white px-5 py-4">
       <h2 className="mb-2 text-lg font-bold">Top fraggers</h2>
-      {players.length === 0 && <p className="text-sm text-muted">No finished matches yet.</p>}
+      {players.length === 0 && <p className="text-sm text-muted">No player stats yet.</p>}
       {players.map((row) => (
         <Link
           key={row.player._id}
