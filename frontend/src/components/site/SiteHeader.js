@@ -64,7 +64,7 @@ export default function SiteHeader({ game }) {
       </div>
 
       <nav aria-label={`${game.name} menu`} className="bg-brand">
-        <div className="mx-auto flex max-w-6xl items-center gap-x-6 overflow-x-auto px-4 text-sm font-semibold sm:px-6">
+        <div className="mx-auto flex max-w-6xl items-center gap-x-6 overflow-x-auto [scrollbar-width:none] px-4 text-sm font-semibold sm:px-6">
           <span className="shrink-0 text-xs font-bold tracking-wider text-night-mint-light">
             {game.name.toUpperCase()}
           </span>
