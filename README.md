@@ -20,6 +20,7 @@ Live scores, points tables and player stats for **BGMI** and **Free Fire** espor
 - **Player search** by in-game name, real name or team. It ignores capitals, dots and accents, and forgives a small typo ("xyz" finds XZY).
 - **Admin panel** that one person can run during a live match: click the killer, then the victim. Undo, keyboard shortcuts, one-click placement, and damage entry after the match.
 - **Points are calculated only in the backend.** Each tournament has its own position-points table, because organizers and the two games use different ones.
+- **Clear errors:** when the API is slow or down, the page says so, tries again by itself and has a "Try again" button.
 - Works on phones. Wide tables scroll inside their box.
 
 | Match result | Overall points table |

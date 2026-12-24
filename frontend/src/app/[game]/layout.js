@@ -1,5 +1,6 @@
 import SiteFooter from "@/components/site/SiteFooter";
 import SiteHeader from "@/components/site/SiteHeader";
+import SlowNotice from "@/components/site/SlowNotice";
 import { gameOrNotFound } from "@/lib/data";
 import { GAMES } from "@/lib/games";
 
@@ -15,6 +16,7 @@ export default async function GameLayout({ children, params }) {
     <>
       <SiteHeader game={game} />
       <main className="flex-1">{children}</main>
+      <SlowNotice />
       <SiteFooter />
     </>
   );
