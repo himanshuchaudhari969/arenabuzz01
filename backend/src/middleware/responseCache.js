@@ -1,7 +1,8 @@
-// Keeps public GET answers in memory for a short time, so repeat visits skip the database.
+// Keeps public GET answers in memory for up to 30 minutes, so repeat visits skip the database.
 // Every write (any POST, PUT, PATCH or DELETE, e.g. an admin adding a kill) empties the memory,
-// so viewers never see old data after a change; the time limit is only a safety net.
-export function createResponseCache({ ttlMs = 60_000, maxEntries = 500, now = Date.now } = {}) {
+// so viewers never see old data after a change; the time limit is only a safety net
+// (e.g. for a script that changes the database directly).
+export function createResponseCache({ ttlMs = 30 * 60_000, maxEntries = 500, now = Date.now } = {}) {
   const entries = new Map(); // url -> { body, expires }
   let version = 0; // goes up on every write
 
