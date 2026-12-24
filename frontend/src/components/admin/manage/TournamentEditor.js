@@ -21,7 +21,7 @@ const SECTIONS = [
 export default function TournamentEditor() {
   const { id } = useParams();
   const { token, request } = useAdminApi();
-  const [data, setData] = useState(null);
+  const [data, setData] = useState(null); // what the API sent, plus the version it was loaded for
   const [version, setVersion] = useState(0);
   const [section, setSection] = useState("details");
   const [error, setError] = useState(null);
@@ -30,7 +30,7 @@ export default function TournamentEditor() {
     if (!token) return;
     let cancelled = false;
     request(`/admin/tournaments/${id}`).then(
-      (loaded) => !cancelled && setData(loaded),
+      (loaded) => !cancelled && setData({ ...loaded, version }),
       (loadError) => !cancelled && setError(loadError.message),
     );
     return () => {
@@ -75,8 +75,8 @@ export default function TournamentEditor() {
           </button>
         ))}
       </div>
-      {/* key: a reload refills each form with the saved values */}
-      <Component key={`${section}-${version}`} data={data} reload={() => setVersion((v) => v + 1)} />
+      {/* key: a reload refills each form once the saved values have arrived, not before */}
+      <Component key={`${section}-${data.version}`} data={data} reload={() => setVersion((v) => v + 1)} />
     </div>
   );
 }
