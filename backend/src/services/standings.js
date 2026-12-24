@@ -7,7 +7,7 @@
  * liveMatchIds: matches being played now. Their points count at once (livePts shows how many),
  *          but a live match adds no match, win or placement until it is finished.
  *
- * Order: total points, then wins, then finish points, then team name.
+ * Order: total points, then wins, then position points, then team name.
  * lastFive lists placements oldest first, so the last item is the latest match.
  */
 export function buildStandings({ teams, matches, stats, liveMatchIds = [] }) {
@@ -49,7 +49,7 @@ export function buildStandings({ teams, matches, stats, liveMatchIds = [] }) {
       (a, b) =>
         b.totalPts - a.totalPts ||
         b.wins - a.wins ||
-        b.finishPts - a.finishPts ||
+        b.positionPts - a.positionPts ||
         a.team.name.localeCompare(b.team.name),
     )
     .map(({ placements, ...row }, index) => ({

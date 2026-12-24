@@ -46,14 +46,14 @@ test("adds up all matches of the stage", () => {
   assert.equal(third.matches, 0);
 });
 
-test("ties go to more wins, then more finish points", () => {
+test("ties go to more wins, then more position points", () => {
   const stats = [
     stat("m1", "t1", 1, 0, 10), // 10 pts, 1 win
-    stat("m1", "t2", 5, 7, 3), // 10 pts, 0 wins
-    stat("m1", "t3", 6, 8, 2), // 10 pts, 0 wins, more finish
+    stat("m1", "t2", 5, 7, 3), // 10 pts, 0 wins, more position
+    stat("m1", "t3", 6, 8, 2), // 10 pts, 0 wins
   ];
   const names = buildStandings({ teams, matches, stats }).map((r) => r.team.name);
-  assert.deepEqual(names, ["Alpha", "Charlie", "Bravo"]);
+  assert.deepEqual(names, ["Alpha", "Bravo", "Charlie"]);
 });
 
 test("ignores matches that are not in the list (e.g. live ones)", () => {

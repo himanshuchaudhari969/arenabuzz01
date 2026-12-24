@@ -65,7 +65,7 @@ Secrets go in `.env` files, never committed. Add `.env.example` files with place
 - Tabs: Match points | Overall table | Squads.
 
 ### Overall points table
-All matches of a tournament stage added together: Matches, Wins (medal icon), Finish pts, Position pts, Total, Last 5 placements. Stage tabs: Grand Finals / Semi Finals / League Stage. A stage can have days (Day 1, Day 2…): "All days" is the real overall table, and each day has its own tab. Days only group matches; match numbers run on through the stage.
+All matches of a tournament stage added together: Matches, Wins (medal icon), Finish pts, Position pts, Total, Last 5 placements. Sort by Total (tie → more wins, then more position points). Stage tabs: Grand Finals / Semi Finals / League Stage. A stage can have days (Day 1, Day 2…): "All days" is the real overall table, and each day has its own tab. Days only group matches; match numbers run on through the stage.
 
 ### Other pages
 - **Schedule:** Upcoming / Results toggle. Results list finished matches with winner and MVP, linking to Match result.

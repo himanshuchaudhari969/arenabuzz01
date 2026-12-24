@@ -89,7 +89,7 @@ flowchart LR
 - **Position points (BGMI default):** 1st 10, 2nd 6, 3rd 5, 4th 4, 5th 3, 6th 2, 7th 1, 8th 1, 9th and lower 0. Free Fire's sample tournaments use 12, 9, 8, 7, 6, 5, 4, 3, 2, 1.
 - Position points are given when a team is eliminated (its placement is known) or wins.
 - **Match points table:** total, then finish points.
-- **Overall table:** total, then wins, then finish points.
+- **Overall table:** total, then wins, then position points.
 
 ## Folders
 
