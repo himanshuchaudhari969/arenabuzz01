@@ -161,9 +161,9 @@ Live data is entered by one admin at `/admin`.
    - An IGN can be used only once per game.
    - Roster changes are blocked while the player's match is live.
 7. **Tournaments** (`/admin/tournaments`): create a series with its stages and position-points table, then use its sections:
-   - **Details:** name, dates, prize pool, stages (rename, reorder, add). The points table locks once the first match starts.
+   - **Details:** name, dates, prize pool, stages (rename, reorder, add), and the days inside a stage (Day 1, Day 2…). All days of a stage add up in one overall table. The points table locks once the first match starts.
    - **Teams:** the series' teams, and for each stage either all series teams or a chosen list (for example 24 in the League Stage, 16 in the Grand Finals). "Copy from" fills a stage from another stage. A team that played in a stage cannot be removed from it.
-   - **Matches:** schedule many matches at once (stage, how many, first number, first start, gap, maps in turn). An upcoming match can be edited (number, map, time, which teams play) or deleted.
+   - **Matches:** schedule many matches at once (stage, day, how many, first number, first start, gap, maps in turn). An upcoming match can be edited (number, map, time, which teams play) or deleted.
    - **Finish:** pick the champion and complete the series (the champion team gets a "Champion" achievement), or delete a series that never started.
    - The series becomes "ongoing" by itself when its first match starts. A match will not start if one of its teams has no players who are not Substitutes.
 8. **News & Videos** (`/admin/content`): add, edit or delete news stories and videos for each game. Images, thumbnails and story/video links are web links (`https://…` or `/images/…`). A story or video can belong to a tournament of the same game; that tournament's overall table page shows its 3 latest stories. A "Featured" story is shown big at the top of the News page. Video length is typed as `12:05`.
@@ -211,7 +211,7 @@ All routes start with `/api`. `game` is `BGMI` or `FREE_FIRE`.
 | `GET /matches/:id/kill-feed?limit=` | Kill feed, newest first, with team eliminations |
 | `GET /tournaments?game=&status=` | Tournaments with stages and champion |
 | `GET /tournaments/:id` | One tournament with its teams |
-| `GET /tournaments/:id/standings?stageId=` | Overall points table of a stage (finished matches only) |
+| `GET /tournaments/:id/standings?stageId=&dayId=` | Overall points table of a stage, or of one of its days (finished matches only) |
 | `GET /tournaments/:id/top-fraggers?stageId=&limit=` | Most kills, with average damage and knocks |
 | `GET /teams?game=` or `?tournamentId=` | Teams with their players |
 | `GET /teams/:id` | Team profile with recent matches |

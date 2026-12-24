@@ -40,8 +40,36 @@ export function pointsTableChange({ current, next, started }) {
   return same ? null : "The points table is locked because a match has started";
 }
 
+// Days of one stage in their new order; { _id } keeps a day, no _id adds one.
+function dayChanges({ stageName, current, next, dayIdsWithMatches }) {
+  const currentIds = new Set(current.map((day) => String(day._id)));
+  const unknown = next.find((day) => day._id && !currentIds.has(String(day._id)));
+  if (unknown) return { error: `Unknown day ${unknown._id}` };
+
+  const names = next.map((day) => day.name.trim());
+  const repeated = names.find((name, i) => names.findIndex((n) => n.toLowerCase() === name.toLowerCase()) !== i);
+  if (repeated) return { error: `Day name "${repeated}" is used twice in ${stageName}` };
+
+  const keptIds = new Set(ids(next.filter((day) => day._id).map((day) => day._id)));
+  const withMatches = new Set(ids(dayIdsWithMatches));
+  const removed = current.find((day) => !keptIds.has(String(day._id)) && withMatches.has(String(day._id)));
+  if (removed) return { error: `${stageName} ${removed.name} has matches, so it cannot be deleted` };
+
+  return {
+    days: next.map((day, i) => ({ ...(day._id ? { _id: day._id } : {}), name: names[i], order: i + 1 })),
+  };
+}
+
+// A match's day must be one of its stage's days. Returns the problem, or null.
+export function dayProblem(stage, dayId) {
+  const days = stage.days ?? [];
+  if (!dayId) return days.length > 0 ? `Choose a day of ${stage.name}` : null;
+  return days.some((day) => String(day._id) === String(dayId)) ? null : `That day is not in ${stage.name}`;
+}
+
 // next: the stages in their new order; { _id } keeps a stage, no _id adds one.
-export function stageChanges({ current, next, stageIdsWithMatches }) {
+// A stage sent without `days` keeps the days it has.
+export function stageChanges({ current, next, stageIdsWithMatches, dayIdsWithMatches = [] }) {
   const currentById = new Map(current.map((stage) => [String(stage._id), stage]));
   const unknown = next.find((stage) => stage._id && !currentById.has(String(stage._id)));
   if (unknown) return { error: `Unknown stage ${unknown._id}` };
@@ -58,13 +86,19 @@ export function stageChanges({ current, next, stageIdsWithMatches }) {
   const removed = current.find((stage) => !keptIds.has(String(stage._id)) && withMatches.has(String(stage._id)));
   if (removed) return { error: `${removed.name} has matches, so it cannot be deleted` };
 
-  return {
-    stages: next.map((stage, i) => ({
-      ...(stage._id ? { _id: stage._id } : {}),
-      name: stage.name.trim(),
-      order: i + 1,
-    })),
-  };
+  const stages = [];
+  for (const [i, stage] of next.entries()) {
+    const name = stage.name.trim();
+    const row = { ...(stage._id ? { _id: stage._id } : {}), name, order: i + 1 };
+    if (stage.days) {
+      const currentDays = currentById.get(String(stage._id))?.days ?? [];
+      const result = dayChanges({ stageName: name, current: currentDays, next: stage.days, dayIdsWithMatches });
+      if (result.error) return result;
+      row.days = result.days;
+    }
+    stages.push(row);
+  }
+  return { stages };
 }
 
 // Rows for "schedule many matches": numbers in a row, a fixed gap, maps taken in turn.

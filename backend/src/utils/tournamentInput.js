@@ -15,16 +15,25 @@ function pointsTable(value) {
   return value;
 }
 
+function days(value) {
+  if (!Array.isArray(value) || value.length > 14) throw badRequest("days must be a list of at most 14 days");
+  return value.map((row) => ({
+    ...(row?._id ? { _id: parseId(row._id, "day id") } : {}),
+    name: requiredText(row?.name, "day name", 40),
+  }));
+}
+
 function stages(value) {
   if (!Array.isArray(value) || value.length === 0) throw badRequest("A tournament needs at least one stage");
   if (value.length > 10) throw badRequest("A tournament can have at most 10 stages");
   return value.map((row) => ({
     ...(row?._id ? { _id: parseId(row._id, "stage id") } : {}),
     name: requiredText(row?.name, "stage name", 40),
+    ...(row?.days === undefined ? {} : { days: days(row.days) }),
   }));
 }
 
-// { name, startDate, endDate, prizePool?, pointsTable, stages: [{ _id?, name }] }
+// { name, startDate, endDate, prizePool?, pointsTable, stages: [{ _id?, name, days?: [{ _id?, name }] }] }
 export function parseTournamentInput(body, { partial }) {
   const input = pick(
     body,
@@ -77,11 +86,12 @@ function maps(value) {
   return value.map((map) => requiredText(map, "map", 30));
 }
 
-// "Schedule many matches": { stageId, count, firstNumber, firstStart, gapMinutes, maps }
+// "Schedule many matches": { stageId, dayId?, count, firstNumber, firstStart, gapMinutes, maps }
 export function parseSchedule(body) {
   const input = body ?? {};
   return {
     stageId: parseId(input.stageId, "stageId"),
+    dayId: parseId(input.dayId, "dayId", { required: false }),
     count: parseInteger(input.count, "count", { min: 1, max: 30 }),
     firstNumber: parseInteger(input.firstNumber, "firstNumber", { min: 1, max: 999 }),
     firstStart: dateTime(input.firstStart, "firstStart"),

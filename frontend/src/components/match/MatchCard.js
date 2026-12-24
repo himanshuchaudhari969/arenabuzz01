@@ -1,7 +1,7 @@
 import Link from "next/link";
 import LiveBadge from "@/components/ui/LiveBadge";
 import TeamLogo from "@/components/ui/TeamLogo";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, stageLabel } from "@/lib/format";
 import WinnerBadge from "./WinnerBadge";
 
 // A card in the match strip. LIVE and result cards open the match; upcoming cards open the schedule.
@@ -22,7 +22,7 @@ export default function MatchCard({ match, game }) {
       <div className="mb-2 flex justify-between gap-2 text-xs text-muted">
         {/* Light blue only here, in the home page match strip (owner's choice). */}
         <span className="truncate font-semibold text-series">
-          {match.tournament.name} · {match.stage?.name}
+          {match.tournament.name} · {stageLabel(match)}
         </span>
         <span className={`shrink-0 font-bold ${status.className}`}>{status.text}</span>
       </div>

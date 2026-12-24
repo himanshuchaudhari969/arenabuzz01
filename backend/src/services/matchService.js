@@ -21,6 +21,7 @@ export async function findMatch(matchId) {
 // Short match info, used in lists and in other pages.
 export function matchSummary(match, tournament) {
   const stage = tournament.stages.find((s) => s._id.equals(match.stageId));
+  const day = match.dayId ? stage?.days?.find((d) => d._id.equals(match.dayId)) : null;
   return {
     _id: match._id,
     number: match.number,
@@ -30,6 +31,7 @@ export function matchSummary(match, tournament) {
     zonePhase: match.zonePhase,
     tournament: { _id: tournament._id, name: tournament.name },
     stage: stage ? { _id: stage._id, name: stage.name } : null,
+    day: day ? { _id: day._id, name: day.name } : null,
   };
 }
 

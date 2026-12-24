@@ -69,7 +69,8 @@ export default function TournamentForm() {
       </section>
       <section className="rounded-card border border-line bg-white p-5">
         <h2 className="font-bold">Stages</h2>
-        <p className="mb-3 text-xs text-muted">In the order they are played. Each stage gets its own points table.</p>
+        <p className="mb-3 text-xs text-muted">In the order they are played. Each stage gets its own points table. Split a long stage
+          into days (Day 1, Day 2…) inside it: the days add up in one table.</p>
         <StageRows rows={stages} onChange={setStages} />
       </section>
       <FormError message={error} />

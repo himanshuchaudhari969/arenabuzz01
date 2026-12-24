@@ -6,21 +6,22 @@ import TeamLogo from "@/components/ui/TeamLogo";
 import { ordinal } from "@/lib/format";
 
 /**
- * Overall points table of one stage (from GET /tournaments/:id/standings).
+ * Overall points table of one stage, or of one of its days (from GET /tournaments/:id/standings).
  * The backend already adds the live match's points so far; this card only says so.
- * stageMatchCount = all matches of the stage, for "After 2 of 6 matches".
+ * matches = the tournament's matches; those of this stage (or day) are counted for "After 2 of 6 matches".
  * liveHref(liveMatch) = where the live note links to; no liveHref, or null from it, shows no link
  * (on the live match's own page the live points are one tab away).
  */
-export default function OverallTableCard({ standings, stageMatchCount, game, liveHref }) {
-  const { stage, matchesPlayed, rows, liveMatches = [] } = standings;
+export default function OverallTableCard({ standings, matches, game, liveHref }) {
+  const { stage, day, matchesPlayed, rows, liveMatches = [] } = standings;
+  const matchCount = matches.filter((m) => m.stage?._id === stage._id && (!day || m.day?._id === day._id)).length;
 
   return (
     <section className="rounded-card border border-line bg-white px-5 py-4 sm:px-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-lg font-bold">{stage.name} · Overall table</h2>
+        <h2 className="text-lg font-bold">{stage.name} · {day ? `${day.name} table` : "Overall table"}</h2>
         <p className="text-xs text-muted">
-          After {matchesPlayed} of {stageMatchCount} matches
+          After {matchesPlayed} of {matchCount} matches
         </p>
       </div>
       {liveMatches.map((live) => {

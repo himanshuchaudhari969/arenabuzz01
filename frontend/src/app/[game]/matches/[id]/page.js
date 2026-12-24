@@ -8,48 +8,50 @@ import LiveUpdates from "@/components/match/LiveUpdates";
 import MatchPointsTable from "@/components/match/MatchPointsTable";
 import MatchTabs, { matchTabFrom } from "@/components/match/MatchTabs";
 import WinnerBadge from "@/components/match/WinnerBadge";
+import DayTabs from "@/components/tournament/DayTabs";
 import OverallTableCard from "@/components/tournament/OverallTableCard";
 import SquadsGrid from "@/components/tournament/SquadsGrid";
 import Avatar from "@/components/ui/Avatar";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { apiGet } from "@/lib/api";
 import { gameOrNotFound, getOrNotFound } from "@/lib/data";
-import { formatDateTime, ordinal } from "@/lib/format";
+import { formatDateTime, ordinal, stageLabel } from "@/lib/format";
 import { itemMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
   return itemMetadata(`/matches/${id}`, (m) => ({
     title: `${m.status === "live" ? "LIVE: " : ""}${m.tournament.name} Match ${m.number} · ${m.map}`,
-    description: `Match ${m.number} (${m.map}) points table of ${m.tournament.name}, ${m.stage.name}: finishes, position points and totals.`,
+    description: `Match ${m.number} (${m.map}) points table of ${m.tournament.name}, ${stageLabel(m)}: finishes, position points and totals.`,
   }));
 }
 
 // One match: the live page while it is live, the result page once it is finished.
 // ?tab=table and ?tab=squads open the overall table and squads inside this page.
+// ?tab=table&day=<dayId> shows the table of one day of the stage.
 export default function MatchPage({ params, searchParams }) {
   return (
     <Suspense fallback={<PageSkeleton />}>
       {Promise.all([params, searchParams]).then(([{ game, id }, query]) => (
-        <MatchContent game={gameOrNotFound(game)} id={id} tab={matchTabFrom(query.tab)} />
+        <MatchContent game={gameOrNotFound(game)} id={id} tab={matchTabFrom(query.tab)} dayId={query.day} />
       ))}
     </Suspense>
   );
 }
 
-async function MatchContent({ game, id, tab }) {
+async function MatchContent({ game, id, tab, dayId }) {
   const match = await getOrNotFound(`/matches/${id}`);
   if (match.game.code !== game.code) notFound();
 
   // Every status listens: an upcoming match can start, a live one changes all the time,
   // and a finished one gets damage and MVP after the match. Only live pages poll when offline.
   const isLive = match.status === "live";
-  let page = <UpcomingMatch match={match} game={game} tab={tab} />;
+  let page = <UpcomingMatch match={match} game={game} tab={tab} dayId={dayId} />;
   if (isLive) {
     const { events } = tab === "points" ? await apiGet(`/matches/${id}/kill-feed?limit=10`) : { events: [] };
-    page = <LiveMatch match={match} feed={events} game={game} tab={tab} />;
+    page = <LiveMatch match={match} feed={events} game={game} tab={tab} dayId={dayId} />;
   }
-  if (match.status === "finished") page = <MatchResult match={match} game={game} tab={tab} />;
+  if (match.status === "finished") page = <MatchResult match={match} game={game} tab={tab} dayId={dayId} />;
 
   return (
     <>
@@ -64,9 +66,9 @@ async function MatchContent({ game, id, tab }) {
   );
 }
 
-const titleLine = (game, match) => `${game.name} · ${match.tournament.name} · ${match.stage?.name}`;
+const titleLine = (game, match) => `${game.name} · ${match.tournament.name} · ${stageLabel(match)}`;
 
-function LiveMatch({ match, feed, game, tab }) {
+function LiveMatch({ match, feed, game, tab, dayId }) {
   const stats = [
     { label: "Zone phase", value: match.zonePhase },
     { label: "Teams alive", value: `${match.teamsAlive} / ${match.totalTeams}` },
@@ -96,7 +98,7 @@ function LiveMatch({ match, feed, game, tab }) {
       </section>
       <MatchTabs game={game} match={match} active={tab} showSchedule />
       {tab !== "points" ? (
-        <TournamentTab match={match} game={game} tab={tab} />
+        <TournamentTab match={match} game={game} tab={tab} dayId={dayId} />
       ) : (
         <div className="mx-auto flex max-w-6xl flex-wrap gap-5 px-4 pt-5 pb-10 sm:px-6">
           <section className="min-w-0 flex-[999_1_600px] rounded-card border border-line bg-white px-6 py-4">
@@ -142,7 +144,7 @@ function LiveMatch({ match, feed, game, tab }) {
   );
 }
 
-function MatchResult({ match, game, tab }) {
+function MatchResult({ match, game, tab, dayId }) {
   const winner = match.table.find((row) => row.placement === 1);
   const mvp = match.mvp;
   const positionRule = match.pointsTable.map((points, index) => `${ordinal(index + 1)} ${points}`).join(" · ");
@@ -208,7 +210,7 @@ function MatchResult({ match, game, tab }) {
       </section>
       <MatchTabs game={game} match={match} active={tab} />
       {tab !== "points" ? (
-        <TournamentTab match={match} game={game} tab={tab} />
+        <TournamentTab match={match} game={game} tab={tab} dayId={dayId} />
       ) : (
         <div className="mx-auto max-w-6xl px-4 pt-5 pb-10 sm:px-6">
           <section className="rounded-card border border-line bg-white px-6 py-4">
@@ -227,7 +229,7 @@ function MatchResult({ match, game, tab }) {
   );
 }
 
-function UpcomingMatch({ match, game, tab }) {
+function UpcomingMatch({ match, game, tab, dayId }) {
   return (
     <>
       <section className="bg-ink text-white">
@@ -241,7 +243,7 @@ function UpcomingMatch({ match, game, tab }) {
       </section>
       <MatchTabs game={game} match={match} active={tab} showSchedule />
       {tab !== "points" ? (
-        <TournamentTab match={match} game={game} tab={tab} />
+        <TournamentTab match={match} game={game} tab={tab} dayId={dayId} />
       ) : (
         <p className="mx-auto max-w-6xl px-4 py-8 text-muted sm:px-6">
           The points table will show here when the match goes live.
@@ -252,7 +254,7 @@ function UpcomingMatch({ match, game, tab }) {
 }
 
 // Overall table or squads of the match's tournament, shown under the match header.
-async function TournamentTab({ match, game, tab }) {
+async function TournamentTab({ match, game, tab, dayId }) {
   const tournamentId = match.tournament._id;
   let body;
   if (tab === "squads") {
@@ -266,18 +268,24 @@ async function TournamentTab({ match, game, tab }) {
       <p className="rounded-card border border-line bg-white px-6 py-5 text-muted">This match has no stage yet.</p>
     );
   } else {
+    const filter = new URLSearchParams({ stageId: match.stage._id });
+    if (typeof dayId === "string") filter.set("dayId", dayId);
     const [standings, { matches }] = await Promise.all([
-      apiGet(`/tournaments/${tournamentId}/standings?stageId=${match.stage._id}`),
+      getOrNotFound(`/tournaments/${tournamentId}/standings?${filter}`),
       apiGet(`/matches?game=${game.code}&tournamentId=${tournamentId}&limit=100`),
     ]);
+    const base = `/${game.slug}/matches/${match._id}?tab=table`;
     body = (
-      <OverallTableCard
-        standings={standings}
-        stageMatchCount={matches.filter((m) => m.stage?._id === match.stage._id).length}
-        game={game}
-        // Another live match links to its page; this one's live points are the first tab.
-        liveHref={(live) => (live._id === match._id ? null : `/${game.slug}/matches/${live._id}`)}
-      />
+      <>
+        <DayTabs standings={standings} hrefFor={(day) => (day ? `${base}&day=${day}` : base)} />
+        <OverallTableCard
+          standings={standings}
+          matches={matches}
+          game={game}
+          // Another live match links to its page; this one's live points are the first tab.
+          liveHref={(live) => (live._id === match._id ? null : `/${game.slug}/matches/${live._id}`)}
+        />
+      </>
     );
   }
   return <div className="mx-auto max-w-6xl px-4 pt-5 pb-10 sm:px-6">{body}</div>;

@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
   buildSchedule,
   checkStartable,
+  dayProblem,
   numberClashes,
   pointsTableChange,
   resolveMatchTeamIds,
@@ -93,6 +94,40 @@ test("stages: renamed and reordered freely, a stage with matches cannot be remov
   assert.deepEqual(stageChanges({ current, next: [{ name: "A" }, { name: "a " }], stageIdsWithMatches: [] }), {
     error: 'Stage name "a" is used twice',
   });
+});
+
+test("days: added, renamed and reordered inside a stage; a day with matches cannot be removed", () => {
+  const current = [{ _id: "s1", name: "Finals", days: [{ _id: "d1", name: "Day 1" }, { _id: "d2", name: "Day 2" }] }];
+  const change = (days, dayIdsWithMatches = []) =>
+    stageChanges({ current, next: [{ _id: "s1", name: "Finals", days }], stageIdsWithMatches: ["s1"], dayIdsWithMatches });
+
+  assert.deepEqual(change([{ _id: "d1", name: " Day One " }, { name: "Day 3" }], ["d1"]), {
+    stages: [
+      {
+        _id: "s1",
+        name: "Finals",
+        order: 1,
+        days: [
+          { _id: "d1", name: "Day One", order: 1 },
+          { name: "Day 3", order: 2 },
+        ],
+      },
+    ],
+  });
+  assert.deepEqual(change([{ _id: "d1", name: "Day 1" }], ["d2"]), {
+    error: "Finals Day 2 has matches, so it cannot be deleted",
+  });
+  assert.deepEqual(change([{ name: "Day 1" }, { name: "day 1" }]), { error: 'Day name "day 1" is used twice in Finals' });
+  assert.deepEqual(change([{ _id: "d9", name: "Day 9" }]), { error: "Unknown day d9" });
+});
+
+test("a match in a stage with days needs one of those days", () => {
+  const finals = { name: "Finals", days: [{ _id: "d1", name: "Day 1" }] };
+  assert.equal(dayProblem(finals, "d1"), null);
+  assert.equal(dayProblem(finals, null), "Choose a day of Finals");
+  assert.equal(dayProblem(finals, "d9"), "That day is not in Finals");
+  assert.equal(dayProblem({ name: "League" }, null), null);
+  assert.equal(dayProblem({ name: "League" }, "d1"), "That day is not in League");
 });
 
 test("bulk schedule numbers, times and maps", () => {

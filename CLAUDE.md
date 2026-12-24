@@ -65,7 +65,7 @@ Secrets go in `.env` files, never committed. Add `.env.example` files with place
 - Tabs: Match points | Overall table | Squads.
 
 ### Overall points table
-All matches of a tournament stage added together: Matches, Wins (medal icon), Finish pts, Position pts, Total, Last 5 placements. Stage tabs: Grand Finals / Semi Finals / League Stage.
+All matches of a tournament stage added together: Matches, Wins (medal icon), Finish pts, Position pts, Total, Last 5 placements. Stage tabs: Grand Finals / Semi Finals / League Stage. A stage can have days (Day 1, Day 2…): "All days" is the real overall table, and each day has its own tab. Days only group matches; match numbers run on through the stage.
 
 ### Other pages
 - **Schedule:** Upcoming / Results toggle. Results list finished matches with winner and MVP, linking to Match result.
@@ -85,10 +85,10 @@ All matches of a tournament stage added together: Matches, Wins (medal icon), Fi
 ## Data model (MongoDB)
 Use IDs everywhere, not names.
 - `Game` (BGMI, FREE_FIRE)
-- `Tournament` (gameId, name, stages, pointsTable, status)
+- `Tournament` (gameId, name, stages (each with optional days), pointsTable, status)
 - `Team` (gameId, name, shortName, logo)
 - `Player` (teamId, ign, realName, role, bio fields, careerHistory[])
-- `Match` (tournamentId, stage, number, map, status: upcoming | live | finished, startTime, zonePhase, mvpPlayerId)
+- `Match` (tournamentId, stageId, dayId, number, map, status: upcoming | live | finished, startTime, zonePhase, mvpPlayerId)
 - `MatchTeamStat` (matchId, teamId, placement, finishPts, positionPts, totalPts)
 - `MatchPlayerStat` (matchId, playerId, teamId, kills, damage, knocks, alive, status: alive | knocked | down | out, recalled)
 - `KillEvent` (matchId, killerId, victimId, life, time, seq, source) — with `StatusEvent`, the source of truth for live updates; also powers the kill feed and Undo.

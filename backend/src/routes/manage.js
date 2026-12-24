@@ -14,6 +14,7 @@ import {
 import {
   deleteScheduledMatch,
   scheduleMatches,
+  setMatchDay,
   updateScheduledMatch,
 } from "../services/manage/matchAdmin.js";
 import {
@@ -145,6 +146,12 @@ export function createManageRouter() {
   router.patch("/matches/:id/schedule", async (req, res) => {
     const matchId = parseId(req.params.id);
     res.json(await updateScheduledMatch(matchId, parseMatchEdit(req.body)));
+  });
+
+  // { dayId }: moves the match to another day of its stage.
+  router.put("/matches/:id/day", async (req, res) => {
+    const matchId = parseId(req.params.id);
+    res.json(await setMatchDay(matchId, parseId(req.body?.dayId, "dayId")));
   });
 
   router.delete("/matches/:id", async (req, res) => {

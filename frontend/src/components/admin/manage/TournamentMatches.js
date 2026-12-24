@@ -9,6 +9,8 @@ const DEFAULT_MAPS = { BGMI: "Erangel, Miramar, Sanhok", FREE_FIRE: "Bermuda, Pu
 
 const splitMaps = (text) => String(text).split(",").map((m) => m.trim()).filter(Boolean);
 
+const daysOf = (stage) => [...(stage?.days ?? [])].sort((a, b) => a.order - b.order);
+
 // Matches section: schedule many at once, then edit or delete each one until it starts.
 export default function TournamentMatches({ data, reload }) {
   const { tournament, matches } = data;
@@ -30,11 +32,20 @@ export default function TournamentMatches({ data, reload }) {
               {stage.name} <span className="text-sm font-semibold text-muted">· {list.length} matches</span>
             </h2>
             {list.length === 0 && <p className="text-sm text-muted">No matches yet.</p>}
-            <ul className="flex flex-col">
-              {list.map((match) => (
-                <MatchRow key={match._id} match={match} stage={stage} data={data} reload={reload} />
-              ))}
-            </ul>
+            {groupByStageDay(list, stage).map((group) => (
+              <div key={group.key} className="mt-3 first-of-type:mt-0">
+                {group.title && (
+                  <h3 className="text-sm font-bold text-brand">
+                    {group.title} <span className="font-semibold text-muted">· {group.items.length} matches</span>
+                  </h3>
+                )}
+                <ul className="flex flex-col">
+                  {group.items.map((match) => (
+                    <MatchRow key={match._id} match={match} stage={stage} data={data} reload={reload} />
+                  ))}
+                </ul>
+              </div>
+            ))}
           </section>
         );
       })}
@@ -42,10 +53,26 @@ export default function TournamentMatches({ data, reload }) {
   );
 }
 
+// One group per day of the stage; a stage without days is one group with no title.
+function groupByStageDay(list, stage) {
+  const days = daysOf(stage);
+  if (days.length === 0) return [{ key: "all", title: null, items: list }];
+  const groups = days.map((day) => ({ key: day._id, title: day.name, items: list.filter((m) => m.dayId === day._id) }));
+  const loose = list.filter((m) => !m.dayId);
+  return loose.length > 0 ? [...groups, { key: "none", title: "No day chosen", items: loose }] : groups;
+}
+
 function ScheduleForm({ data, nextNumber, reload }) {
   const { request } = useAdminApi();
   const { tournament } = data;
   const [stageId, setStageId] = useState(tournament.stages[0]?._id ?? "");
+  // The first day without matches, else the last day. "" for a stage without days.
+  const nextDay = (id) => {
+    const days = daysOf(tournament.stages.find((s) => s._id === id));
+    const empty = days.find((day) => !data.matches.some((m) => m.dayId === day._id));
+    return (empty ?? days.at(-1))?._id ?? "";
+  };
+  const [dayId, setDayId] = useState(() => nextDay(tournament.stages[0]?._id));
   const [count, setCount] = useState(6);
   const [firstNumber, setFirstNumber] = useState(() => nextNumber(tournament.stages[0]?._id));
   const [firstStart, setFirstStart] = useState("");
@@ -64,8 +91,11 @@ function ScheduleForm({ data, nextNumber, reload }) {
         }))
       : [];
 
+  const days = daysOf(tournament.stages.find((s) => s._id === stageId));
+
   function changeStage(id) {
     setStageId(id);
+    setDayId(nextDay(id));
     setFirstNumber(nextNumber(id));
   }
 
@@ -78,6 +108,7 @@ function ScheduleForm({ data, nextNumber, reload }) {
         method: "POST",
         body: {
           stageId,
+          dayId: dayId || null,
           count: Number(count),
           firstNumber: Number(firstNumber),
           firstStart: new Date(firstStart).toISOString(),
@@ -105,6 +136,17 @@ function ScheduleForm({ data, nextNumber, reload }) {
             ))}
           </select>
         </FormField>
+        {days.length > 0 && (
+          <FormField label="Day">
+            <select value={dayId} onChange={(e) => setDayId(e.target.value)} className={inputClass}>
+              {days.map((day) => (
+                <option key={day._id} value={day._id}>
+                  {day.name}
+                </option>
+              ))}
+            </select>
+          </FormField>
+        )}
         <FormField label="How many">
           <input type="number" min={1} max={30} value={count} onChange={(e) => setCount(e.target.value)} required className={inputClass} />
         </FormField>
@@ -148,6 +190,19 @@ function MatchRow({ match, stage, data, reload }) {
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   const upcoming = match.status === "upcoming";
+  const days = daysOf(stage);
+
+  async function onDayChange(event) {
+    setBusy(true);
+    setError(null);
+    try {
+      await request(`/admin/matches/${match._id}/day`, { method: "PUT", body: { dayId: event.target.value } });
+      reload();
+    } catch (dayError) {
+      setError(dayError.message);
+      setBusy(false);
+    }
+  }
 
   async function onDelete() {
     if (!confirm(`Delete Match ${match.number} of ${stage.name}?`)) return;
@@ -170,6 +225,22 @@ function MatchRow({ match, stage, data, reload }) {
         <span className="text-sm text-muted">{formatDateTime(match.startTime)}</span>
         {match.teamIds.length > 0 && <span className="text-xs text-muted">{match.teamIds.length} teams</span>}
         <span className="text-xs font-bold uppercase text-muted">{match.status}</span>
+        {days.length > 0 && (
+          <select
+            value={match.dayId ?? ""}
+            onChange={onDayChange}
+            disabled={busy}
+            aria-label={`Day of Match ${match.number}`}
+            className="h-9 rounded-lg border border-field-line bg-white px-2 text-sm"
+          >
+            {!match.dayId && <option value="">Choose day</option>}
+            {days.map((day) => (
+              <option key={day._id} value={day._id}>
+                {day.name}
+              </option>
+            ))}
+          </select>
+        )}
         {upcoming && !editing && (
           <span className="ml-auto flex gap-3">
             <button type="button" onClick={() => setEditing(true)} className="text-sm font-semibold text-brand">

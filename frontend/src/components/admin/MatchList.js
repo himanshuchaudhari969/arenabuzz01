@@ -4,12 +4,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAdminApi } from "@/lib/adminSession";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, stageLabel } from "@/lib/format";
 import AdminGameSwitch from "./manage/AdminGameSwitch";
 
 const LIST_SIZE = 10;
 
-const matchTitle = (m) => `${m.tournament.name} · ${m.stage?.name ?? ""} · Match ${m.number}`;
+const matchTitle = (m) => `${m.tournament.name} · ${stageLabel(m)} · Match ${m.number}`;
 
 export default function MatchList() {
   const router = useRouter();

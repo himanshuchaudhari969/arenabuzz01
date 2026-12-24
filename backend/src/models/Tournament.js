@@ -1,12 +1,21 @@
 import mongoose from "mongoose";
 import { optionalRef, requiredRef } from "./fields.js";
 
+// A part of a stage, e.g. "Day 1" of the Grand Finals. Matches point to it through dayId.
+// Points still add up over the whole stage; a day only groups matches.
+const daySchema = new mongoose.Schema({
+  name: { type: String, required: true },
+  order: { type: Number, required: true }, // 1 = first day
+});
+
 // Each stage gets its own _id. Matches point to it through stageId.
 const stageSchema = new mongoose.Schema({
   name: { type: String, required: true }, // e.g. "Grand Finals"
   order: { type: Number, required: true }, // 1 = first stage played
   // Teams of this stage. Empty = all the tournament's teams.
   teamIds: { type: [requiredRef("Team")], default: [] },
+  // Optional. Empty = the stage is not split into days.
+  days: { type: [daySchema], default: [] },
 });
 
 const tournamentSchema = new mongoose.Schema(

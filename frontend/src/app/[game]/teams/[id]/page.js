@@ -7,7 +7,7 @@ import TeamFlag from "@/components/ui/TeamFlag";
 import TeamLogo from "@/components/ui/TeamLogo";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { gameOrNotFound, getOrNotFound } from "@/lib/data";
-import { formatDay, formatMonthYear, ordinal } from "@/lib/format";
+import { formatDay, formatMonthYear, ordinal, stageLabel } from "@/lib/format";
 import { itemMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }) {
@@ -111,7 +111,7 @@ async function TeamProfile({ game, id }) {
                               Match {row.match.number} · {row.match.map}
                             </span>
                             <span className="block text-xs text-muted">
-                              {row.match.tournament.name} · {row.match.stage?.name} · {formatDay(row.match.startTime)}
+                              {row.match.tournament.name} · {stageLabel(row.match)} · {formatDay(row.match.startTime)}
                             </span>
                           </Link>
                         </td>

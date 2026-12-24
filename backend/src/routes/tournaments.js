@@ -23,12 +23,13 @@ router.get("/:id", async (req, res) => {
   res.json(await getTournament(parseId(req.params.id)));
 });
 
-// GET /api/tournaments/:id/standings?stageId=...
+// GET /api/tournaments/:id/standings?stageId=...&dayId=...
 router.get("/:id/standings", async (req, res) => {
   const tournamentId = parseId(req.params.id);
   const stageId = parseId(req.query.stageId, "stageId", { required: false });
+  const dayId = parseId(req.query.dayId, "dayId", { required: false });
   // The public table also counts the points of the live match so far.
-  res.json(await getStandings(tournamentId, stageId, { withLive: true }));
+  res.json(await getStandings(tournamentId, stageId, { withLive: true, dayId }));
 });
 
 // GET /api/tournaments/:id/top-fraggers?stageId=...&limit=5

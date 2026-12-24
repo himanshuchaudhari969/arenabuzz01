@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAdminApi } from "@/lib/adminSession";
-import { localDateTimeInput } from "@/lib/format";
+import { localDateTimeInput, stageLabel } from "@/lib/format";
 import FormField, { FormError, inputClass, primaryButton } from "./manage/FormField";
 
 // For a match that was not run live: type every team's placement and kills, and it is finished.
@@ -85,7 +85,7 @@ export default function FinalResultEntry() {
       </Link>
       <h1 className="mt-2 text-2xl font-bold">Final result</h1>
       <p className="text-muted">
-        {match.game.name} · {match.tournament.name} · {match.stage?.name} · Match {match.number} · {match.map}. Type each
+        {match.game.name} · {match.tournament.name} · {stageLabel(match)} · Match {match.number} · {match.map}. Type each
         team&apos;s placement and kills. Points are worked out for you. The match has no kill feed or MVP.
       </p>
 

@@ -5,7 +5,13 @@ import { stageTeamIds } from "./manage/tournamentRules.js";
 import { PLAYER_FIELDS, TEAM_FIELDS } from "./selects.js";
 
 const byOrder = (stages) => [...stages].sort((a, b) => a.order - b.order);
-const stageInfo = (stage) => ({ _id: stage._id, name: stage.name, order: stage.order });
+const dayInfo = (day) => ({ _id: day._id, name: day.name, order: day.order });
+const stageInfo = (stage) => ({
+  _id: stage._id,
+  name: stage.name,
+  order: stage.order,
+  days: byOrder(stage.days ?? []).map(dayInfo),
+});
 
 async function findTournament(tournamentId) {
   const tournament = await Tournament.findById(tournamentId).lean();
@@ -71,22 +77,27 @@ async function pickStage(tournament, stageId) {
   return stages.findLast((s) => started.has(String(s._id))) ?? stages[0];
 }
 
-// Overall points table of one stage. Only finished matches count, unless withLive.
+function pickDay(stage, dayId) {
+  if (!dayId) return null;
+  const day = (stage.days ?? []).find((d) => d._id.equals(dayId));
+  if (!day) throw new HttpError(400, "dayId is not a day of this stage");
+  return day;
+}
+
+// Overall points table of one stage: all its days together, or one day with dayId. Only finished matches count, unless withLive.
 // withLive: also add the points of the stage's live match so far (the public overall table).
-export async function getStandings(tournamentId, stageId = null, { withLive = false } = {}) {
+export async function getStandings(tournamentId, stageId = null, { withLive = false, dayId = null } = {}) {
   const tournament = await findTournament(tournamentId);
   const stage = await pickStage(tournament, stageId);
+  const day = pickDay(stage, dayId);
+  const scope = { tournamentId: tournament._id, stageId: stage._id, ...(day ? { dayId: day._id } : {}) };
 
-  const matches = await Match.find({
-    tournamentId: tournament._id,
-    stageId: stage._id,
-    status: "finished",
-  })
+  const matches = await Match.find({ ...scope, status: "finished" })
     .sort({ startTime: 1 })
     .select("_id")
     .lean();
   const liveMatches = withLive
-    ? await Match.find({ tournamentId: tournament._id, stageId: stage._id, status: "live" })
+    ? await Match.find({ ...scope, status: "live" })
         .sort({ startTime: 1 })
         .select("_id number")
         .lean()
@@ -101,6 +112,7 @@ export async function getStandings(tournamentId, stageId = null, { withLive = fa
   return {
     tournament: { _id: tournament._id, name: tournament.name },
     stage: stageInfo(stage),
+    day: day ? dayInfo(day) : null, // null = the whole stage
     stages: byOrder(tournament.stages).map(stageInfo),
     matchesPlayed: matches.length,
     liveMatches: liveMatches.map((m) => ({ _id: m._id, number: m.number })),

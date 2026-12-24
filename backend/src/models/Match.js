@@ -6,6 +6,8 @@ const matchSchema = new mongoose.Schema(
     tournamentId: requiredRef("Tournament"),
     // _id of one of the tournament's stages (a subdocument, so no ref).
     stageId: { type: mongoose.Schema.Types.ObjectId, required: true },
+    // _id of one of the stage's days, or null when the stage has no days.
+    dayId: { type: mongoose.Schema.Types.ObjectId, default: null },
     number: { type: Number, min: 1, required: true },
     map: { type: String, required: true },
     status: {

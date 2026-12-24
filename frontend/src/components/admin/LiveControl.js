@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useState } from "react";
 import { useAdminApi } from "@/lib/adminSession";
-import { formatMatchTime, ordinal } from "@/lib/format";
+import { formatMatchTime, ordinal, stageLabel } from "@/lib/format";
 import { lineStatus } from "@/lib/playerStatus";
 import { decideClick, modeAfter } from "./liveClick";
 
@@ -213,7 +213,7 @@ export default function LiveControl() {
         </Link>
         <h1 className="text-lg font-bold">
           <span className="mr-2 rounded bg-live px-2 py-0.5 text-xs font-bold text-white">LIVE</span>
-          {match.game.name} · {match.tournament.name} · {match.stage?.name} · Match {match.number} ·{" "}
+          {match.game.name} · {match.tournament.name} · {stageLabel(match)} · Match {match.number} ·{" "}
           {match.map}
         </h1>
         <span className="text-sm text-muted">

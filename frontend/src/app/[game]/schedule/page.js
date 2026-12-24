@@ -7,7 +7,7 @@ import PillTabs from "@/components/ui/PillTabs";
 import { SkeletonBox } from "@/components/ui/Skeleton";
 import { apiGet } from "@/lib/api";
 import { gameOrNotFound } from "@/lib/data";
-import { formatTime, groupByDay } from "@/lib/format";
+import { formatTime, groupByDay, stageLabel } from "@/lib/format";
 import { gameMetadata } from "@/lib/seo";
 
 export function generateMetadata({ params }) {
@@ -79,7 +79,7 @@ function MatchTitle({ match }) {
         Match {match.number} · {match.map}
       </span>
       <span className="block truncate text-xs text-muted">
-        {match.tournament.name} · {match.stage?.name}
+        {match.tournament.name} · {stageLabel(match)}
       </span>
     </span>
   );

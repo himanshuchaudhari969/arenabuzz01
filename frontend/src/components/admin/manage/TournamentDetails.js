@@ -75,7 +75,8 @@ export default function TournamentDetails({ data, reload }) {
       </section>
       <section className="rounded-card border border-line bg-white p-5">
         <h2 className="font-bold">Stages</h2>
-        <p className="mb-3 text-xs text-muted">A stage that has matches cannot be removed.</p>
+        <p className="mb-3 text-xs text-muted">A stage played over many days? Add Day 1, Day 2… inside it: their points add up in one overall table. A stage or day
+          that has matches cannot be removed.</p>
         <StageRows rows={stages} onChange={setStages} />
       </section>
       <FormError message={error} />

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAdminApi } from "@/lib/adminSession";
-import { ordinal } from "@/lib/format";
+import { ordinal, stageLabel } from "@/lib/format";
 
 // After the match: type damage and knocks from the game's final results screen.
 
@@ -105,7 +105,7 @@ export default function ResultsEntry() {
       </Link>
       <h1 className="mt-2 text-2xl font-bold">Damage entry</h1>
       <p className="text-muted">
-        {match.game.name} · {match.tournament.name} · {match.stage?.name} · Match {match.number} ·{" "}
+        {match.game.name} · {match.tournament.name} · {stageLabel(match)} · Match {match.number} ·{" "}
         {match.map}. Leave a box empty if you do not know the number.
       </p>
 

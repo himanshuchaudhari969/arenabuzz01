@@ -24,9 +24,9 @@ async function findTournament(tournamentId) {
   return tournament;
 }
 
-// Stage errors: an unknown stage id is bad input, the rest are rules.
+// Stage errors: an unknown stage or day id is bad input, the rest are rules.
 function applyStageChanges(result) {
-  if (result.error) throw new HttpError(result.error.startsWith("Unknown stage") ? 400 : 409, result.error);
+  if (result.error) throw new HttpError(result.error.startsWith("Unknown ") ? 400 : 409, result.error);
   return result.stages;
 }
 
@@ -59,7 +59,7 @@ export async function getTournamentAdmin(tournamentId) {
       .sort({ name: 1 })
       .lean(),
     Player.find({ gameId, teamId: { $ne: null }, role: { $ne: "Substitute" } }).select("teamId").lean(),
-    Match.find({ tournamentId }).select("stageId number map startTime status teamIds").sort({ startTime: 1, number: 1 }).lean(),
+    Match.find({ tournamentId }).select("stageId dayId number map startTime status teamIds").sort({ startTime: 1, number: 1 }).lean(),
     playedTeamIdsByStage(tournamentId),
   ]);
   const startersByTeam = groupBy(starters, (p) => p.teamId);
@@ -71,13 +71,13 @@ export async function getTournamentAdmin(tournamentId) {
     suggestedChampionId = standings.rows[0]?.team._id ?? null;
   }
 
-  // Data saved before stages and matches had team lists has no teamIds field (lean skips defaults).
+  // Data saved before stages had team lists and days lacks those fields (lean skips defaults).
   const { gameId: game, ...rest } = tournament;
-  const stages = rest.stages.map((stage) => ({ ...stage, teamIds: stage.teamIds ?? [] }));
+  const stages = rest.stages.map((stage) => ({ ...stage, teamIds: stage.teamIds ?? [], days: stage.days ?? [] }));
   return {
     tournament: { ...rest, game, stages: stages.sort((a, b) => a.order - b.order) },
     teams: teams.map((team) => ({ ...team, starterCount: startersByTeam.get(String(team._id))?.length ?? 0 })),
-    matches: matches.map((match) => ({ ...match, teamIds: match.teamIds ?? [] })),
+    matches: matches.map((match) => ({ ...match, teamIds: match.teamIds ?? [], dayId: match.dayId ?? null })),
     startedStageIds,
     playedTeamIdsByStage: played,
     pointsTableLocked: startedStageIds.length > 0,
@@ -112,13 +112,18 @@ export async function updateTournament(tournamentId, input) {
   if (tableError) throw conflict(tableError);
 
   if (input.stages) {
-    const stageIdsWithMatches = await Match.distinct("stageId", { tournamentId });
-    const stages = applyStageChanges(stageChanges({ current: tournament.stages, next: input.stages, stageIdsWithMatches }));
+    const [stageIdsWithMatches, dayIdsWithMatches] = await Promise.all([
+      Match.distinct("stageId", { tournamentId }),
+      Match.distinct("dayId", { tournamentId, dayId: { $ne: null } }),
+    ]);
+    const stages = applyStageChanges(
+      stageChanges({ current: tournament.stages, next: input.stages, stageIdsWithMatches, dayIdsWithMatches }),
+    );
     const oldById = new Map(tournament.stages.map((s) => [String(s._id), s]));
-    changes.stages = stages.map((stage) => ({
-      ...stage,
-      teamIds: stage._id ? (oldById.get(String(stage._id)).teamIds ?? []) : [],
-    }));
+    changes.stages = stages.map((stage) => {
+      const old = oldById.get(String(stage._id));
+      return { ...stage, teamIds: old?.teamIds ?? [], days: stage.days ?? old?.days ?? [] };
+    });
   }
   return Tournament.findByIdAndUpdate(tournamentId, changes, { returnDocument: "after", runValidators: true }).lean();
 }

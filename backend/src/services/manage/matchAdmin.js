@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import { Match, Tournament } from "../../models/index.js";
 import { HttpError, notFound } from "../../utils/http.js";
-import { buildSchedule, numberClashes, stageTeamIds } from "./tournamentRules.js";
+import { buildSchedule, dayProblem, numberClashes, stageTeamIds } from "./tournamentRules.js";
 
 // Scheduling matches, and editing or deleting a match until it starts.
 
@@ -32,6 +32,9 @@ export async function scheduleMatches(tournamentId, schedule) {
   if (tournament.status === "completed") throw conflict("This tournament is completed");
   const stage = findStage(tournament, schedule.stageId);
 
+  const dayError = dayProblem(stage, schedule.dayId);
+  if (dayError) throw new HttpError(400, dayError);
+
   const rows = buildSchedule(schedule);
   const existing = await Match.distinct("number", { tournamentId, stageId: stage._id });
   const clashes = numberClashes(existing, rows.map((row) => row.number));
@@ -39,7 +42,14 @@ export async function scheduleMatches(tournamentId, schedule) {
     throw conflict(`Match numbers ${clashes.join(", ")} already exist in ${stage.name}`);
   }
 
-  const docs = rows.map((row) => ({ ...row, tournamentId, stageId: stage._id, status: "upcoming", source: "admin" }));
+  const docs = rows.map((row) => ({
+    ...row,
+    tournamentId,
+    stageId: stage._id,
+    dayId: schedule.dayId,
+    status: "upcoming",
+    source: "admin",
+  }));
   let matches;
   await mongoose.connection.transaction(async (session) => {
     matches = await Match.insertMany(docs, { session });
@@ -64,6 +74,17 @@ export async function updateScheduledMatch(matchId, changes) {
     }
   }
   return Match.findByIdAndUpdate(matchId, changes, { returnDocument: "after", runValidators: true }).lean();
+}
+
+// The day only groups matches (points do not change), so it can be set at any time,
+// also on a finished match of a stage that was split into days later.
+export async function setMatchDay(matchId, dayId) {
+  const match = await Match.findById(matchId).lean();
+  if (!match) throw notFound("Match");
+  const tournament = await findTournament(match.tournamentId);
+  const error = dayProblem(findStage(tournament, match.stageId), dayId);
+  if (error) throw new HttpError(400, error);
+  return Match.findByIdAndUpdate(matchId, { dayId }, { returnDocument: "after" }).lean();
 }
 
 export async function deleteScheduledMatch(matchId) {

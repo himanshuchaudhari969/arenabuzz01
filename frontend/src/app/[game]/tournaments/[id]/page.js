@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import LiveUpdates from "@/components/match/LiveUpdates";
+import DayTabs from "@/components/tournament/DayTabs";
 import OverallTableCard, { PointsLegend } from "@/components/tournament/OverallTableCard";
 import TournamentHeader from "@/components/tournament/TournamentHeader";
 import PillTabs from "@/components/ui/PillTabs";
@@ -21,17 +22,18 @@ export async function generateMetadata({ params }) {
 
 // Overall points table: all finished matches of one stage added together, plus the live match so far.
 // The stage comes from ?stage=<stageId>; without it the backend picks the latest started stage.
+// ?day=<dayId> shows only that day of the stage.
 export default function OverallTablePage({ params, searchParams }) {
   return (
     <Suspense fallback={<PageSkeleton />}>
       {Promise.all([params, searchParams]).then(([{ game, id }, query]) => (
-        <OverallTable game={gameOrNotFound(game)} id={id} stageId={query.stage} />
+        <OverallTable game={gameOrNotFound(game)} id={id} stageId={query.stage} dayId={query.day} />
       ))}
     </Suspense>
   );
 }
 
-async function OverallTable({ game, id, stageId }) {
+async function OverallTable({ game, id, stageId, dayId }) {
   const tournament = await getOrNotFound(`/tournaments/${id}`);
   if (tournament.game.code !== game.code) notFound();
   if (tournament.stages.length === 0) {
@@ -43,15 +45,16 @@ async function OverallTable({ game, id, stageId }) {
     );
   }
 
-  const stageQuery = typeof stageId === "string" ? `?stageId=${encodeURIComponent(stageId)}` : "";
+  const filter = new URLSearchParams();
+  if (typeof stageId === "string") filter.set("stageId", stageId);
+  if (typeof dayId === "string") filter.set("dayId", dayId);
   const [standings, { matches }, { news }] = await Promise.all([
-    getOrNotFound(`/tournaments/${id}/standings${stageQuery}`),
+    getOrNotFound(`/tournaments/${id}/standings?${filter}`),
     apiGet(`/matches?game=${game.code}&tournamentId=${id}&limit=100`),
     apiGet(`/news?game=${game.code}&tournamentId=${id}&limit=3`),
   ]);
 
   const stage = standings.stage;
-  const stageMatches = matches.filter((m) => m.stage?._id === stage._id);
   const base = `/${game.slug}/tournaments/${id}`;
   // Latest stage first, like the prototype: Grand Finals / Semi Finals / League Stage.
   const stageTabs = [...standings.stages].reverse().map((s) => ({
@@ -66,10 +69,14 @@ async function OverallTable({ game, id, stageId }) {
       <TournamentHeader tournament={tournament} game={game} active="table" />
       <div className="mx-auto max-w-6xl px-4 pt-5 pb-10 sm:px-6">
         <PillTabs tabs={stageTabs} label="Stage" />
+        <DayTabs
+          standings={standings}
+          hrefFor={(day) => `${base}?stage=${stage._id}${day ? `&day=${day}` : ""}`}
+        />
 
         <OverallTableCard
           standings={standings}
-          stageMatchCount={stageMatches.length}
+          matches={matches}
           game={game}
           liveHref={(live) => `/${game.slug}/matches/${live._id}`}
         />

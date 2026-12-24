@@ -15,6 +15,7 @@ import { SkeletonBox } from "@/components/ui/Skeleton";
 import { apiGet } from "@/lib/api";
 import { gameOrNotFound } from "@/lib/data";
 import { gameMetadata } from "@/lib/seo";
+import { stageLabel } from "@/lib/format";
 
 export function generateMetadata({ params }) {
   return gameMetadata(params, "live scores", "Live {game} esports scores, match points, overall standings and top fraggers.");
@@ -95,7 +96,7 @@ async function FeaturedLive({ matchId, game }) {
     <section className="overflow-hidden rounded-card border border-line bg-white">
       <div className="bg-ink px-6 py-5 text-white">
         <p className="text-xs font-bold tracking-wider">
-          <LiveBadge onDark className="align-middle" /> · {game.name.toUpperCase()} · {match.tournament.name.toUpperCase()} · {match.stage?.name.toUpperCase()}
+          <LiveBadge onDark className="align-middle" /> · {game.name.toUpperCase()} · {match.tournament.name.toUpperCase()} · {stageLabel(match).toUpperCase()}
         </p>
         <h1 className="mt-2 mb-1 text-[26px] font-extrabold">
           Match {match.number} · {match.map}

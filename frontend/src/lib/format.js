@@ -101,3 +101,8 @@ export function localDateTimeInput(value) {
   const date = new Date(value);
   return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 }
+
+// Where a match belongs: "Grand Finals · Day 1", or only the stage when it has no days.
+export function stageLabel(match) {
+  return [match.stage?.name, match.day?.name].filter(Boolean).join(" · ");
+}

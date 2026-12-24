@@ -66,3 +66,12 @@ test("match edit input is partial", () => {
   rejects(() => parseMatchEdit({ number: 0 }), "number must be a whole number from 1 to 999");
   assert.deepEqual(parseMatchEdit({ teamIds: [] }), { teamIds: [] });
 });
+
+test("stage days are optional and checked", () => {
+  const withDays = (days) => parseTournamentInput({ stages: [{ name: "Finals", days }] }, { partial: true }).stages[0];
+  assert.deepEqual(withDays([{ name: " Day 1 " }, { _id: S, name: "Day 2" }]).days, [{ name: "Day 1" }, { _id: S, name: "Day 2" }]);
+  assert.deepEqual(withDays([]).days, []);
+  assert.equal("days" in withDays(undefined), false);
+  rejects(() => withDays([{ name: "" }]), "day name is required");
+  rejects(() => withDays("Day 1"), "days must be a list of at most 14 days");
+});
