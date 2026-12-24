@@ -74,13 +74,19 @@ async function OverallTable({ game, id, stageId, dayId }) {
           hrefFor={(day) => `${base}?stage=${stage._id}${day ? `&day=${day}` : ""}`}
         />
 
-        <OverallTableCard
-          standings={standings}
-          matches={matches}
-          game={game}
-          champion={tournament.champion}
-          liveHref={(live) => `/${game.slug}/matches/${live._id}`}
-        />
+        {standings.rows.length === 0 ? (
+          <p className="rounded-card border border-line bg-white px-6 py-5 text-muted">
+            Teams are not announced yet. The points table will show here once they are.
+          </p>
+        ) : (
+          <OverallTableCard
+            standings={standings}
+            matches={matches}
+            game={game}
+            champion={tournament.champion}
+            liveHref={(live) => `/${game.slug}/matches/${live._id}`}
+          />
+        )}
 
         <PointsLegend pointsTable={tournament.pointsTable} />
         <LatestNews news={news} game={game} />

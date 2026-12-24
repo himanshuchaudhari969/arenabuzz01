@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formatDateRange } from "@/lib/format";
+import { formatDateRange, teamCountLabel } from "@/lib/format";
 
 const STATUS_LABEL = { ongoing: "Ongoing", upcoming: "Upcoming", completed: "Completed" };
 
@@ -20,7 +20,7 @@ export default function TournamentHeader({ tournament, game, active }) {
           </p>
           <h1 className="mt-2 text-3xl font-extrabold">{tournament.name}</h1>
           <p className="mt-1 text-sm text-night-muted">
-            {formatDateRange(tournament.startDate, tournament.endDate)} · {tournament.teams.length} teams
+            {formatDateRange(tournament.startDate, tournament.endDate)} · {teamCountLabel(tournament.teams.length)}
             {tournament.prizePool && ` · Prize pool ${tournament.prizePool}`}
           </p>
         </div>

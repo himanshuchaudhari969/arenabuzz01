@@ -4,7 +4,7 @@ import LiveBadge from "@/components/ui/LiveBadge";
 import { SkeletonBox } from "@/components/ui/Skeleton";
 import TeamLogo from "@/components/ui/TeamLogo";
 import Trophy from "./Trophy";
-import { formatDateRange, formatDay } from "@/lib/format";
+import { formatDateRange, formatDay, teamCountLabel } from "@/lib/format";
 
 // A tournament card, used on the Tournaments page and the Archive page.
 // liveMatch (optional): the tournament's live match, shown in red.
@@ -20,7 +20,7 @@ export default function TournamentCard({ tournament: t, liveMatch, game }) {
       <span className="text-xs text-muted">{formatDateRange(t.startDate, t.endDate)}</span>
       <span className="mt-1 text-lg font-bold">{t.name}</span>
       <span className="mt-1 text-[13px] text-muted">
-        {t.teamCount} teams · {t.stages.length} {t.stages.length === 1 ? "stage" : "stages"}
+        {teamCountLabel(t.teamCount)} · {t.stages.length} {t.stages.length === 1 ? "stage" : "stages"}
         {t.prizePool && ` · ${t.prizePool}`}
       </span>
       {hasChampion ? (

@@ -16,7 +16,7 @@ import { SkeletonBox } from "@/components/ui/Skeleton";
 import { apiGet } from "@/lib/api";
 import { gameOrNotFound } from "@/lib/data";
 import { gameMetadata } from "@/lib/seo";
-import { stageLabel } from "@/lib/format";
+import { formatDay, stageLabel } from "@/lib/format";
 
 export function generateMetadata({ params }) {
   return gameMetadata(params, "live scores", "Live {game} esports scores, match points, overall standings and top fraggers.");
@@ -82,10 +82,13 @@ async function HomeContent({ game }) {
 }
 
 // Between tournaments: the latest champion. During a tournament (a break between matches) only the note.
+// The note also names the next upcoming tournament, if there is one.
 async function NoLiveMatch({ game }) {
   const { tournaments } = await apiGet(`/tournaments?game=${game.code}`);
   const isOngoing = tournaments.some((t) => t.status === "ongoing");
   const latest = isOngoing ? null : tournaments.find((t) => t.status === "completed" && t.champion);
+  // The backend sends the newest first, so the last upcoming one starts soonest.
+  const next = tournaments.findLast((t) => t.status === "upcoming");
   return (
     <>
       {latest && <ChampionBanner tournament={latest} game={game} />}
@@ -98,8 +101,30 @@ async function NoLiveMatch({ game }) {
           </Link>{" "}
           for the next match.
         </p>
+        {next && <NextTournament tournament={next} game={game} />}
       </section>
     </>
+  );
+}
+
+function NextTournament({ tournament: t, game }) {
+  return (
+    <Link
+      href={`/${game.slug}/tournaments/${t._id}`}
+      className="group mt-4 flex items-center justify-between gap-3 border-t border-line-soft pt-4"
+    >
+      <span className="min-w-0">
+        <span className="block text-xs font-semibold text-muted">Next tournament</span>
+        <span className="mt-0.5 block text-lg font-bold group-hover:text-brand">{t.name}</span>
+        <span className="mt-0.5 block text-[13px] text-muted">
+          Starts {formatDay(t.startDate)}
+          {t.prizePool && ` · ${t.prizePool}`}
+        </span>
+      </span>
+      <span aria-hidden="true" className="text-lg font-semibold text-brand">
+        →
+      </span>
+    </Link>
   );
 }
 

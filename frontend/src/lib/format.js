@@ -43,6 +43,11 @@ export function initials(name) {
   return name.replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase();
 }
 
+// 16 → "16 teams", 0 → "Teams coming soon" (a tournament announced before its teams)
+export function teamCountLabel(count) {
+  return count > 0 ? `${count} teams` : "Teams coming soon";
+}
+
 // 1 → "1st", 2 → "2nd", 11 → "11th"
 export function ordinal(n) {
   const teen = n % 100 >= 11 && n % 100 <= 13;
