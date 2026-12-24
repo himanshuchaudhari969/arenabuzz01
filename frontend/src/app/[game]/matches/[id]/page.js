@@ -270,9 +270,10 @@ async function TournamentTab({ match, game, tab, dayId }) {
   } else {
     const filter = new URLSearchParams({ stageId: match.stage._id });
     if (typeof dayId === "string") filter.set("dayId", dayId);
-    const [standings, { matches }] = await Promise.all([
+    const [standings, { matches }, { champion }] = await Promise.all([
       getOrNotFound(`/tournaments/${tournamentId}/standings?${filter}`),
       apiGet(`/matches?game=${game.code}&tournamentId=${tournamentId}&limit=100`),
+      apiGet(`/tournaments/${tournamentId}`),
     ]);
     const base = `/${game.slug}/matches/${match._id}?tab=table`;
     body = (
@@ -282,6 +283,7 @@ async function TournamentTab({ match, game, tab, dayId }) {
           standings={standings}
           matches={matches}
           game={game}
+          champion={champion}
           // Another live match links to its page; this one's live points are the first tab.
           liveHref={(live) => (live._id === match._id ? null : `/${game.slug}/matches/${live._id}`)}
         />

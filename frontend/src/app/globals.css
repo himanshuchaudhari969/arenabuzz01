@@ -35,7 +35,10 @@
   --color-live-dot: #ff5a4e; /* LIVE dot on dark */
   --color-gold: #f5c451; /* winner label on dark */
   --color-medal: #d99a00; /* winner medal icon on light backgrounds */
-  --color-series: #2a72c9; /* tournament name in the home page match strip */
+  --color-gold-light: #ffe49a; /* shine on the champion's trophy */
+  --color-gold-pale: #fff8e3; /* champion box background */
+  --color-champion: #b97c00; /* golden "Champion" text on white */
+  --color-series: #2a72c9; /* tournament name in the home page match strip; "Champion" on tournament cards */
   --radius-card: 12px;
   --font-sans: var(--font-inter);
 }

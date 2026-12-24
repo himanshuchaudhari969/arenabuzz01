@@ -9,11 +9,14 @@ import { ordinal } from "@/lib/format";
  * Overall points table of one stage, or of one of its days (from GET /tournaments/:id/standings).
  * The backend already adds the live match's points so far; this card only says so.
  * matches = the tournament's matches; those of this stage (or day) are counted for "After 2 of 6 matches".
+ * champion = the tournament's champion team, or null. Written after its name in the final table
+ * only: the last stage, all days together.
  * liveHref(liveMatch) = where the live note links to; no liveHref, or null from it, shows no link
  * (on the live match's own page the live points are one tab away).
  */
-export default function OverallTableCard({ standings, matches, game, liveHref }) {
+export default function OverallTableCard({ standings, matches, game, champion, liveHref }) {
   const { stage, day, matchesPlayed, rows, liveMatches = [] } = standings;
+  const championId = !day && standings.stages.at(-1)?._id === stage._id ? champion?._id : null;
   const matchCount = matches.filter((m) => m.stage?._id === stage._id && (!day || m.day?._id === day._id)).length;
 
   return (
@@ -67,6 +70,9 @@ export default function OverallTableCard({ standings, matches, game, liveHref })
                     <TeamFlag team={row.team} />
                     <TeamLogo team={row.team} size={28} className="bg-ink" />
                     {row.team.name}
+                    {row.team._id === championId && (
+                      <span className="text-[13px] font-extrabold text-champion">Champion</span>
+                    )}
                   </Link>
                 </td>
                 <td className="text-right">{row.matches}</td>

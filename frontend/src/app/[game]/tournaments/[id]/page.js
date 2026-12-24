@@ -78,6 +78,7 @@ async function OverallTable({ game, id, stageId, dayId }) {
           standings={standings}
           matches={matches}
           game={game}
+          champion={tournament.champion}
           liveHref={(live) => `/${game.slug}/matches/${live._id}`}
         />
 
