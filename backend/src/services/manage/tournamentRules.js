@@ -121,3 +121,14 @@ export function withChampionAchievement(achievements, { event, date }) {
   if (list.some((a) => a.place === "Champion" && a.event === event)) return list;
   return [...list, { place: "Champion", event, date }];
 }
+
+// Deleting a tournament that was played also deletes its results, so the admin must type its name.
+export function deleteProblem({ name, started, confirmName }) {
+  if (!started || confirmName?.trim() === name) return null;
+  return `${name} has played matches. Type its name to delete it with all its results.`;
+}
+
+// Undoes withChampionAchievement when the tournament is deleted.
+export function withoutChampionAchievement(achievements, { event }) {
+  return (achievements ?? []).filter((a) => !(a.place === "Champion" && a.event === event));
+}

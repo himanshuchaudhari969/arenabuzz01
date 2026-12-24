@@ -164,7 +164,7 @@ Live data is entered by one admin at `/admin`.
    - **Details:** name, dates, prize pool, stages (rename, reorder, add), and the days inside a stage (Day 1, Day 2…). All days of a stage add up in one overall table. The points table locks once the first match starts.
    - **Teams:** the series' teams, and for each stage either all series teams or a chosen list (for example 24 in the League Stage, 16 in the Grand Finals). "Copy from" fills a stage from another stage. A team that played in a stage cannot be removed from it.
    - **Matches:** schedule many matches at once (stage, day, how many, first number, first start, gap, maps in turn). An upcoming match can be edited (number, map, time, which teams play) or deleted.
-   - **Finish:** pick the champion and complete the series (the champion team gets a "Champion" achievement), or delete a series that never started.
+   - **Finish:** pick the champion and complete the series (the champion team gets a "Champion" achievement), or delete the series. A series that was played is deleted with all its results after you type its name; teams and players stay.
    - The series becomes "ongoing" by itself when its first match starts. A match will not start if one of its teams has no players who are not Substitutes.
 8. **News & Videos** (`/admin/content`): add, edit or delete news stories and videos for each game. Images, thumbnails and story/video links are web links (`https://…` or `/images/…`). A story or video can belong to a tournament of the same game; that tournament's overall table page shows its 3 latest stories. A "Featured" story is shown big at the top of the News page. Video length is typed as `12:05`.
 
@@ -229,7 +229,7 @@ All routes start with `/api`. `game` is `BGMI` or `FREE_FIRE`.
 | `POST /admin/players` · `PATCH` / `DELETE /admin/players/:id` | Add, edit, delete a player |
 | `POST /admin/players/:id/transfer` | `{ teamId }` moves the player, `{ teamId: null }` releases them |
 | `GET /admin/tournaments/:id` | Everything the tournament page needs (stages with team lists, matches, who played) |
-| `POST /admin/tournaments` · `PATCH` / `DELETE /admin/tournaments/:id` | Create, edit (details, points table, stages), delete a series |
+| `POST /admin/tournaments` · `PATCH` / `DELETE /admin/tournaments/:id` | Create, edit (details, points table, stages), delete a series (`{ confirmName }` once a match has started) |
 | `PUT /admin/tournaments/:id/teams` | Series teams and each stage's teams |
 | `POST /admin/tournaments/:id/complete` | Complete with `{ championTeamId }` |
 | `POST /admin/tournaments/:id/matches` | Schedule many matches at once |

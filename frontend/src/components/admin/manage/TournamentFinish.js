@@ -5,16 +5,21 @@ import { useState } from "react";
 import { useAdminApi } from "@/lib/adminSession";
 import FormField, { FormError, dangerButton, inputClass, primaryButton } from "./FormField";
 
-// Finish section: complete the series with a champion, or delete a series that never started.
+// Finish section: complete the series with a champion, or delete the series.
+// Deleting a series that was played needs its name typed first, because its results go too.
 export default function TournamentFinish({ data, reload }) {
   const router = useRouter();
   const { request } = useAdminApi();
-  const { tournament, teams, suggestedChampionId } = data;
+  const { tournament, teams, matches, suggestedChampionId } = data;
   const seriesTeams = teams.filter((t) => tournament.teamIds.map(String).includes(t._id));
   const [championId, setChampionId] = useState(suggestedChampionId ?? "");
+  const [typedName, setTypedName] = useState("");
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   const champion = teams.find((t) => t._id === String(tournament.championTeamId));
+
+  const playedCount = matches.filter((m) => m.status !== "upcoming").length;
+  const canDelete = playedCount === 0 || typedName.trim() === tournament.name;
 
   async function run(action) {
     setBusy(true);
@@ -37,9 +42,13 @@ export default function TournamentFinish({ data, reload }) {
   }
 
   function onDelete() {
-    if (!confirm(`Delete ${tournament.name} and its upcoming matches? This cannot be undone.`)) return;
+    const what = playedCount > 0 ? "all its matches and results" : "its upcoming matches";
+    if (!confirm(`Delete ${tournament.name} and ${what}? This cannot be undone.`)) return;
     run(async () => {
-      await request(`/admin/tournaments/${tournament._id}`, { method: "DELETE" });
+      await request(`/admin/tournaments/${tournament._id}`, {
+        method: "DELETE",
+        body: playedCount > 0 ? { confirmName: typedName } : undefined,
+      });
       router.push("/admin/tournaments");
     });
   }
@@ -74,8 +83,19 @@ export default function TournamentFinish({ data, reload }) {
       </section>
       <section className="rounded-card border border-live/40 bg-white p-5">
         <h2 className="font-bold">Delete tournament</h2>
-        <p className="mb-3 text-sm text-muted">Only works when no match has started. Its upcoming matches are deleted too.</p>
-        <button type="button" onClick={onDelete} disabled={busy} className={dangerButton}>
+        <p className="mb-3 text-sm text-muted">
+          {playedCount > 0
+            ? `Deletes all ${matches.length} matches with their points tables, player kills and kill feeds. Teams and players stay. This cannot be undone.`
+            : "Its upcoming matches are deleted too. Teams and players stay."}
+        </p>
+        {playedCount > 0 && (
+          <div className="mb-3 max-w-sm">
+            <FormField label={`Type "${tournament.name}" to delete it`}>
+              <input value={typedName} onChange={(e) => setTypedName(e.target.value)} autoComplete="off" className={inputClass} />
+            </FormField>
+          </div>
+        )}
+        <button type="button" onClick={onDelete} disabled={busy || !canDelete} className={dangerButton}>
           Delete tournament
         </button>
       </section>

@@ -1,15 +1,29 @@
 import mongoose from "mongoose";
-import { Match, MatchTeamStat, News, Player, Team, Tournament, Video } from "../../models/index.js";
+import {
+  KillEvent,
+  Match,
+  MatchPlayerStat,
+  MatchTeamStat,
+  News,
+  Player,
+  StatusEvent,
+  Team,
+  Tournament,
+  Video,
+} from "../../models/index.js";
+import { announceMatchChange } from "../../realtime/matchEvents.js";
 import { HttpError, notFound } from "../../utils/http.js";
 import { groupBy } from "../../utils/groupBy.js";
 import { findGameByCode } from "../gameService.js";
 import { getStandings } from "../tournamentService.js";
 import {
+  deleteProblem,
   pointsTableChange,
   stageChanges,
   stageTeamIds,
   teamRemovalBlock,
   withChampionAchievement,
+  withoutChampionAchievement,
 } from "./tournamentRules.js";
 
 // Creating and editing tournaments (series) from the admin panel.
@@ -211,17 +225,35 @@ export async function completeTournament(tournamentId, championTeamId) {
   return findTournament(tournamentId);
 }
 
-// Only a tournament with no started match can go; its upcoming matches go with it.
-export async function deleteTournament(tournamentId) {
-  const tournament = await findTournament(tournamentId);
-  if (await Match.exists({ tournamentId, status: STARTED })) {
-    throw conflict(`${tournament.name} has played matches, so it cannot be deleted`);
-  }
+// Deletes the series with its matches, results, player stats and kill feeds. Teams and players stay.
+// Once a match has started, the admin must also send the tournament's name (confirmName).
+export async function deleteTournament(tournamentId, { confirmName } = {}) {
+  const tournament = await Tournament.findById(tournamentId).populate("gameId", "code").lean();
+  if (!tournament) throw notFound("Tournament");
+  const matches = await Match.find({ tournamentId }).select("status").lean();
+  const started = matches.some((match) => match.status !== "upcoming");
+  const error = deleteProblem({ name: tournament.name, started, confirmName });
+  if (error) throw conflict(error);
+
+  const ofMatches = { matchId: { $in: matches.map((match) => match._id) } };
   await mongoose.connection.transaction(async (session) => {
+    for (const Model of [KillEvent, StatusEvent, MatchPlayerStat, MatchTeamStat]) {
+      await Model.deleteMany(ofMatches, { session });
+    }
     await Match.deleteMany({ tournamentId }, { session });
     await Video.updateMany({ tournamentId }, { tournamentId: null }, { session });
     await News.updateMany({ tournamentId }, { tournamentId: null }, { session });
+    if (tournament.championTeamId) {
+      const champion = await Team.findById(tournament.championTeamId).session(session).lean();
+      const achievements = withoutChampionAchievement(champion?.achievements, { event: tournament.name });
+      await Team.updateOne({ _id: tournament.championTeamId }, { achievements }, { session });
+    }
     await Tournament.deleteOne({ _id: tournamentId }, { session });
   });
+
+  // Viewers who have one of its live matches open get the news.
+  for (const match of matches.filter((m) => m.status === "live")) {
+    announceMatchChange({ matchId: match._id, gameCode: tournament.gameId.code, status: "deleted" });
+  }
   return { deleted: true };
 }

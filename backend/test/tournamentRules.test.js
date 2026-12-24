@@ -4,6 +4,7 @@ import {
   buildSchedule,
   checkStartable,
   dayProblem,
+  deleteProblem,
   numberClashes,
   pointsTableChange,
   resolveMatchTeamIds,
@@ -11,6 +12,7 @@ import {
   stageTeamIds,
   teamRemovalBlock,
   withChampionAchievement,
+  withoutChampionAchievement,
 } from "../src/services/manage/tournamentRules.js";
 
 test("match teams come from match, else stage, else tournament", () => {
@@ -150,4 +152,23 @@ test("champion achievement is added once", () => {
   const once = withChampionAchievement([], { event: "Campus Cup", date });
   assert.deepEqual(once, [{ place: "Champion", event: "Campus Cup", date }]);
   assert.equal(withChampionAchievement(once, { event: "Campus Cup", date }).length, 1);
+});
+
+test("a played tournament is deleted only when its name is typed", () => {
+  const ask = (started, confirmName) => deleteProblem({ name: "Campus Cup", started, confirmName });
+  assert.equal(ask(false), null);
+  assert.equal(ask(true, " Campus Cup "), null);
+  const refused = "Campus Cup has played matches. Type its name to delete it with all its results.";
+  assert.equal(ask(true), refused);
+  assert.equal(ask(true, "campus"), refused);
+});
+
+test("a deleted tournament's title leaves the champion, other achievements stay", () => {
+  const list = [
+    { place: "Champion", event: "Campus Cup" },
+    { place: "2nd", event: "Campus Cup" },
+    { place: "Champion", event: "Pro Series" },
+  ];
+  assert.deepEqual(withoutChampionAchievement(list, { event: "Campus Cup" }), list.slice(1));
+  assert.deepEqual(withoutChampionAchievement(undefined, { event: "Campus Cup" }), []);
 });

@@ -132,8 +132,14 @@ export function createManageRouter() {
     res.json(await completeTournament(tournamentId, championTeamId));
   });
 
+  // { confirmName }: the tournament's name, needed once one of its matches has started.
   router.delete("/tournaments/:id", async (req, res) => {
-    res.json(await deleteTournament(parseId(req.params.id)));
+    const tournamentId = parseId(req.params.id);
+    const { confirmName } = req.body ?? {};
+    if (confirmName !== undefined && typeof confirmName !== "string") {
+      throw new HttpError(400, "confirmName must be text");
+    }
+    res.json(await deleteTournament(tournamentId, { confirmName }));
   });
 
   // Matches: schedule many at once; edit or delete one until it starts.
