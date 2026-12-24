@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import LiveBadge from "@/components/ui/LiveBadge";
 import { SkeletonBox } from "@/components/ui/Skeleton";
@@ -7,19 +8,22 @@ import { formatDateRange, formatDay } from "@/lib/format";
 
 // A tournament card, used on the Tournaments page and the Archive page.
 // liveMatch (optional): the tournament's live match, shown in red.
+// A completed tournament can also have a photo of its champion (set in the admin panel).
 export default function TournamentCard({ tournament: t, liveMatch, game }) {
+  const hasChampion = t.status === "completed" && t.champion;
   return (
     <Link
       href={`/${game.slug}/tournaments/${t._id}`}
-      className="flex flex-col rounded-card border border-line bg-white px-5 py-4 text-ink hover:border-brand"
+      className="@container relative isolate flex flex-col overflow-hidden rounded-card border border-line bg-white px-5 py-4 text-ink hover:border-brand"
     >
+      {hasChampion && t.championPhoto && <ChampionPhoto src={t.championPhoto} />}
       <span className="text-xs text-muted">{formatDateRange(t.startDate, t.endDate)}</span>
       <span className="mt-1 text-lg font-bold">{t.name}</span>
       <span className="mt-1 text-[13px] text-muted">
         {t.teamCount} teams · {t.stages.length} {t.stages.length === 1 ? "stage" : "stages"}
         {t.prizePool && ` · ${t.prizePool}`}
       </span>
-      {t.status === "completed" && t.champion ? (
+      {hasChampion ? (
         <ChampionNote team={t.champion} />
       ) : (
         <span className="mt-3 flex min-h-7 items-center gap-2 border-t border-line-soft pt-3 text-[13px] font-semibold">
@@ -27,6 +31,16 @@ export default function TournamentCard({ tournament: t, liveMatch, game }) {
         </span>
       )}
     </Link>
+  );
+}
+
+// Wide card: in the empty top right corner. Narrow card: across the top, above the dates.
+// Decorative: the champion is named in the box below.
+function ChampionPhoto({ src }) {
+  return (
+    <span className="relative -z-10 -mx-5 -mt-4 mb-1 block aspect-[16/7] @sm:absolute @sm:top-0 @sm:right-0 @sm:m-0 @sm:h-[108px] @sm:w-[53%]">
+      <Image src={src} alt="" fill unoptimized className="fade-edges object-cover object-top" />
+    </span>
   );
 }
 

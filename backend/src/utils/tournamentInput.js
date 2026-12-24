@@ -1,5 +1,5 @@
 import { HttpError, parseId, parseInteger } from "./http.js";
-import { optionalText, pick, requiredDate, requiredText } from "./manageInput.js";
+import { link, optionalText, pick, requiredDate, requiredText } from "./manageInput.js";
 
 // Checks the admin's tournament and match-schedule forms before any database call.
 
@@ -33,7 +33,7 @@ function stages(value) {
   }));
 }
 
-// { name, startDate, endDate, prizePool?, pointsTable, stages: [{ _id?, name, days?: [{ _id?, name }] }] }
+// { name, startDate, endDate, prizePool?, championPhoto?, pointsTable, stages: [{ _id?, name, days?: [{ _id?, name }] }] }
 export function parseTournamentInput(body, { partial }) {
   const input = pick(
     body,
@@ -42,6 +42,7 @@ export function parseTournamentInput(body, { partial }) {
       startDate: requiredDate,
       endDate: requiredDate,
       prizePool: (v, f) => optionalText(v, f, 40),
+      championPhoto: link,
       pointsTable,
       stages,
     },

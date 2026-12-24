@@ -37,6 +37,7 @@ export async function listTournaments({ gameId, status }) {
     stages: byOrder(t.stages).map(stageInfo),
     teamCount: t.teamIds.length,
     champion: t.championTeamId,
+    championPhoto: t.championPhoto ?? "",
   }));
 }
 

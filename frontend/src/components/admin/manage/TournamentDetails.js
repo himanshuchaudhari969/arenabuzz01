@@ -5,7 +5,7 @@ import { useAdminApi } from "@/lib/adminSession";
 import FormField, { FormError, dateInputValue, inputClass, primaryButton } from "./FormField";
 import { StageRows, parsePoints, stageRow, stagesForApi } from "./tournamentFields";
 
-// Details section: name, dates, prize pool, points table (locked after a match starts), stages.
+// Details section: name, dates, prize pool, champion photo, points table (locked after a match starts), stages.
 export default function TournamentDetails({ data, reload }) {
   const { request } = useAdminApi();
   const { tournament, pointsTableLocked } = data;
@@ -22,6 +22,7 @@ export default function TournamentDetails({ data, reload }) {
       startDate: form.get("startDate"),
       endDate: form.get("endDate"),
       prizePool: form.get("prizePool"),
+      championPhoto: form.get("championPhoto"),
       stages: stagesForApi(stages),
     };
     if (!pointsTableLocked) body.pointsTable = parsePoints(form.get("pointsTable"));
@@ -54,6 +55,14 @@ export default function TournamentDetails({ data, reload }) {
         <FormField label="End date">
           <input name="endDate" type="date" required defaultValue={dateInputValue(tournament.endDate)} className={inputClass} />
         </FormField>
+        <div className="sm:col-span-2">
+          <FormField
+            label="Champion photo"
+            hint="Optional. https://… or /images/…. A wide photo of the winning team (about 1200 × 525), shown on the tournament's card once it is completed."
+          >
+            <input name="championPhoto" defaultValue={tournament.championPhoto ?? ""} className={inputClass} />
+          </FormField>
+        </div>
         <div className="sm:col-span-2">
           <FormField
             label="Position points"

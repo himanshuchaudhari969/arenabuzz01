@@ -75,3 +75,10 @@ test("stage days are optional and checked", () => {
   rejects(() => withDays([{ name: "" }]), "day name is required");
   rejects(() => withDays("Day 1"), "days must be a list of at most 14 days");
 });
+
+test("the champion photo is an optional link", () => {
+  const photo = (championPhoto) => parseTournamentInput({ championPhoto }, { partial: true }).championPhoto;
+  assert.equal(photo(" /images/champions/pmgc-2026.webp "), "/images/champions/pmgc-2026.webp");
+  assert.equal(photo(""), "");
+  rejects(() => photo("pmgc.webp"), "championPhoto must start with http://, https:// or /");
+});

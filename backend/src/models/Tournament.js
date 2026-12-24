@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { optionalRef, requiredRef } from "./fields.js";
+import { optionalRef, requiredRef, webUrl } from "./fields.js";
 
 // A part of a stage, e.g. "Day 1" of the Grand Finals. Matches point to it through dayId.
 // Points still add up over the whole stage; a day only groups matches.
@@ -33,6 +33,7 @@ const tournamentSchema = new mongoose.Schema(
     stages: [stageSchema],
     teamIds: [requiredRef("Team")],
     championTeamId: optionalRef("Team"),
+    championPhoto: webUrl, // wide photo of the winning team, for the tournament's card
     // Position points by placement: index 0 = 1st place. Missing places get 0.
     pointsTable: {
       type: [{ type: Number, min: 0 }],
