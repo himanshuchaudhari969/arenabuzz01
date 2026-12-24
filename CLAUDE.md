@@ -46,6 +46,7 @@ Secrets go in `.env` files, never committed. Add `.env.example` files with place
 - Match strip cards for the selected game: LIVE / upcoming / result.
   - LIVE card → Live match page. Result card → Match result page. Upcoming card → Schedule.
 - Featured live match: top 5 teams of **this match only**.
+- No live match and no ongoing tournament → the latest champion (trophy, team, photo) in its place.
 - Sidebar: overall standings (top 8) and top fraggers.
 
 ### Live match page

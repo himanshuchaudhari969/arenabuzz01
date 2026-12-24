@@ -11,6 +11,7 @@ import MatchCard from "@/components/match/MatchCard";
 import LiveUpdates from "@/components/match/LiveUpdates";
 import StandingsMini from "@/components/standings/StandingsMini";
 import TopFraggers from "@/components/standings/TopFraggers";
+import ChampionBanner from "@/components/tournament/ChampionBanner";
 import { SkeletonBox } from "@/components/ui/Skeleton";
 import { apiGet } from "@/lib/api";
 import { gameOrNotFound } from "@/lib/data";
@@ -69,22 +70,35 @@ async function HomeContent({ game }) {
           {featured ? (
             <FeaturedLive matchId={featured._id} game={game} />
           ) : (
-            <section className="rounded-card border border-line bg-white px-6 py-5">
-              <h1 className="text-xl font-bold">No live {game.name} match right now</h1>
-              <p className="mt-1 text-muted">
-                See the{" "}
-                <Link href={`/${game.slug}/schedule`} className="font-semibold text-brand">
-                  schedule
-                </Link>{" "}
-                for the next match.
-              </p>
-            </section>
+            <NoLiveMatch game={game} />
           )}
         </div>
         <aside className="flex flex-[1_1_300px] flex-col gap-5">
           {tournamentId && <Sidebar tournamentId={tournamentId} game={game} />}
         </aside>
       </div>
+    </>
+  );
+}
+
+// Between tournaments: the latest champion. During a tournament (a break between matches) only the note.
+async function NoLiveMatch({ game }) {
+  const { tournaments } = await apiGet(`/tournaments?game=${game.code}`);
+  const isOngoing = tournaments.some((t) => t.status === "ongoing");
+  const latest = isOngoing ? null : tournaments.find((t) => t.status === "completed" && t.champion);
+  return (
+    <>
+      {latest && <ChampionBanner tournament={latest} game={game} />}
+      <section className="rounded-card border border-line bg-white px-6 py-5">
+        <h1 className="text-xl font-bold">No live {game.name} match right now</h1>
+        <p className="mt-1 text-muted">
+          See the{" "}
+          <Link href={`/${game.slug}/schedule`} className="font-semibold text-brand">
+            schedule
+          </Link>{" "}
+          for the next match.
+        </p>
+      </section>
     </>
   );
 }
