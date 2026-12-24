@@ -5,7 +5,8 @@ import { formatDateRange } from "@/lib/format";
 import Trophy from "./Trophy";
 
 // Home page, while no match is live: the champion of the latest completed tournament.
-// The photo is optional (admin panel → tournament Details). Wide: on the right; narrow: on top.
+// The photo is optional (admin panel → tournament Details). Wide: on the right, never cropped, so every
+// player stays in view; narrow: on top.
 export default function ChampionBanner({ tournament: t, game }) {
   return (
     <Link
@@ -14,7 +15,7 @@ export default function ChampionBanner({ tournament: t, game }) {
     >
       <span className="relative isolate flex flex-col @xl:min-h-60 @xl:justify-center">
         {t.championPhoto && (
-          <span className="relative -z-10 block aspect-[16/7] @xl:absolute @xl:inset-y-0 @xl:right-0 @xl:aspect-auto @xl:w-[58%]">
+          <span className="relative -z-10 block aspect-[16/7] @xl:absolute @xl:top-1/2 @xl:right-0 @xl:w-[56%] @xl:-translate-y-1/2">
             <Image src={t.championPhoto} alt="" fill unoptimized className="fade-edges object-cover object-top" />
           </span>
         )}
