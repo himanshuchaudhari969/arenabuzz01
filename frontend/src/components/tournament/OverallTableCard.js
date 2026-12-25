@@ -54,15 +54,15 @@ export default function OverallTableCard({ standings, game, champion, liveHref }
             <tr className="text-left text-xs text-muted">
               <th className="w-8 py-2.5 font-semibold">#</th>
               <th className="font-semibold">Team</th>
-              <th className="text-right font-semibold">Matches</th>
-              <th className="text-right font-semibold">
+              <th className="pl-5 text-right font-semibold">Matches</th>
+              <th className="pl-5 text-right font-semibold">
                 <WinnerBadge game={game} className="h-5 w-5" />
                 <span className="sr-only"> {game.winner.plural}</span>
               </th>
-              <th className="text-right font-semibold">Finish</th>
-              <th className="text-right font-semibold">Position</th>
-              <th className="text-right font-semibold">Total</th>
-              <th className="pl-6 font-semibold">Last 5</th>
+              <th className="pl-5 text-right font-semibold">Finish</th>
+              <th className="pl-5 text-right font-semibold">Position</th>
+              <th className="pl-5 text-right font-semibold">Total</th>
+              <th className="pl-7 font-semibold">Last 5</th>
             </tr>
           </thead>
           <tbody>
@@ -76,22 +76,25 @@ export default function OverallTableCard({ standings, game, champion, liveHref }
                   >
                     <TeamFlag team={row.team} />
                     <TeamLogo team={row.team} size={28} className="bg-ink" />
-                    {row.team.name}
-                    {row.team._id === championId && (
-                      <span className="text-[13px] font-extrabold text-champion">Champion</span>
-                    )}
-                    {championRush && row.rushReached && !row.rushChampion && (
-                      <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-bold text-brand">
-                        Reached {championRush}
-                      </span>
-                    )}
+                    {/* The badge goes under the name when the table is narrow. */}
+                    <span className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+                      {row.team.name}
+                      {row.team._id === championId && (
+                        <span className="text-[13px] font-extrabold text-champion">Champion</span>
+                      )}
+                      {championRush && row.rushReached && !row.rushChampion && (
+                        <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-bold whitespace-nowrap text-brand">
+                          Reached {championRush}
+                        </span>
+                      )}
+                    </span>
                   </Link>
                 </td>
-                <td className="text-right">{row.matches}</td>
-                <td className="text-right">{row.wins}</td>
-                <td className="text-right">{row.finishPts}</td>
-                <td className="text-right">{row.positionPts}</td>
-                <td className="text-right font-extrabold">
+                <td className="pl-5 text-right">{row.matches}</td>
+                <td className="pl-5 text-right">{row.wins}</td>
+                <td className="pl-5 text-right">{row.finishPts}</td>
+                <td className="pl-5 text-right">{row.positionPts}</td>
+                <td className="pl-5 text-right font-extrabold whitespace-nowrap">
                   {row.penaltyPts > 0 && (
                     <span className="mr-1.5 text-xs font-bold text-live" title="Penalty from the organizer">
                       −{row.penaltyPts}
@@ -100,7 +103,7 @@ export default function OverallTableCard({ standings, game, champion, liveHref }
                   {row.totalPts}
                   {row.livePts > 0 && <span className="ml-1 text-xs font-bold text-live">+{row.livePts}</span>}
                 </td>
-                <td className="pl-6">
+                <td className="pl-7">
                   <LastFive placements={row.lastFive} />
                 </td>
               </tr>
