@@ -55,3 +55,38 @@ body {
     linear-gradient(to bottom, transparent, #000 13%, #000 78%, transparent);
   mask-composite: intersect;
 }
+
+/* Shiny gold text for a light card, 20px bold or larger (contrast): gold letters with a bright shine that runs across them. */
+@utility gold-shine {
+  color: transparent;
+  background: linear-gradient(
+      100deg,
+      var(--color-champion) 42%,
+      var(--color-gold) 48%,
+      var(--color-gold-light) 50%,
+      var(--color-gold) 52%,
+      var(--color-champion) 58%
+    )
+    100% 0 / 300% 100%;
+  background-clip: text;
+  animation: gold-shine 3.5s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+  @media (forced-colors: active) {
+    color: CanvasText;
+    background: none;
+  }
+}
+
+/* The shine crosses the text, then rests for a moment. */
+@keyframes gold-shine {
+  0% {
+    background-position: 100% 0;
+  }
+  65%,
+  100% {
+    background-position: 0 0;
+  }
+}

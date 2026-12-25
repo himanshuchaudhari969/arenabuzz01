@@ -20,7 +20,10 @@ export default function TournamentCard({ tournament: t, liveMatch, game }) {
     >
       {hasChampion && t.championPhoto && <ChampionPhoto src={t.championPhoto} type={t.championPhotoType} />}
       <span className="text-xs text-muted">{formatDateRange(t.startDate, t.endDate)}</span>
-      <span className="mt-1 text-lg font-bold">{t.name}</span>
+      {/* The next tournaments stand out: their names shine in gold. */}
+      <span className={`mt-1 self-start ${t.status === "upcoming" ? "gold-shine text-xl font-extrabold" : "text-lg font-bold"}`}>
+        {t.name}
+      </span>
       <span className="mt-1 text-[13px] text-muted">
         {teamCountLabel(t.teamCount)} · {t.stages.length} {t.stages.length === 1 ? "stage" : "stages"}
         {t.prizePool && ` · ${t.prizePool}`}
