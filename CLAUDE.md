@@ -72,6 +72,7 @@ All matches of a tournament stage added together: Matches, Wins (medal icon), Fi
 ### Other pages
 - **Schedule:** Upcoming / Results toggle. Results list finished matches with winner and MVP, linking to Match result.
 - **Tournaments:** Ongoing / Upcoming / Completed cards.
+- **Squads:** one row per team. Players are hidden until the team's "Players" button is clicked (owner's choice).
 - **Squads → Team profile:** roster, recent matches (link to results), achievements.
 - **Players → Player profile:** biodata (IGN, real name, DOB, hometown, role, device, pro debut, team), esports career (teams played for), tournament history.
 - **News, Videos:** card grids.
