@@ -54,7 +54,7 @@ function PosterBanner({ tournament: t, game }) {
         <span className="absolute inset-0 -z-10 block @xl:left-auto @xl:w-[52%]">
           <Image src={t.championPhoto} alt="" fill unoptimized className="object-cover object-top" />
           {/* Dark behind the words, so they can always be read. */}
-          <span className="absolute inset-0 block bg-linear-to-t from-ink from-12% via-ink/75 via-28% to-transparent to-44% @md:from-10% @md:via-20% @md:to-33% @xl:bg-linear-to-r @xl:from-0% @xl:via-ink/25 @xl:via-14% @xl:to-30%" />
+          <span className="absolute inset-0 block bg-linear-to-t from-ink from-12% via-ink/75 via-28% to-transparent to-44% @md:from-10% @md:via-27% @md:to-39% @xl:bg-linear-to-r @xl:from-0% @xl:via-ink/25 @xl:via-14% @xl:to-30%" />
         </span>
         <span className="flex items-center gap-3.5 px-4 pb-4 @md:gap-4 @md:px-6 @md:pb-5 @xl:w-[48%] @xl:py-6">
           <Trophy onDark className="h-16 w-16 @xl:h-20 @xl:w-20" />
