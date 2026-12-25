@@ -19,7 +19,7 @@ export default function TournamentCard({ tournament: t, liveMatch, game }) {
       className={`@container relative isolate flex flex-col overflow-hidden rounded-card border border-line bg-white px-5 py-4 text-ink hover:border-brand ${hasPoster ? "self-start" : ""}`}
     >
       {hasChampion && t.championPhoto && <ChampionPhoto src={t.championPhoto} type={t.championPhotoType} />}
-      <span className="text-xs text-muted">{formatDateRange(t.startDate, t.endDate)}</span>
+      <span className="text-[13px] font-bold">{formatDateRange(t.startDate, t.endDate)}</span>
       {/* The next tournaments stand out: their names shine in gold. */}
       <span className={`mt-1 self-start ${t.status === "upcoming" ? "gold-shine text-xl font-extrabold" : "text-lg font-bold"}`}>
         {t.name}
@@ -89,7 +89,7 @@ function CardNote({ tournament: t, liveMatch }) {
       </span>
     );
   }
-  if (t.status === "upcoming") return <span className="text-muted">Starts {formatDay(t.startDate)}</span>;
+  if (t.status === "upcoming") return <span className="font-bold">Starts {formatDay(t.startDate)}</span>;
   return <span className="text-brand">Overall table →</span>;
 }
 
