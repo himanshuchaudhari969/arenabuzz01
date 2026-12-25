@@ -63,7 +63,7 @@ export default function TournamentForm() {
         </FormField>
         <div className="sm:col-span-2">
           <FormField label="Position points" hint="Points for 1st, 2nd, 3rd … place, separated by commas. Places not listed get 0.">
-            <input name="pointsTable" defaultValue={DEFAULT_POINTS} required className={inputClass} />
+            <input key={game} name="pointsTable" defaultValue={DEFAULT_POINTS[game]} required className={inputClass} />
           </FormField>
         </div>
       </section>

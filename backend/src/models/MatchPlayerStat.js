@@ -15,7 +15,8 @@ const matchPlayerStatSchema = new mongoose.Schema(
     // Still in the game: alive or knocked.
     alive: { type: Boolean, default: true },
     status: { type: String, enum: ["alive", "knocked", "down", "out"], default: "alive" },
-    recalled: { type: Boolean, default: false }, // used their one recall
+    recalls: count, // times brought back after dying (BGMI: at most 1, Free Fire: no limit)
+    recalled: { type: Boolean, default: false }, // recalls > 0
     source,
   },
   { timestamps: true },

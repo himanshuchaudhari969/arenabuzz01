@@ -157,7 +157,7 @@ async function FeaturedLive({ matchId, game }) {
                   </span>
                 </td>
                 <td>
-                  <AliveBars players={row.players} />
+                  <AliveBars players={row.players} gameCode={game.code} />
                 </td>
                 <td className="text-right">{row.finishPts}</td>
                 <td className="text-right">{row.positionPts}</td>
@@ -166,7 +166,7 @@ async function FeaturedLive({ matchId, game }) {
             ))}
           </tbody>
         </table>
-        <AliveLegend recallEnabled={match.recallEnabled} />
+        <AliveLegend gameCode={game.code} recallEnabled={match.recallEnabled} />
         <Link
           href={`/${game.slug}/matches/${match._id}`}
           className="mt-3 inline-block text-sm font-semibold text-brand hover:text-brand-dark"

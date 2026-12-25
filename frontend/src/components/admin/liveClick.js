@@ -2,6 +2,9 @@
 //   mode: "kill" (killer, then victim), "knock" (knocker, then victim; a knocked player = revive)
 //         or "recall" (a dark grey player comes back)
 //   selection: null, the first player clicked { playerId, teamId }, or { zone: true }
+//   oneClickRevive: Free Fire, where players get back up all the time: a red (knocked) player
+//     clicked first gets up at once, by a teammate or their own self-revive injection
+//   oneClickRecall: the same for a dark grey player, who comes back with no recall mode
 //   status: the clicked player's state: alive, knocked, down or out
 // Returns { type: "select" | "clear" | "kill" | "knock" | "revive" | "recall" | "error", ... }
 
@@ -9,10 +12,12 @@ const IN_GAME = new Set(["alive", "knocked"]);
 const error = (message) => ({ type: "error", message });
 const ELIMINATED = "This player is eliminated";
 
-export function decideClick({ mode, selection, status, playerId, teamId }) {
+export function decideClick({ mode, selection, status, playerId, teamId, oneClickRevive = false, oneClickRecall = false }) {
   if (mode === "recall") {
-    return status === "down" ? { type: "recall", playerId } : error("Only a dark grey player can be recalled");
+    return status === "down" ? { type: "recall", playerId } : error("Only a dark grey player can come back");
   }
+  if (oneClickRevive && !selection && status === "knocked") return { type: "revive", playerId };
+  if (oneClickRecall && !selection && status === "down") return { type: "recall", playerId };
 
   if (selection?.zone) {
     return IN_GAME.has(status) ? { type: "kill", killerId: null, victimId: playerId } : error(ELIMINATED);

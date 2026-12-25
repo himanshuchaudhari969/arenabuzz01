@@ -13,6 +13,7 @@ import {
   statusOf,
   victimLife,
 } from "../src/services/liveRules.js";
+import { gameRules } from "../src/services/gameRules.js";
 import { setEnvValues } from "../src/scripts/envFile.js";
 
 // Players carry one of four states: alive, knocked, down (can be recalled), out.
@@ -33,6 +34,8 @@ test("statusOf reads old rows from the alive flag", () => {
   assert.equal(statusOf({ alive: true, status: "knocked" }), "knocked");
   assert.equal(victimLife({}), 1);
   assert.equal(victimLife({ recalled: true }), 2);
+  assert.equal(victimLife({ recalled: true, recalls: 0 }), 2);
+  assert.equal(victimLife({ recalled: true, recalls: 3 }), 4);
 });
 
 test("a kill needs a live victim and a live killer from another team", () => {
@@ -243,6 +246,72 @@ test("replay: knock, kill, recall and wipe give the four states", () => {
   assert.equal(by.b1.status, "down");
   assert.equal(by.b1.recalled, false);
   assert.equal(by.a1.kills, 1);
+});
+
+test("Free Fire: a player can come back any number of times while a teammate is alive", () => {
+  const { maxRecalls, recallByDefault, words } = gameRules("FREE_FIRE");
+  assert.equal(recallByDefault, true);
+  assert.equal(gameRules("BGMI").recallByDefault, false);
+  assert.equal(gameRules("BGMI").maxRecalls, 1);
+
+  const playerStats = [player("a1", "A"), player("b1", "B"), player("b2", "B")];
+  const teamStats = [team("A"), team("B")];
+  const kills = [1, 3, 5].map((seq) => ({ killerId: "a1", victimId: "b1", seq }));
+  const revives = [2, 4].map((seq) => ({ type: "recall", playerId: "b1", seq }));
+  const run = (events, limit = maxRecalls) => {
+    const { players } = rebuildMatchStats({
+      events, statusEvents: revives, playerStats, teamStats, pointsTable: [12], recallEnabled: true, maxRecalls: limit,
+    });
+    return Object.fromEntries(players.map((p) => [p._id.slice(2), p]));
+  };
+
+  let by = run(kills);
+  assert.equal(by.b1.status, "down"); // dead for the third time, can still come back
+  assert.equal(by.b1.recalls, 2);
+  assert.equal(by.b1.recalled, true);
+  assert.equal(victimLife(by.b1), 3);
+  assert.equal(by.a1.kills, 3); // every kill counts
+  assert.equal(run(kills, 1).b1.status, "out"); // the same match in BGMI
+
+  by = run([...kills, { killerId: "a1", victimId: "b2", seq: 6 }]);
+  assert.equal(by.b1.status, "out"); // the last teammate died: nobody can come back
+  assert.equal(by.b2.status, "out");
+
+  const stats = [player("b1", "B", "down"), player("b2", "B", "knocked")];
+  const revive = (recallEnabled) => checkRecall({ playerStats: stats, playerId: "b1", recallEnabled, words });
+  assert.equal(revive(true), "A teammate must be alive to revive");
+  assert.equal(revive(false), "Revive is off for this match");
+});
+
+test("Free Fire self revive: the last player, knocked, gets up alone and can revive teammates", () => {
+  const { maxRecalls } = gameRules("FREE_FIRE");
+  const playerStats = [player("a1", "A"), player("b1", "B"), player("b2", "B")];
+  const teamStats = [team("A"), team("B")];
+  const events = [{ killerId: "a1", victimId: "b1", seq: 1 }];
+  const knock = { type: "knock", byPlayerId: "a1", playerId: "b2", seq: 2 };
+  const selfRevive = { type: "revive", playerId: "b2", seq: 3 };
+  const run = (kills, statusEvents) =>
+    rebuildMatchStats({
+      events: kills, statusEvents, playerStats, teamStats, pointsTable: [12, 9], recallEnabled: true, maxRecalls,
+    }).players.map((p, index) => ({ ...p, playerId: playerStats[index].playerId }));
+  const statusById = (players) => Object.fromEntries(players.map((p) => [p.playerId, p.status]));
+
+  // Knocked, not finished: the team is still in the game and gets no placement yet.
+  let players = run(events, [knock]);
+  assert.deepEqual(statusById(players), { a1: "alive", b1: "down", b2: "knocked" });
+  assert.equal(checkPlacement({ teamStats, playerStats: players, teamId: "B", placement: 2 }), "This team still has players alive");
+  assert.equal(checkRevive({ playerStats: players, playerId: "b2" }), null);
+  assert.equal(checkRevive({ playerStats: players, playerId: "b1" }), "Only a knocked player can be revived"); // finished: a teammate only
+
+  // Up again: now b2 can bring b1 back.
+  players = run(events, [knock, selfRevive]);
+  assert.equal(statusById(players).b2, "alive");
+  assert.equal(checkRecall({ playerStats: players, playerId: "b1", recallEnabled: true }), null);
+
+  // Finished before using it: the team is wiped.
+  players = run([...events, { killerId: "a1", victimId: "b2", seq: 3 }], [knock]);
+  assert.deepEqual(statusById(players), { a1: "alive", b1: "out", b2: "out" });
+  assert.equal(checkPlacement({ teamStats, playerStats: players, teamId: "B", placement: 2 }), null);
 });
 
 test("setEnvValues replaces keys and keeps other lines", () => {

@@ -5,12 +5,13 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useState } from "react";
 import { useAdminApi } from "@/lib/adminSession";
 import { formatMatchTime, ordinal, stageLabel } from "@/lib/format";
-import { lineStatus } from "@/lib/playerStatus";
+import { lineStatus, recallWords } from "@/lib/playerStatus";
 import { decideClick, modeAfter } from "./liveClick";
 
 // One person runs a live match from this screen:
 // click the killer, then the victim. K = knock mode (knocker, then victim; a knocked player = revive),
 // R = recall mode (when Recall is on), Z = zone death, U or Ctrl+Z = undo, Esc = cancel.
+// Free Fire calls recall "Revive", and one click on a red or dark grey player is enough.
 
 export default function LiveControl() {
   const { id } = useParams();
@@ -35,6 +36,9 @@ export default function LiveControl() {
       cancelled = true;
     };
   }, [id, token, request]);
+
+  const isFreeFire = control?.match.game.code === "FREE_FIRE";
+  const words = recallWords(control?.match.game.code);
 
   // Sends one action. Every action returns the new match state.
   async function run(path, options, doneText) {
@@ -73,6 +77,8 @@ export default function LiveControl() {
       status: lineStatus(line),
       playerId: player._id,
       teamId: team._id,
+      oneClickRevive: isFreeFire,
+      oneClickRecall: isFreeFire && control.match.recallEnabled,
     });
     const post = (path, body, doneText) => {
       setSelection(null);
@@ -103,10 +109,10 @@ export default function LiveControl() {
         );
         break;
       case "revive":
-        post("/revives", { playerId: decision.playerId }, `${player.ign} revived`);
+        post("/revives", { playerId: decision.playerId }, `${player.ign} ${words.up}`);
         break;
       case "recall":
-        post("/recalls", { playerId: decision.playerId }, `${player.ign} recalled`);
+        post("/recalls", { playerId: decision.playerId }, `${player.ign} ${words.done}`);
         break;
       default:
         setNotice({ kind: "error", text: decision.message });
@@ -117,7 +123,7 @@ export default function LiveControl() {
     if (busy) return;
     const recallEnabled = !control.match.recallEnabled;
     if (!recallEnabled && mode === "recall") setMode("kill");
-    run("", { method: "PATCH", body: { recallEnabled } }, `Recall ${recallEnabled ? "on" : "off"}`);
+    run("", { method: "PATCH", body: { recallEnabled } }, `${words.name} ${recallEnabled ? "on" : "off"}`);
   }
 
   function place(team, placement) {
@@ -192,14 +198,17 @@ export default function LiveControl() {
   const teamsWithAlive = match.table.filter((row) => row.aliveCount > 0);
 
   let instruction = "Click the killer, then the victim.";
+  if (isFreeFire) {
+    instruction += ` Click a red${match.recallEnabled ? " or dark grey" : ""} player to revive them (self revive too).`;
+  }
   if (selection?.zone) {
     instruction = "Zone death or bleed-out: click the player who died (a knocked player's kill goes to the knocker). Esc to cancel.";
   }
-  else if (mode === "recall") instruction = "Recall: click a dark grey player. Esc to cancel.";
+  else if (mode === "recall") instruction = `${words.name}: click a dark grey player. Esc to cancel.`;
   else if (mode === "knock" && selection) {
     instruction = `Knocker: ${selection.ign}. Now click the knocked player. Esc to cancel.`;
   } else if (mode === "knock") {
-    instruction = "Knock: click the knocker, then the victim. Click a red (knocked) player to revive. Esc to cancel.";
+    instruction = "Knock: click the knocker, then the victim. Click a red (knocked) player when they get back up. Esc to cancel.";
   } else if (selection) instruction = `Killer: ${selection.ign}. Now click the victim. Esc to cancel.`;
 
   const modeButton = (active) =>
@@ -235,10 +244,10 @@ export default function LiveControl() {
             onClick={toggleRecall}
             disabled={busy}
             aria-pressed={match.recallEnabled}
-            title="Turn on for maps with a recall machine"
+            title={isFreeFire ? "Turn off when players can no longer be revived" : "Turn on for maps with a recall machine"}
             className={`${modeButton(match.recallEnabled)} disabled:opacity-60`}
           >
-            Recall: {match.recallEnabled ? "On" : "Off"}
+            {words.name}: {match.recallEnabled ? "On" : "Off"}
           </button>
           <button type="button" onClick={() => changeMode("knock")} aria-pressed={mode === "knock"} className={modeButton(mode === "knock")}>
             Knock (K)
@@ -250,7 +259,7 @@ export default function LiveControl() {
               aria-pressed={mode === "recall"}
               className={modeButton(mode === "recall")}
             >
-              Recall (R)
+              {words.name} (R)
             </button>
           )}
           <button
@@ -306,6 +315,8 @@ export default function LiveControl() {
               row={row}
               compact={compact}
               mode={mode}
+              words={words}
+              oneClickRecall={isFreeFire && match.recallEnabled}
               selection={selection}
               busy={busy}
               suggestedPlacement={unplaced}
@@ -329,9 +340,21 @@ const PLAYER_STYLE = {
   down: "border-down bg-down text-white",
   out: "border-line bg-page text-muted line-through",
 };
-const STATUS_TITLE = { alive: "alive", knocked: "knocked", down: "can be recalled", out: "eliminated" };
+const STATUS_TITLE = { alive: "alive", knocked: "knocked", out: "eliminated" };
 
-function TeamCard({ row, compact, mode, selection, busy, suggestedPlacement, isLastTeamAlive, onPlayerClick, onPlace }) {
+function TeamCard({
+  row,
+  compact,
+  mode,
+  words,
+  oneClickRecall,
+  selection,
+  busy,
+  suggestedPlacement,
+  isLastTeamAlive,
+  onPlayerClick,
+  onPlace,
+}) {
   const { team } = row;
   const isWiped = row.aliveCount === 0;
 
@@ -361,7 +384,7 @@ function TeamCard({ row, compact, mode, selection, busy, suggestedPlacement, isL
           const isSelected = selection?.playerId === line.player._id;
           const status = lineStatus(line);
           const style = isSelected ? "border-brand bg-brand text-white" : PLAYER_STYLE[status];
-          const canClick = status === "alive" || status === "knocked" || (status === "down" && mode === "recall");
+          const canClick = status === "alive" || status === "knocked" || (status === "down" && (mode === "recall" || (oneClickRecall && !selection)));
           return (
             <button
               key={line.player._id}
@@ -369,7 +392,7 @@ function TeamCard({ row, compact, mode, selection, busy, suggestedPlacement, isL
               disabled={!canClick || busy}
               aria-pressed={isSelected}
               onClick={() => onPlayerClick(line, team)}
-              title={`${line.player.ign} · ${line.kills} kills · ${STATUS_TITLE[status]}`}
+              title={`${line.player.ign} · ${line.kills} kills · ${STATUS_TITLE[status] ?? `can be ${words.done}`}`}
               className={`flex items-center justify-between gap-1 rounded-lg border text-left ${
                 compact ? "min-h-9 px-1 text-xs" : "min-h-11 px-2 text-sm"
               } ${style}`}

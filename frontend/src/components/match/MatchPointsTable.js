@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Fragment, useState } from "react";
 import { ordinal } from "@/lib/format";
-import { STATUS_BADGE, lineStatus } from "@/lib/playerStatus";
+import { lineStatus, statusBadge } from "@/lib/playerStatus";
 import AliveBars from "./AliveBars";
 import AliveLegend from "./AliveLegend";
 import TeamFlag from "@/components/ui/TeamFlag";
@@ -75,7 +75,7 @@ export default function MatchPointsTable({ rows, game, isLive, limit, recallEnab
                   </td>
                   <td className="pl-2 sm:pl-0">
                     {isLive ? (
-                      <AliveBars players={row.players} />
+                      <AliveBars players={row.players} gameCode={game.code} />
                     ) : (
                       <span className="text-ink-soft">{row.placement ? ordinal(row.placement) : "—"}</span>
                     )}
@@ -97,7 +97,7 @@ export default function MatchPointsTable({ rows, game, isLive, limit, recallEnab
           })}
         </tbody>
       </table>
-      {isLive && <AliveLegend recallEnabled={recallEnabled} />}
+      {isLive && <AliveLegend gameCode={game.code} recallEnabled={recallEnabled} />}
     </div>
   );
 }
@@ -125,7 +125,7 @@ function PlayerCards({ players, game, isLive }) {
             <span className="font-bold">{line.player.ign}</span>
             {isLive && (
               <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${BADGE_STYLE[lineStatus(line)]}`}>
-                {STATUS_BADGE[lineStatus(line)]}
+                {statusBadge(lineStatus(line), game.code)}
               </span>
             )}
           </div>

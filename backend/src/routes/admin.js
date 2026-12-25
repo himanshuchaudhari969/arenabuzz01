@@ -123,7 +123,7 @@ export function createAdminRouter(admin) {
     res.json(await recordRevive(matchId, { playerId }, parseSource(body.source)));
   });
 
-  // { playerId, source? }: a down player is brought back by the recall machine.
+  // { playerId, source? }: a down player is brought back (BGMI recall, Free Fire revive).
   router.post("/matches/:id/recalls", async (req, res) => {
     const matchId = parseId(req.params.id);
     const body = req.body ?? {};

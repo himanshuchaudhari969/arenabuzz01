@@ -1,4 +1,4 @@
-import { barStatuses } from "@/lib/playerStatus";
+import { barStatuses, recallWords } from "@/lib/playerStatus";
 
 // One upright bar per player, like a broadcast overlay.
 // Green = alive, red = knocked, dark grey = can be recalled, light grey = eliminated.
@@ -9,14 +9,18 @@ export const BAR_COLOR = {
   out: "bg-field-line",
 };
 
-const SPOKEN = { alive: "alive", knocked: "knocked", down: "can be recalled", out: "eliminated" };
-
-export default function AliveBars({ players }) {
+export default function AliveBars({ players, gameCode }) {
   const statuses = barStatuses(players);
-  const label = Object.keys(SPOKEN)
+  const spoken = {
+    alive: "alive",
+    knocked: "knocked",
+    down: `can be ${recallWords(gameCode).done}`,
+    out: "eliminated",
+  };
+  const label = Object.keys(spoken)
     .map((status) => [status, statuses.filter((s) => s === status).length])
     .filter(([, count]) => count > 0)
-    .map(([status, count]) => `${count} ${SPOKEN[status]}`)
+    .map(([status, count]) => `${count} ${spoken[status]}`)
     .join(", ");
 
   return (

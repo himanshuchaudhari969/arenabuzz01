@@ -2,7 +2,10 @@ import { inputClass, secondaryButton } from "./FormField";
 
 // Pieces shared by the new-tournament form and the tournament's Details section.
 
-export const DEFAULT_POINTS = "10, 6, 5, 4, 3, 2, 1, 1";
+export const DEFAULT_POINTS = {
+  BGMI: "10, 6, 5, 4, 3, 2, 1, 1",
+  FREE_FIRE: "12, 9, 8, 7, 6, 5, 4, 3, 2, 1",
+};
 export const DEFAULT_STAGES = ["League Stage", "Semi Finals", "Grand Finals"];
 
 let nextKey = 0;

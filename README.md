@@ -224,7 +224,7 @@ All routes start with `/api`. `game` is `BGMI` or `FREE_FIRE`.
 | `POST /admin/login` | Admin token (all other `/admin` routes need it) |
 | `POST /admin/matches/:id/start` · `/kills` · `/placements` · `/undo` · `/finish` | Live match control |
 | `POST /admin/matches/:id/knocks` · `/revives` · `/recalls` | Knock (knocker → victim), revive, recall |
-| `PATCH /admin/matches/:id` | Zone phase, or Recall on/off (`recallEnabled`) |
+| `PATCH /admin/matches/:id` | Zone phase, or Recall on/off (`recallEnabled`; Free Fire: Revive, on by default and unlimited) |
 | `PUT /admin/matches/:id/player-stats` | Damage and knocks after the match |
 | `POST /admin/teams` · `PATCH` / `DELETE /admin/teams/:id` | Add (with a quick squad), edit, delete a team |
 | `POST /admin/teams/:id/archive` · `/restore` | Archive (releases its players) or restore a team |

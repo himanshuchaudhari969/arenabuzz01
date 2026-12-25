@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import {
+  Game,
   KillEvent,
   Match,
   MatchPlayerStat,
@@ -23,6 +24,7 @@ import {
   rebuildMatchStats,
   victimLife,
 } from "./liveRules.js";
+import { gameRules } from "./gameRules.js";
 import { checkFinalResult, finalResultRows } from "./finalResult.js";
 import { findMatch, getKillFeed, getMatch } from "./matchService.js";
 import { pickMvp } from "./matchTable.js";
@@ -56,6 +58,12 @@ async function afterChange(matchId) {
 const secondsSinceStart = (match) =>
   Math.max(0, Math.floor((Date.now() - match.startTime.getTime()) / 1000));
 
+// The live rules of the game this match belongs to (recall limit, words for messages).
+async function rulesOfMatch(match) {
+  const tournament = await Tournament.findById(match.tournamentId).select("gameId").populate("gameId", "code").lean();
+  return gameRules(tournament?.gameId?.code);
+}
+
 async function findLiveMatch(matchId) {
   const match = await findMatch(matchId);
   if (match.status !== "live") throw conflict("This match is not live");
@@ -82,7 +90,7 @@ async function rebuildMatch(match, source) {
     StatusEvent.find({ matchId }).lean(),
     MatchPlayerStat.find({ matchId }).lean(),
     MatchTeamStat.find({ matchId }).lean(),
-    Tournament.findById(match.tournamentId).select("pointsTable").lean(),
+    Tournament.findById(match.tournamentId).select("pointsTable gameId").populate("gameId", "code").lean(),
   ]);
   const { players, teams } = rebuildMatchStats({
     events,
@@ -91,6 +99,7 @@ async function rebuildMatch(match, source) {
     teamStats,
     pointsTable: tournament.pointsTable,
     recallEnabled: Boolean(current?.recallEnabled),
+    maxRecalls: gameRules(tournament.gameId?.code).maxRecalls,
   });
 
   const update = (rows, pick) =>
@@ -98,7 +107,7 @@ async function rebuildMatch(match, source) {
       updateOne: { filter: { _id: row._id }, update: { $set: { ...pick(row), source } } },
     }));
   await Promise.all([
-    MatchPlayerStat.bulkWrite(update(players, ({ kills, alive, status, recalled }) => ({ kills, alive, status, recalled }))),
+    MatchPlayerStat.bulkWrite(update(players, ({ kills, alive, status, recalls, recalled }) => ({ kills, alive, status, recalls, recalled }))),
     MatchTeamStat.bulkWrite(
       update(teams, ({ finishPts, positionPts, totalPts }) => ({ finishPts, positionPts, totalPts })),
     ),
@@ -114,7 +123,8 @@ async function startMatchUnlocked(matchId, source) {
   const stage = tournament.stages.find((s) => s._id.equals(planned.stageId));
   const teamIds = resolveMatchTeamIds({ match: planned, stage, tournament });
 
-  const [teams, players] = await Promise.all([
+  const [game, teams, players] = await Promise.all([
+    Game.findById(tournament.gameId).select("code").lean(),
     Team.find({ _id: { $in: teamIds } }).select("name").lean(),
     Player.find({ teamId: { $in: teamIds }, role: { $ne: "Substitute" } })
       .sort({ createdAt: 1, _id: 1 })
@@ -132,7 +142,14 @@ async function startMatchUnlocked(matchId, source) {
 
   const match = await Match.findOneAndUpdate(
     { _id: matchId, status: "upcoming" },
-    { status: "live", startTime: new Date(), zonePhase: 1, actionSeq: 0, source },
+    {
+      status: "live",
+      startTime: new Date(),
+      zonePhase: 1,
+      actionSeq: 0,
+      recallEnabled: gameRules(game?.code).recallByDefault, // Free Fire: on. BGMI: the admin turns it on.
+      source,
+    },
     { returnDocument: "after" },
   ).lean();
   if (!match) throw conflict("Only an upcoming match can be started");
@@ -180,8 +197,11 @@ async function recordKillUnlocked(matchId, { killerId: finisherId, victimId }, s
 // Knock (with the knocker), revive and recall. Each is one status event.
 async function recordStatus(matchId, { type, playerId, byPlayerId = null }, check, source) {
   const match = await findLiveMatch(matchId);
-  const playerStats = await MatchPlayerStat.find({ matchId }).lean();
-  const error = check({ playerStats, recallEnabled: Boolean(match.recallEnabled) });
+  const [playerStats, { words }] = await Promise.all([
+    MatchPlayerStat.find({ matchId }).lean(),
+    rulesOfMatch(match),
+  ]);
+  const error = check({ playerStats, recallEnabled: Boolean(match.recallEnabled), words });
   if (error) throw conflict(error);
 
   const seq = await nextActionSeq(matchId);
@@ -212,12 +232,12 @@ function recordRecallUnlocked(matchId, { playerId }, source) {
   return recordStatus(
     matchId,
     { type: "recall", playerId },
-    ({ playerStats, recallEnabled }) => checkRecall({ playerStats, playerId, recallEnabled }),
+    ({ playerStats, recallEnabled, words }) => checkRecall({ playerStats, playerId, recallEnabled, words }),
     source,
   );
 }
 
-// The map's recall machine: on or off for this match. Not an undo-able action.
+// Recall (Free Fire: revive) on or off for this match. Not an undo-able action.
 async function setRecallEnabledUnlocked(matchId, recallEnabled, source) {
   const match = await Match.findOneAndUpdate(
     { _id: matchId, status: "live" },
@@ -280,11 +300,15 @@ async function undoLastActionUnlocked(matchId, source) {
     undone = `Undid kill: ${killer} → ${ign(lastEvent.victimId)}`;
   } else if (action === "status") {
     await StatusEvent.deleteOne({ _id: lastStatus._id });
-    const ign = await ignFinder([lastStatus.byPlayerId, lastStatus.playerId]);
+    const [ign, { words }] = await Promise.all([
+      ignFinder([lastStatus.byPlayerId, lastStatus.playerId]),
+      rulesOfMatch(match),
+    ]);
+    const statusName = { revive: words.getUp, recall: words.verb }[lastStatus.type];
     undone =
       lastStatus.type === "knock"
         ? `Undid knock: ${ign(lastStatus.byPlayerId)} → ${ign(lastStatus.playerId)}`
-        : `Undid ${lastStatus.type}: ${ign(lastStatus.playerId)}`;
+        : `Undid ${statusName}: ${ign(lastStatus.playerId)}`;
   } else {
     await MatchTeamStat.updateOne(
       { _id: lastPlaced._id },

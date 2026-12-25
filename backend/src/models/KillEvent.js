@@ -9,7 +9,7 @@ const killEventSchema = new mongoose.Schema(
     victimId: requiredRef("Player"),
     time: { ...count, required: true }, // seconds since the match started
     seq: { ...count, required: true }, // order of actions in the match, for Undo
-    // 1 = the victim's first death, 2 = their death after a recall.
+    // 1 = the victim's first death, 2 = their death after one recall, 3 = after two (Free Fire)…
     life: { type: Number, min: 1, default: 1 },
     source,
   },

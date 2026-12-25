@@ -10,6 +10,22 @@ export const STATUS_BADGE = {
   out: "Eliminated",
 };
 
+// Bringing an eliminated player back: "Recall" in BGMI, "Revive" in Free Fire.
+// `up` = a knocked player gets back up.
+const RECALL_WORDS = {
+  BGMI: { name: "Recall", done: "recalled", up: "revived" },
+  FREE_FIRE: { name: "Revive", done: "revived", up: "back up" },
+};
+export const recallWords = (gameCode) => RECALL_WORDS[gameCode] ?? RECALL_WORDS.BGMI;
+
+export function statusBadge(status, gameCode) {
+  return status === "down" ? `Eliminated · can be ${recallWords(gameCode).done}` : STATUS_BADGE[status];
+}
+
+export function statusLegend(status, gameCode) {
+  return status === "down" ? `Can ${recallWords(gameCode).name.toLowerCase()}` : STATUS_LEGEND[status];
+}
+
 // Short names for the legend under live tables.
 export const STATUS_LEGEND = {
   alive: "Alive",

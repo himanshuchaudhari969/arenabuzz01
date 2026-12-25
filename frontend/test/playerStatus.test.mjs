@@ -33,3 +33,12 @@ test("the bar legend leaves out 'Can recall' when Recall is off for the match", 
   assert.deepEqual(legendStatuses(true), ["alive", "knocked", "down", "out"]);
   assert.deepEqual(legendStatuses(false), ["alive", "knocked", "out"]);
 });
+
+test("Free Fire says revive where BGMI says recall", async () => {
+  const { statusBadge, statusLegend } = await import("../src/lib/playerStatus.js");
+  assert.equal(statusBadge("down", "BGMI"), "Eliminated · can be recalled");
+  assert.equal(statusBadge("down", "FREE_FIRE"), "Eliminated · can be revived");
+  assert.equal(statusBadge("alive", "FREE_FIRE"), "Alive");
+  assert.equal(statusLegend("down", "BGMI"), "Can recall");
+  assert.equal(statusLegend("down", "FREE_FIRE"), "Can revive");
+});

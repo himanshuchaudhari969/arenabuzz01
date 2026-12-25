@@ -92,9 +92,9 @@ Use IDs everywhere, not names.
 - `Player` (teamId, ign, realName, role, bio fields, careerHistory[])
 - `Match` (tournamentId, stageId, dayId, number, map, status: upcoming | live | finished, startTime, zonePhase, mvpPlayerId)
 - `MatchTeamStat` (matchId, teamId, placement, finishPts, positionPts, totalPts)
-- `MatchPlayerStat` (matchId, playerId, teamId, kills, damage, knocks, alive, status: alive | knocked | down | out, recalled)
+- `MatchPlayerStat` (matchId, playerId, teamId, kills, damage, knocks, alive, status: alive | knocked | down | out, recalls, recalled)
 - `KillEvent` (matchId, killerId, victimId, life, time, seq, source) — with `StatusEvent`, the source of truth for live updates; also powers the kill feed and Undo.
-- `StatusEvent` (matchId, playerId, byPlayerId, type: knock | revive | recall, time, seq, source). Recall is on or off per match (`Match.recallEnabled`); each player can be recalled once.
+- `StatusEvent` (matchId, playerId, byPlayerId, type: knock | revive | recall, time, seq, source). Recall is on or off per match (`Match.recallEnabled`); BGMI: off at the start, once per player. Free Fire (where it is called **Revive**): on at the start, no limit while a teammate is alive; a knocked player can also get up alone (self-revive injection), even as the last one of the team. Per-game rules live in `backend/src/services/gameRules.js`.
 - Every write stores `source: "admin" | "api"`.
 
 ## Live data: admin panel first, API later (adapter pattern)

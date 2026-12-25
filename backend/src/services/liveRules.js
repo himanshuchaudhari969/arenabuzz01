@@ -1,3 +1,4 @@
+import { gameRules } from "./gameRules.js";
 import { calculateTeamPoints } from "./scoring.js";
 
 // Pure rules for live match control. No database code here, so they are easy to test.
@@ -22,9 +23,13 @@ export function finalStatus(stat, isFinished) {
   return status;
 }
 
-// Which death of this player a kill is: 2 after a recall. Stops the same kill saving twice.
+// How many times this player was recalled. Rows saved before the count existed have only the flag.
+const recallsOf = (stat) => Math.max(stat.recalls ?? 0, stat.recalled ? 1 : 0);
+
+// Which death of this player a kill is: 2 after one recall, 3 after two (Free Fire has no limit).
+// Stops the same kill saving twice.
 export function victimLife(stat) {
-  return stat.recalled ? 2 : 1;
+  return recallsOf(stat) + 1;
 }
 
 const finder = (playerStats) => (id) => playerStats.find((stat) => sameId(stat.playerId, id));
@@ -74,6 +79,8 @@ export function checkKnock({ playerStats, knockerId, victimId }) {
   return null;
 }
 
+// No teammate is needed: in Free Fire a knocked player with a self-revive injection gets up
+// alone, even as the last one of the team (who is still in the game while knocked).
 export function checkRevive({ playerStats, playerId }) {
   const stat = finder(playerStats)(playerId);
   if (!stat) return "This player is not playing in this match";
@@ -82,15 +89,15 @@ export function checkRevive({ playerStats, playerId }) {
 }
 
 // A teammate has to walk to the recall machine, so one of them must be alive (not knocked).
-export function checkRecall({ playerStats, playerId, recallEnabled }) {
+export function checkRecall({ playerStats, playerId, recallEnabled, words = gameRules().words }) {
   const stat = finder(playerStats)(playerId);
   if (!stat) return "This player is not playing in this match";
-  if (!recallEnabled) return "Recall is off for this match";
-  if (statusOf(stat) !== "down") return "This player cannot be recalled";
+  if (!recallEnabled) return `${words.name} is off for this match`;
+  if (statusOf(stat) !== "down") return `This player cannot be ${words.done}`;
   const teammateAlive = playerStats.some(
     (other) => sameId(other.teamId, stat.teamId) && statusOf(other) === "alive",
   );
-  if (!teammateAlive) return "A teammate must be alive to recall";
+  if (!teammateAlive) return `A teammate must be alive to ${words.verb}`;
   return null;
 }
 
@@ -133,10 +140,19 @@ export function pickLastAction({ lastEvent, lastStatus, lastPlaced }) {
  * Works out every kill count, player state and team total again from the events.
  * Kill events and status events (knock, revive, recall) are replayed in action order,
  * so this is always correct after an add or an undo.
+ * maxRecalls: how often one player can come back (1 in BGMI, no limit in Free Fire).
  */
-export function rebuildMatchStats({ events, statusEvents = [], playerStats, teamStats, pointsTable, recallEnabled = false }) {
+export function rebuildMatchStats({
+  events,
+  statusEvents = [],
+  playerStats,
+  teamStats,
+  pointsTable,
+  recallEnabled = false,
+  maxRecalls = 1,
+}) {
   const state = new Map(
-    playerStats.map((stat) => [String(stat.playerId), { status: "alive", kills: 0, recalled: false }]),
+    playerStats.map((stat) => [String(stat.playerId), { status: "alive", kills: 0, recalls: 0 }]),
   );
   const get = (id) => state.get(String(id));
   const actions = [
@@ -156,11 +172,11 @@ export function rebuildMatchStats({ events, statusEvents = [], playerStats, team
     else if (action.type === "revive") target.status = "alive";
     else if (action.type === "recall") {
       target.status = "alive";
-      target.recalled = true;
+      target.recalls += 1;
     }
   }
 
-  // A dead player can come back only if Recall is on, their recall is unused
+  // A dead player can come back only if Recall is on, they have a recall left
   // and the team is still in the game.
   const teamInGame = new Set(
     playerStats
@@ -168,10 +184,10 @@ export function rebuildMatchStats({ events, statusEvents = [], playerStats, team
       .map((stat) => String(stat.teamId)),
   );
   const players = playerStats.map((stat) => {
-    const { kills, recalled } = get(stat.playerId);
+    const { kills, recalls } = get(stat.playerId);
     let { status } = get(stat.playerId);
     if (status === "dead") {
-      status = recallEnabled && !recalled && teamInGame.has(String(stat.teamId)) ? "down" : "out";
+      status = recallEnabled && recalls < maxRecalls && teamInGame.has(String(stat.teamId)) ? "down" : "out";
     }
     return {
       _id: stat._id,
@@ -179,7 +195,8 @@ export function rebuildMatchStats({ events, statusEvents = [], playerStats, team
       kills,
       alive: status === "alive" || status === "knocked",
       status,
-      recalled,
+      recalls,
+      recalled: recalls > 0,
     };
   });
   const teams = teamStats.map((stat) => {

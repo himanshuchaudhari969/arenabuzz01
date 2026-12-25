@@ -17,7 +17,8 @@ const matchSchema = new mongoose.Schema(
     },
     startTime: { type: Date, required: true },
     zonePhase: { type: Number, min: 0, default: 0 },
-    // On maps with a recall machine, a dead player can come back once.
+    // Can a dead player come back? Set when the match starts, from services/gameRules.js:
+    // Free Fire on (no limit), BGMI off until the admin turns it on (once per player).
     recallEnabled: { type: Boolean, default: false },
     mvpPlayerId: optionalRef("Player"),
     // Teams that play this match. Empty = all the stage's teams. Fixed once the match starts.
