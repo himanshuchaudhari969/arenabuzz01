@@ -49,7 +49,7 @@ export default function OverallTableCard({ standings, game, champion, liveHref }
       )}
 
       <div className="mt-3 overflow-x-auto">
-        <table className="w-full min-w-[720px] border-collapse text-sm">
+        <table className="w-full min-w-[560px] border-collapse text-sm">
           <thead>
             <tr className="text-left text-xs text-muted">
               <th className="w-8 py-2.5 font-semibold">#</th>
@@ -62,7 +62,6 @@ export default function OverallTableCard({ standings, game, champion, liveHref }
               <th className="pl-5 text-right font-semibold">Finish</th>
               <th className="pl-5 text-right font-semibold">Position</th>
               <th className="pl-5 text-right font-semibold">Total</th>
-              <th className="pl-7 font-semibold">Last 5</th>
             </tr>
           </thead>
           <tbody>
@@ -103,9 +102,6 @@ export default function OverallTableCard({ standings, game, champion, liveHref }
                   {row.totalPts}
                   {row.livePts > 0 && <span className="ml-1 text-xs font-bold text-live">+{row.livePts}</span>}
                 </td>
-                <td className="pl-7">
-                  <LastFive placements={row.lastFive} />
-                </td>
               </tr>
             ))}
           </tbody>
@@ -116,34 +112,10 @@ export default function OverallTableCard({ standings, game, champion, liveHref }
       )}
       {liveMatches.length > 0 && (
         <p className="mt-2.5 text-xs text-muted">
-          Red +number = points from the live match so far. Matches, wins and Last 5 change when the match finishes.
+          Red +number = points from the live match so far. Matches and wins change when the match finishes.
         </p>
       )}
     </section>
-  );
-}
-
-// Placements of the last 5 matches, oldest first. 1st place is green.
-function LastFive({ placements }) {
-  if (placements.length === 0) return <span className="text-muted">–</span>;
-  return (
-    <span className="flex gap-1">
-      {placements.map((place, index) => (
-        <span
-          key={index}
-          title={`${ordinal(place)} place`}
-          className={`flex h-6 min-w-6 items-center justify-center rounded-md px-1 text-[11px] font-bold ${
-            place === 1
-              ? "bg-brand text-white"
-              : place <= 5
-                ? "bg-brand-soft text-brand-dark"
-                : "bg-line-soft text-muted"
-          }`}
-        >
-          {place}
-        </span>
-      ))}
-    </span>
   );
 }
 
