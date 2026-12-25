@@ -55,6 +55,7 @@ export async function getTeam(teamId) {
       placement: stat.placement,
       finishPts: stat.finishPts,
       positionPts: stat.positionPts,
+      penaltyPts: stat.penaltyPts ?? 0,
       totalPts: stat.totalPts,
     };
   });

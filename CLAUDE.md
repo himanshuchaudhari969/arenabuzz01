@@ -82,6 +82,8 @@ All matches of a tournament stage added together: Matches, Wins (medal icon), Fi
 - **Position points (BGMI default):** 1st 10, 2nd 6, 3rd 5, 4th 4, 5th 3, 6th 2, 7th 1, 8th 1, 9th+ 0.
 - Keep the position-points table in **config per tournament**, because organizers (and Free Fire) use different tables.
 - Position points are given when a team is eliminated (its placement is then known) or wins.
+- **Champion Rush** (Free Fire, set per stage: `stage.championRush`, e.g. 110): once a team has that many points, its next match win makes it champion, even with fewer points than others. It is ranked #1 in the stage table.
+- **Penalty / no result:** the "Final result" form can take points off a team (`penaltyPts`) or mark that it did not play (`placement: null`).
 - **All points are calculated in the backend**, never in the frontend.
 
 ## Data model (MongoDB)

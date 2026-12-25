@@ -40,6 +40,7 @@ const teamPoints = (row) => ({
   placement: row.placement,
   finishPts: row.finishPts,
   positionPts: row.positionPts,
+  penaltyPts: row.penaltyPts ?? 0,
   totalPts: row.totalPts,
 });
 

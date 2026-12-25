@@ -23,6 +23,11 @@ function days(value) {
   }));
 }
 
+// Points a team needs before its next win ends the stage. null = no Champion Rush.
+function championRush(value) {
+  return value === null ? null : parseInteger(value, "championRush", { min: 1, max: 1000 });
+}
+
 function stages(value) {
   if (!Array.isArray(value) || value.length === 0) throw badRequest("A tournament needs at least one stage");
   if (value.length > 10) throw badRequest("A tournament can have at most 10 stages");
@@ -30,10 +35,11 @@ function stages(value) {
     ...(row?._id ? { _id: parseId(row._id, "stage id") } : {}),
     name: requiredText(row?.name, "stage name", 40),
     ...(row?.days === undefined ? {} : { days: days(row.days) }),
+    ...(row?.championRush === undefined ? {} : { championRush: championRush(row.championRush) }),
   }));
 }
 
-// { name, startDate, endDate, prizePool?, championPhoto?, pointsTable, stages: [{ _id?, name, days?: [{ _id?, name }] }] }
+// { name, startDate, endDate, prizePool?, championPhoto?, pointsTable, stages: [{ _id?, name, days?: [{ _id?, name }], championRush? }] }
 export function parseTournamentInput(body, { partial }) {
   const input = pick(
     body,
@@ -115,7 +121,8 @@ export function parseMatchEdit(body) {
   );
 }
 
-// A finished match's table: { teams: [{ teamId, placement, finishPts }], startTime? }
+// A finished match's table: { teams: [{ teamId, placement, finishPts, penaltyPts? }], startTime? }
+// placement null = no result (the team did not play).
 export function parseFinalResult(body) {
   const input = body ?? {};
   if (!Array.isArray(input.teams) || input.teams.length < 2 || input.teams.length > 64) {
@@ -124,8 +131,9 @@ export function parseFinalResult(body) {
   return {
     teams: input.teams.map((row) => ({
       teamId: parseId(row?.teamId, "teamId"),
-      placement: parseInteger(row?.placement, "placement", { min: 1, max: 64 }),
+      placement: row?.placement === null ? null : parseInteger(row?.placement, "placement", { min: 1, max: 64 }),
       finishPts: parseInteger(row?.finishPts, "finishPts", { min: 0, max: 200 }),
+      penaltyPts: parseInteger(row?.penaltyPts ?? 0, "penaltyPts", { min: 0, max: 200 }),
     })),
     startTime: input.startTime === undefined ? null : dateTime(input.startTime, "startTime"),
   };

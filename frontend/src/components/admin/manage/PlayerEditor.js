@@ -120,7 +120,7 @@ export default function PlayerEditor() {
 
       {/* key: a reload after a change refills the inputs with the saved values */}
       <form key={version} onSubmit={onSave} className="flex flex-col gap-5">
-        <PlayerFields player={player} />
+        <PlayerFields game={player.game?.code} player={player} />
         <div>
           <button type="submit" disabled={busy} className={primaryButton}>
             {busy ? "Saving…" : "Save profile"}

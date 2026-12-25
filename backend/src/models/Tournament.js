@@ -16,6 +16,8 @@ const stageSchema = new mongoose.Schema({
   teamIds: { type: [requiredRef("Team")], default: [] },
   // Optional. Empty = the stage is not split into days.
   days: { type: [daySchema], default: [] },
+  // Champion Rush: a team with this many points becomes champion with its next match win. null = off.
+  championRush: { type: Number, min: 1, default: null },
 });
 
 const tournamentSchema = new mongoose.Schema(

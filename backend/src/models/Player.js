@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { PLAYER_ROLES } from "../utils/playerRoles.js";
 import { optionalRef, requiredRef, webUrl } from "./fields.js";
 
 const careerSchema = new mongoose.Schema(
@@ -19,7 +20,7 @@ const playerSchema = new mongoose.Schema(
     realName: { type: String, default: "" },
     role: {
       type: String,
-      enum: ["IGL", "Assaulter", "Support", "Sniper", "Substitute"],
+      enum: PLAYER_ROLES,
       required: true,
     },
     photo: webUrl,

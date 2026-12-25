@@ -68,7 +68,7 @@ export function dayProblem(stage, dayId) {
 }
 
 // next: the stages in their new order; { _id } keeps a stage, no _id adds one.
-// A stage sent without `days` keeps the days it has.
+// A stage sent without `days` or `championRush` keeps what it has.
 export function stageChanges({ current, next, stageIdsWithMatches, dayIdsWithMatches = [] }) {
   const currentById = new Map(current.map((stage) => [String(stage._id), stage]));
   const unknown = next.find((stage) => stage._id && !currentById.has(String(stage._id)));
@@ -90,6 +90,7 @@ export function stageChanges({ current, next, stageIdsWithMatches, dayIdsWithMat
   for (const [i, stage] of next.entries()) {
     const name = stage.name.trim();
     const row = { ...(stage._id ? { _id: stage._id } : {}), name, order: i + 1 };
+    if (stage.championRush !== undefined) row.championRush = stage.championRush;
     if (stage.days) {
       const currentDays = currentById.get(String(stage._id))?.days ?? [];
       const result = dayChanges({ stageName: name, current: currentDays, next: stage.days, dayIdsWithMatches });

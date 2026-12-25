@@ -2,15 +2,18 @@ import { PLAYER_ROLES } from "./roles";
 import FormField, { dateInputValue, inputClass } from "./FormField";
 
 // The profile inputs shared by the new-player form and the player page.
-export default function PlayerFields({ player = {} }) {
+export default function PlayerFields({ game, player = {} }) {
+  const roles = PLAYER_ROLES[game] ?? PLAYER_ROLES.BGMI;
+  // A role saved earlier stays selectable, also when it is not one of this game's roles.
+  const options = player.role && !roles.includes(player.role) ? [player.role, ...roles] : roles;
   return (
     <section className="grid gap-4 rounded-card border border-line bg-white p-5 sm:grid-cols-2">
       <FormField label="IGN (in-game name)">
         <input name="ign" required maxLength={30} defaultValue={player.ign ?? ""} className={inputClass} />
       </FormField>
       <FormField label="Role">
-        <select name="role" defaultValue={player.role ?? "Assaulter"} className={inputClass}>
-          {PLAYER_ROLES.map((role) => (
+        <select name="role" key={game} defaultValue={player.role ?? roles[1]} className={inputClass}>
+          {options.map((role) => (
             <option key={role}>{role}</option>
           ))}
         </select>

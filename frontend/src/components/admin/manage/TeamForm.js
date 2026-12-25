@@ -3,12 +3,11 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useAdminApi } from "@/lib/adminSession";
-import { PLAYER_ROLES } from "./roles";
+import { DEFAULT_ROLES, PLAYER_ROLES } from "./roles";
 import AdminGameSwitch from "./AdminGameSwitch";
 import FormField, { FormError, inputClass, primaryButton, secondaryButton } from "./FormField";
 
 const SQUAD_ROWS = 5;
-const DEFAULT_ROLES = ["IGL", "Assaulter", "Support", "Sniper", "Substitute"];
 
 // New team, with up to 5 players typed in the same form. Empty player rows are skipped.
 export default function TeamForm() {
@@ -22,7 +21,7 @@ export default function TeamForm() {
   async function onSubmit(event) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const players = DEFAULT_ROLES.map((_, i) => ({ ign: form.get(`ign${i}`).trim(), role: form.get(`role${i}`) })).filter(
+    const players = DEFAULT_ROLES[game].map((_, i) => ({ ign: form.get(`ign${i}`).trim(), role: form.get(`role${i}`) })).filter(
       (p) => p.ign,
     );
     const year = form.get("foundedYear");
@@ -79,8 +78,8 @@ export default function TeamForm() {
           {Array.from({ length: SQUAD_ROWS }, (_, i) => (
             <div key={i} className="grid grid-cols-[1fr_10rem] gap-2">
               <input name={`ign${i}`} placeholder={`Player ${i + 1} IGN`} aria-label={`Player ${i + 1} IGN`} maxLength={30} className={inputClass} />
-              <select name={`role${i}`} defaultValue={DEFAULT_ROLES[i]} aria-label={`Player ${i + 1} role`} className={inputClass}>
-                {PLAYER_ROLES.map((role) => (
+              <select name={`role${i}`} key={game} defaultValue={DEFAULT_ROLES[game][i]} aria-label={`Player ${i + 1} role`} className={inputClass}>
+                {PLAYER_ROLES[game].map((role) => (
                   <option key={role}>{role}</option>
                 ))}
               </select>

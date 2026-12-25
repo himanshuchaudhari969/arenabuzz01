@@ -14,24 +14,28 @@ export function generateMetadata({ params }) {
   return gameMetadata(params, "schedule and results", "Upcoming {game} esports matches and results with winners and MVPs.");
 }
 
-// Schedule: Upcoming (live matches first) or Results (?tab=results), grouped by day.
+const PAGE_SIZE = 30;
+const MAX_RESULTS = 300; // the most the API sends
+
+// Schedule: Upcoming (live matches first) or Results (?tab=results&show=60), grouped by day.
 export default function SchedulePage({ params, searchParams }) {
   return (
     <div className="mx-auto max-w-4xl px-4 pt-6 pb-10 sm:px-6">
       <Suspense fallback={<ScheduleSkeleton />}>
         {Promise.all([params, searchParams]).then(([{ game }, query]) => (
-          <Schedule game={gameOrNotFound(game)} showResults={query.tab === "results"} />
+          <Schedule game={gameOrNotFound(game)} showResults={query.tab === "results"} show={query.show} />
         ))}
       </Suspense>
     </div>
   );
 }
 
-async function Schedule({ game, showResults }) {
+async function Schedule({ game, showResults, show }) {
+  const size = Math.min(MAX_RESULTS, Math.max(PAGE_SIZE, Number.parseInt(show, 10) || PAGE_SIZE));
   const list = (status, limit) =>
     apiGet(`/matches?game=${game.code}&status=${status}&limit=${limit}`).then((d) => d.matches);
   const matches = showResults
-    ? await list("finished", 30)
+    ? await list("finished", size)
     : (await Promise.all([list("live", 10), list("upcoming", 30)])).flat();
 
   const tabs = [
@@ -68,6 +72,16 @@ async function Schedule({ game, showResults }) {
           </ul>
         </section>
       ))}
+
+      {showResults && matches.length === size && size < MAX_RESULTS && (
+        <Link
+          href={`/${game.slug}/schedule?tab=results&show=${size + PAGE_SIZE}`}
+          scroll={false}
+          className="block rounded-card border border-line bg-white py-3 text-center text-sm font-semibold text-brand hover:bg-row-hover"
+        >
+          Show older results
+        </Link>
+      )}
     </>
   );
 }

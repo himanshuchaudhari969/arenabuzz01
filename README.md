@@ -131,6 +131,7 @@ npm run dev
 - `npm run seed -- --reset` **deletes all data** and adds fresh sample data.
 - `npm run seed:content` adds only the sample news and videos to an existing database (matches and teams are not touched).
 - `npm run migrate:player-game` gives each older player the game of its team. Run it once on a database made before players had a game; running it again changes nothing.
+- `npm run import:tournament -- data/ffws-global-finals-2026.json` adds a finished tournament (teams, squads, every match result, champion) from a data file through the admin API. The FFWS data comes from the Liquipedia Free Fire Wiki (CC BY-SA 3.0).
 - `npm run migrate:kill-index` updates the kill and knock indexes for Knock and Recall (a recalled player can die twice in one match). Run it once on a database made before Knock and Recall; running it again changes nothing.
 - If you see `querySrv ECONNREFUSED`, set `DNS_SERVERS` in `.env` (see `.env.example`).
 

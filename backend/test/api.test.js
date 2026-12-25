@@ -40,7 +40,7 @@ const badRequests = [
   ["/api/matches", GAME_ERROR],
   ["/api/matches?game=PUBG", GAME_ERROR],
   ["/api/matches?game=BGMI&status=done", "status must be one of: upcoming, live, finished"],
-  ["/api/matches?game=BGMI&limit=0", "limit must be a whole number from 1 to 100"],
+  ["/api/matches?game=BGMI&limit=0", "limit must be a whole number from 1 to 300"],
   ["/api/matches?game=BGMI&tournamentId=abc", "tournamentId is not a valid id"],
   ["/api/matches/not-an-id", "id is not a valid id"],
   ["/api/matches/not-an-id/kill-feed", "id is not a valid id"],

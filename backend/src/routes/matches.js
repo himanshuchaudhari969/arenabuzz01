@@ -11,7 +11,7 @@ router.get("/", async (req, res) => {
   const gameCode = parseGameCode(req.query.game);
   const status = parseEnum(req.query.status, MATCH_STATUSES, "status");
   const tournamentId = parseId(req.query.tournamentId, "tournamentId", { required: false });
-  const limit = parseLimit(req.query.limit, { fallback: 20, max: 100 });
+  const limit = parseLimit(req.query.limit, { fallback: 20, max: 300 });
 
   const game = await findGameByCode(gameCode);
   res.json({ matches: await listMatches({ gameId: game._id, status, tournamentId, limit }) });

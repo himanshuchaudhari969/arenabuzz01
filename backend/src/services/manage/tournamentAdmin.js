@@ -136,7 +136,12 @@ export async function updateTournament(tournamentId, input) {
     const oldById = new Map(tournament.stages.map((s) => [String(s._id), s]));
     changes.stages = stages.map((stage) => {
       const old = oldById.get(String(stage._id));
-      return { ...stage, teamIds: old?.teamIds ?? [], days: stage.days ?? old?.days ?? [] };
+      return {
+        ...stage,
+        teamIds: old?.teamIds ?? [],
+        days: stage.days ?? old?.days ?? [],
+        championRush: stage.championRush === undefined ? (old?.championRush ?? null) : stage.championRush,
+      };
     });
   }
   return Tournament.findByIdAndUpdate(tournamentId, changes, { returnDocument: "after", runValidators: true }).lean();

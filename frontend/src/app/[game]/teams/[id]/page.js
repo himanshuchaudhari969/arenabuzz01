@@ -117,7 +117,7 @@ async function TeamProfile({ game, id }) {
                         </td>
                         <td>
                           <span className="flex items-center gap-1.5">
-                            {ordinal(row.placement)}
+                            {row.placement ? ordinal(row.placement) : "No result"}
                             {row.placement === 1 && <WinnerBadge game={game} className="h-5 w-5" />}
                           </span>
                         </td>

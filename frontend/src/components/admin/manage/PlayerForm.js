@@ -58,7 +58,7 @@ export default function PlayerForm() {
           </select>
         </FormField>
       </section>
-      <PlayerFields />
+      <PlayerFields game={game} />
       <FormError message={error} />
       <div className="flex gap-3">
         <button type="submit" disabled={busy} className={primaryButton}>

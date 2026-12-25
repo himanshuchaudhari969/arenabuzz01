@@ -11,6 +11,7 @@ const stageInfo = (stage) => ({
   name: stage.name,
   order: stage.order,
   days: byOrder(stage.days ?? []).map(dayInfo),
+  championRush: stage.championRush ?? null,
 });
 
 async function findTournament(tournamentId) {
@@ -104,7 +105,10 @@ export async function getStandings(tournamentId, stageId = null, { withLive = fa
         .lean()
     : [];
   const matchIds = [...matches, ...liveMatches].map((m) => m._id);
-  const stats = await MatchTeamStat.find({ matchId: { $in: matchIds } }).lean();
+  const [stats, matchCount] = await Promise.all([
+    MatchTeamStat.find({ matchId: { $in: matchIds } }).lean(),
+    Match.countDocuments(scope),
+  ]);
 
   // The stage's teams (or all the tournament's), plus any team that played in it.
   const teamIds = new Set([...stageTeamIds(stage, tournament), ...stats.map((s) => s.teamId)].map(String));
@@ -116,8 +120,15 @@ export async function getStandings(tournamentId, stageId = null, { withLive = fa
     day: day ? dayInfo(day) : null, // null = the whole stage
     stages: byOrder(tournament.stages).map(stageInfo),
     matchesPlayed: matches.length,
+    matchCount, // all matches of the stage (or day), also the upcoming ones
     liveMatches: liveMatches.map((m) => ({ _id: m._id, number: m.number })),
-    rows: buildStandings({ teams, matches, stats, liveMatchIds: liveMatches.map((m) => m._id) }),
+    rows: buildStandings({
+      teams,
+      matches,
+      stats,
+      liveMatchIds: liveMatches.map((m) => m._id),
+      championRush: day ? null : (stage.championRush ?? null), // counted over the whole stage
+    }),
   };
 }
 

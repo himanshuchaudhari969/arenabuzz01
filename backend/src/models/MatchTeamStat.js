@@ -6,11 +6,13 @@ const matchTeamStatSchema = new mongoose.Schema(
   {
     matchId: requiredRef("Match"),
     teamId: requiredRef("Team"),
-    placement: { type: Number, min: 1, default: null }, // null = still playing
+    placement: { type: Number, min: 1, default: null }, // null = still playing, or no result (did not play)
     placedSeq: { type: Number, default: null }, // action number of the placement, for Undo
     finishPts: count,
     positionPts: count,
-    totalPts: count,
+    penaltyPts: count, // points taken away by the organizer
+    // finish + position - penalty, so it can be below 0.
+    totalPts: { type: Number, default: 0, validate: Number.isInteger },
     source,
   },
   { timestamps: true },

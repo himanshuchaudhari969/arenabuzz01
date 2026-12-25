@@ -1,0 +1,2907 @@
+{
+ "source": "Liquipedia Free Fire Wiki (CC BY-SA 3.0), Free Fire World Series - Global Finals 2026; maps from sportsdunia.com",
+ "game": "FREE_FIRE",
+ "name": "FFWS Global Finals 2026",
+ "startDate": "2026-11-06",
+ "endDate": "2026-11-28",
+ "prizePool": "$1,200,000",
+ "pointsTable": [
+  12,
+  9,
+  8,
+  7,
+  6,
+  5,
+  4,
+  3,
+  2,
+  1
+ ],
+ "champion": "FX",
+ "teams": [
+  {
+   "code": "LYON",
+   "name": "LYON",
+   "country": "Mexico",
+   "players": [
+    {
+     "ign": "LYON.Haax",
+     "role": "Bomber"
+    },
+    {
+     "ign": "LYON.SoyDella",
+     "role": "Rusher"
+    },
+    {
+     "ign": "LYON.Gamezking",
+     "role": "Rusher"
+    },
+    {
+     "ign": "LYON.Joacozd",
+     "role": "Support"
+    },
+    {
+     "ign": "LYON.Joker",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "BTR",
+   "name": "Bigetron by Vitality",
+   "country": "Indonesia",
+   "players": [
+    {
+     "ign": "BTR.Fellow",
+     "role": "Rusher"
+    },
+    {
+     "ign": "BTR.Tiuszz",
+     "role": "Rusher"
+    },
+    {
+     "ign": "BTR.C1b3nk",
+     "role": "Sniper"
+    },
+    {
+     "ign": "BTR.Kyongg",
+     "role": "Rusher"
+    },
+    {
+     "ign": "BTR.Kojaa",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "GOW",
+   "name": "GOW",
+   "country": "Vietnam",
+   "players": [
+    {
+     "ign": "GOW.MTai",
+     "role": "Support"
+    },
+    {
+     "ign": "GOW.Dyan",
+     "role": "Bomber"
+    },
+    {
+     "ign": "GOW.Gocu",
+     "role": "Rusher"
+    },
+    {
+     "ign": "GOW.Demon",
+     "role": "Rusher"
+    },
+    {
+     "ign": "GOW.Piciu",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "PE",
+   "name": "P Esports",
+   "country": "Vietnam",
+   "players": [
+    {
+     "ign": "PE.Alan",
+     "role": "Bomber"
+    },
+    {
+     "ign": "PE.BeDep",
+     "role": "Support"
+    },
+    {
+     "ign": "PE.CTuan",
+     "role": "Sniper"
+    },
+    {
+     "ign": "PE.LBT",
+     "role": "Rusher"
+    },
+    {
+     "ign": "PE.Nero",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "AG",
+   "name": "All Gamers Global",
+   "country": "Thailand",
+   "players": [
+    {
+     "ign": "AG.TEAMSR",
+     "role": "Rusher"
+    },
+    {
+     "ign": "AG.NAMELESS",
+     "role": "Support"
+    },
+    {
+     "ign": "AG.DEW",
+     "role": "Sniper"
+    },
+    {
+     "ign": "AG.SAIFA",
+     "role": "Rusher"
+    },
+    {
+     "ign": "AG.BAROS",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "FL",
+   "name": "Team Flash",
+   "country": "Vietnam",
+   "players": [
+    {
+     "ign": "FL.TheGod",
+     "role": "Sniper"
+    },
+    {
+     "ign": "FL.TheZom",
+     "role": "Bomber"
+    },
+    {
+     "ign": "FL.ABCD",
+     "role": "Rusher"
+    },
+    {
+     "ign": "FL.NLuann",
+     "role": "Sniper"
+    },
+    {
+     "ign": "FL.MinkCuog",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "RRQ",
+   "name": "RRQ Kazu",
+   "country": "Indonesia",
+   "players": [
+    {
+     "ign": "RRQ.Jeek",
+     "role": "Sniper"
+    },
+    {
+     "ign": "RRQ.Ranz",
+     "role": "Rusher"
+    },
+    {
+     "ign": "RRQ.Maal",
+     "role": "Sniper"
+    },
+    {
+     "ign": "RRQ.Abay",
+     "role": "Rusher"
+    },
+    {
+     "ign": "RRQ.Dutzz",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "ONIC",
+   "name": "ONIC Olympus",
+   "country": "Indonesia",
+   "players": [
+    {
+     "ign": "ONIC.Putraxx",
+     "role": "Rusher"
+    },
+    {
+     "ign": "ONIC.Adam",
+     "role": "Rusher"
+    },
+    {
+     "ign": "ONIC.Crime",
+     "role": "Support"
+    },
+    {
+     "ign": "ONIC.Geday",
+     "role": "Bomber"
+    },
+    {
+     "ign": "ONIC.POOM",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "BRU",
+   "name": "Buriram United Esports",
+   "country": "Thailand",
+   "players": [
+    {
+     "ign": "BRU.WASSANA",
+     "role": "Rusher"
+    },
+    {
+     "ign": "BRU.JOENA",
+     "role": "Bomber"
+    },
+    {
+     "ign": "BRU.MOSHI",
+     "role": "Sniper"
+    },
+    {
+     "ign": "BRU.TERNA",
+     "role": "Support"
+    },
+    {
+     "ign": "BRU.GETNA",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "LOUD",
+   "name": "LOUD",
+   "country": "Brazil",
+   "players": [
+    {
+     "ign": "LOUD.Nickz7",
+     "role": "Rusher"
+    },
+    {
+     "ign": "LOUD.Bzp10",
+     "role": "Support"
+    },
+    {
+     "ign": "LOUD.Trap",
+     "role": "Bomber"
+    },
+    {
+     "ign": "LOUD.GUAXA7",
+     "role": "Sniper"
+    },
+    {
+     "ign": "LOUD.Hak",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "LOS",
+   "name": "LOS",
+   "country": "Brazil",
+   "players": [
+    {
+     "ign": "LOS.General",
+     "role": "Rusher"
+    },
+    {
+     "ign": "LOS.Raone7",
+     "role": "Bomber"
+    },
+    {
+     "ign": "LOS.Yago",
+     "role": "Sniper"
+    },
+    {
+     "ign": "LOS.RIGBY",
+     "role": "Rusher"
+    },
+    {
+     "ign": "LOS.mtsexy",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "FX",
+   "name": "Fluxo W7M",
+   "country": "Brazil",
+   "players": [
+    {
+     "ign": "FX.Bops",
+     "role": "Bomber"
+    },
+    {
+     "ign": "FX.BuTziN",
+     "role": "Rusher"
+    },
+    {
+     "ign": "FX.MT7",
+     "role": "Sniper"
+    },
+    {
+     "ign": "FX.Giuh",
+     "role": "Rusher"
+    },
+    {
+     "ign": "FX.Proxx7",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "BC",
+   "name": "Blue Cheese",
+   "country": "Latin America",
+   "players": [
+    {
+     "ign": "BC.Jostin",
+     "role": "Rusher"
+    },
+    {
+     "ign": "BC.Esteban",
+     "role": "Rusher"
+    },
+    {
+     "ign": "BC.Krowa",
+     "role": "Bomber"
+    },
+    {
+     "ign": "BC.Stu",
+     "role": "Support"
+    },
+    {
+     "ign": "BC.Naranjo",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "GD",
+   "name": "GunDynasty",
+   "country": "Latin America",
+   "players": [
+    {
+     "ign": "GD.Andrexz",
+     "role": "Bomber"
+    },
+    {
+     "ign": "GD.David444",
+     "role": "Rusher"
+    },
+    {
+     "ign": "GD.Bnlxxy",
+     "role": "Support"
+    },
+    {
+     "ign": "GD.RushFXP",
+     "role": "Rusher"
+    },
+    {
+     "ign": "GD.Lukkz7",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "STL",
+   "name": "Stellar Esport",
+   "country": "United States of America",
+   "players": [
+    {
+     "ign": "STL.LOTEXBAU",
+     "role": "Sniper"
+    },
+    {
+     "ign": "STL.Ericka",
+     "role": "Rusher"
+    },
+    {
+     "ign": "STL.Lins7",
+     "role": "Sniper"
+    },
+    {
+     "ign": "STL.Loro",
+     "role": "Rusher"
+    },
+    {
+     "ign": "STL.Salami",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "INF",
+   "name": "Team Infinity",
+   "country": "Bangladesh",
+   "players": [
+    {
+     "ign": "INF.RUSTY",
+     "role": "Bomber"
+    },
+    {
+     "ign": "INF.MIKEY",
+     "role": "Sniper"
+    },
+    {
+     "ign": "INF.OVI",
+     "role": "Rusher"
+    },
+    {
+     "ign": "INF.MATRIX",
+     "role": "Support"
+    },
+    {
+     "ign": "INF.ROMAN",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "PRT",
+   "name": "Pirate Esports",
+   "country": "Bangladesh",
+   "players": [
+    {
+     "ign": "PRT.RASEL",
+     "role": "Bomber"
+    },
+    {
+     "ign": "PRT.TAJZ",
+     "role": "Rusher"
+    },
+    {
+     "ign": "PRT.TOKI",
+     "role": "Sniper"
+    },
+    {
+     "ign": "PRT.AZOIC",
+     "role": "Sniper"
+    },
+    {
+     "ign": "PRT.FLAMEX",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "TW",
+   "name": "Total Winner Esports",
+   "country": "Pakistan",
+   "players": [
+    {
+     "ign": "TW.AFLATOON",
+     "role": "Sniper"
+    },
+    {
+     "ign": "TW.PRINCE",
+     "role": "Rusher"
+    },
+    {
+     "ign": "TW.HUNTER",
+     "role": "Bomber"
+    },
+    {
+     "ign": "TW.SAMI",
+     "role": "Rusher"
+    },
+    {
+     "ign": "TW.MOMIN",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "HORA",
+   "name": "Horaa Esports",
+   "country": "Nepal",
+   "players": [
+    {
+     "ign": "HORA.STOPz",
+     "role": "Bomber"
+    },
+    {
+     "ign": "HORA.BHUDU",
+     "role": "Sniper"
+    },
+    {
+     "ign": "HORA.SPARSY",
+     "role": "Rusher"
+    },
+    {
+     "ign": "HORA.BLUEe",
+     "role": "Rusher"
+    },
+    {
+     "ign": "HORA.SAVAGE",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "XP",
+   "name": "xProjekt",
+   "country": "Morocco",
+   "players": [
+    {
+     "ign": "XP.SKYITO",
+     "role": "Rusher"
+    },
+    {
+     "ign": "XP.POKIIX",
+     "role": "Sniper"
+    },
+    {
+     "ign": "XP.Z4CK",
+     "role": "Bomber"
+    },
+    {
+     "ign": "XP.LBEHJA",
+     "role": "Rusher"
+    },
+    {
+     "ign": "XP.PERUVI",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "PDX",
+   "name": "ParadoX Gaming",
+   "country": "South Africa",
+   "players": [
+    {
+     "ign": "PDX.WINDY",
+     "role": "Rusher"
+    },
+    {
+     "ign": "PDX.SNEAKY",
+     "role": "Sniper"
+    },
+    {
+     "ign": "PDX.DENRIQUE",
+     "role": "Support"
+    },
+    {
+     "ign": "PDX.LEDX",
+     "role": "Sniper"
+    },
+    {
+     "ign": "PDX.L2K",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "TAG",
+   "name": "Team Apex Gaming",
+   "country": "India",
+   "players": [
+    {
+     "ign": "TAG.KD",
+     "role": "Sniper"
+    },
+    {
+     "ign": "TAG.SAHIL",
+     "role": "Bomber"
+    },
+    {
+     "ign": "TAG.SHOTO",
+     "role": "Rusher"
+    },
+    {
+     "ign": "TAG.WOLVIN",
+     "role": "Support"
+    },
+    {
+     "ign": "TAG.LOUIS",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "RES",
+   "name": "Resurrection Esports",
+   "country": "India",
+   "players": [
+    {
+     "ign": "RES.DAAFIQ",
+     "role": "Rusher"
+    },
+    {
+     "ign": "RES.ZIYAN",
+     "role": "Sniper"
+    },
+    {
+     "ign": "RES.SIDAK",
+     "role": "Bomber"
+    },
+    {
+     "ign": "RES.KRISH",
+     "role": "Rusher"
+    },
+    {
+     "ign": "RES.UJJWAL",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "TSG",
+   "name": "TSG Pros",
+   "country": "India",
+   "players": [
+    {
+     "ign": "TSG.STRUGGLE",
+     "role": "Bomber"
+    },
+    {
+     "ign": "TSG.BLOOD14",
+     "role": "Rusher"
+    },
+    {
+     "ign": "TSG.SOMI",
+     "role": "Rusher"
+    },
+    {
+     "ign": "TSG.ARJUNN",
+     "role": "Sniper"
+    },
+    {
+     "ign": "TSG.SALLU09",
+     "role": "Substitute"
+    }
+   ]
+  }
+ ],
+ "stages": [
+  {
+   "name": "Phase 1",
+   "days": [
+    "Week 1 Day 1",
+    "Week 1 Day 2",
+    "Week 1 Day 3",
+    "Week 2 Day 1",
+    "Week 2 Day 2",
+    "Week 2 Day 3"
+   ]
+  },
+  {
+   "name": "Phase 2 Day 1",
+   "days": []
+  },
+  {
+   "name": "Phase 2 Day 2",
+   "days": []
+  },
+  {
+   "name": "Phase 2 Day 3",
+   "days": []
+  },
+  {
+   "name": "Phase 2 Day 4",
+   "days": []
+  },
+  {
+   "name": "Last Chance",
+   "days": []
+  },
+  {
+   "name": "Grand Finals",
+   "days": [],
+   "championRush": 110
+  }
+ ],
+ "sessions": [
+  {
+   "stage": "Phase 1",
+   "day": "Week 1 Day 1",
+   "matches": [
+    {
+     "map": "Purgatory",
+     "startTime": "2026-11-06T12:45:00+05:30",
+     "results": {
+      "LOUD": [1, 10],
+      "BRU": [6, 5],
+      "RRQ": [3, 12],
+      "GOW": [12, 1],
+      "STL": [7, 9],
+      "ONIC": [5, 7],
+      "BC": [2, 10],
+      "XP": [9, 9],
+      "HORA": [10, 5],
+      "TW": [8, 2],
+      "TSG": [11, 4],
+      "GD": [4, 13]
+     }
+    },
+    {
+     "map": "Solara",
+     "startTime": "2026-11-06T13:15:00+05:30",
+     "results": {
+      "LOUD": [2, 21],
+      "BRU": [9, 17],
+      "RRQ": [3, 4],
+      "GOW": [4, 8],
+      "STL": [8, 3],
+      "ONIC": [7, 11],
+      "BC": [5, 13],
+      "XP": [11, 4],
+      "HORA": [6, 2],
+      "TW": [1, 13],
+      "TSG": [10, 1],
+      "GD": [12, 4]
+     }
+    },
+    {
+     "map": "Nexterra",
+     "startTime": "2026-11-06T13:45:00+05:30",
+     "results": {
+      "LOUD": [1, 13],
+      "BRU": [4, 16],
+      "RRQ": [7, 9],
+      "GOW": [6, 9],
+      "STL": [5, 4],
+      "ONIC": [3, 13],
+      "BC": [9, 6],
+      "XP": [8, 6],
+      "HORA": [11, 0],
+      "TW": [10, 1],
+      "TSG": [2, 6],
+      "GD": [12, 0]
+     }
+    },
+    {
+     "map": "Kalahari",
+     "startTime": "2026-11-06T14:20:00+05:30",
+     "results": {
+      "LOUD": [4, 13],
+      "BRU": [1, 7],
+      "RRQ": [2, 17],
+      "GOW": [6, 12],
+      "STL": [5, 8],
+      "ONIC": [3, 9],
+      "BC": [10, 6],
+      "XP": [9, 6],
+      "HORA": [7, 1],
+      "TW": [11, 0],
+      "TSG": [8, 3],
+      "GD": [12, 1]
+     }
+    },
+    {
+     "map": "Bermuda",
+     "startTime": "2026-11-06T14:50:00+05:30",
+     "results": {
+      "LOUD": [7, 13],
+      "BRU": [5, 7],
+      "RRQ": [4, 14],
+      "GOW": [1, 10],
+      "STL": [3, 8],
+      "ONIC": [8, 3],
+      "BC": [6, 7],
+      "XP": [9, 15],
+      "HORA": [2, 11],
+      "TW": [12, 0],
+      "TSG": [10, 2],
+      "GD": [11, 2]
+     }
+    },
+    {
+     "map": "Kalahari",
+     "startTime": "2026-11-06T15:20:00+05:30",
+     "results": {
+      "LOUD": [3, 2],
+      "BRU": [1, 15],
+      "RRQ": [5, 11],
+      "GOW": [4, 6],
+      "STL": [6, 14],
+      "ONIC": [12, 3],
+      "BC": [9, 5],
+      "XP": [7, 8],
+      "HORA": [8, 8],
+      "TW": [11, 5],
+      "TSG": [10, 3],
+      "GD": [2, 5, 15]
+     }
+    }
+   ]
+  },
+  {
+   "stage": "Phase 1",
+   "day": "Week 1 Day 1",
+   "matches": [
+    {
+     "map": "Nexterra",
+     "startTime": "2026-11-06T17:45:00+05:30",
+     "results": {
+      "FL": [3, 15],
+      "FX": [2, 14],
+      "PE": [1, 15],
+      "BTR": [11, 6],
+      "AG": [10, 0],
+      "LOS": [8, 8],
+      "LYON": [9, 6],
+      "TAG": [4, 4],
+      "INF": [6, 5],
+      "PDX": [12, 0],
+      "RES": [5, 4],
+      "PRT": [7, 2]
+     }
+    },
+    {
+     "map": "Purgatory",
+     "startTime": "2026-11-06T18:15:00+05:30",
+     "results": {
+      "FL": [5, 8],
+      "FX": [2, 9],
+      "PE": [1, 20],
+      "BTR": [6, 6],
+      "AG": [3, 8],
+      "LOS": [4, 6],
+      "LYON": [12, 1],
+      "TAG": [11, 0],
+      "INF": [8, 4],
+      "PDX": [7, 6],
+      "RES": [9, 4],
+      "PRT": [10, 0]
+     }
+    },
+    {
+     "map": "Solara",
+     "startTime": "2026-11-06T18:45:00+05:30",
+     "results": {
+      "FL": [2, 14],
+      "FX": [1, 22],
+      "PE": [9, 6],
+      "BTR": [3, 18],
+      "AG": [5, 10],
+      "LOS": [6, 6],
+      "LYON": [10, 9],
+      "TAG": [4, 5],
+      "INF": [7, 4],
+      "PDX": [8, 8],
+      "RES": [11, 5],
+      "PRT": [12, 6]
+     }
+    },
+    {
+     "map": "Kalahari",
+     "startTime": "2026-11-06T19:20:00+05:30",
+     "results": {
+      "FL": [2, 20],
+      "FX": [8, 4],
+      "PE": [4, 11],
+      "BTR": [7, 6],
+      "AG": [1, 11],
+      "LOS": [12, 2],
+      "LYON": [3, 18],
+      "TAG": [10, 2],
+      "INF": [9, 10],
+      "PDX": [5, 2],
+      "RES": [11, 4],
+      "PRT": [6, 5]
+     }
+    },
+    {
+     "map": "Bermuda",
+     "startTime": "2026-11-06T19:50:00+05:30",
+     "results": {
+      "FL": [6, 7],
+      "FX": [3, 5],
+      "PE": [1, 16],
+      "BTR": [7, 6],
+      "AG": [5, 0],
+      "LOS": [2, 15],
+      "LYON": [10, 7],
+      "TAG": [4, 12],
+      "INF": [9, 4],
+      "PDX": [12, 0],
+      "RES": [11, 1],
+      "PRT": [8, 2]
+     }
+    },
+    {
+     "map": "Purgatory",
+     "startTime": "2026-11-06T20:20:00+05:30",
+     "results": {
+      "FL": [1, 10],
+      "FX": [2, 18],
+      "PE": [8, 5],
+      "BTR": [3, 12],
+      "AG": [5, 10],
+      "LOS": [7, 6],
+      "LYON": [6, 8],
+      "TAG": [4, 12],
+      "INF": [9, 5],
+      "PDX": [10, 2],
+      "RES": [11, 3],
+      "PRT": [12, 0]
+     }
+    }
+   ]
+  },
+  {
+   "stage": "Phase 1",
+   "day": "Week 1 Day 2",
+   "matches": [
+    {
+     "map": "Purgatory",
+     "startTime": "2026-11-07T12:45:00+05:30",
+     "results": {
+      "FX": [11, 0],
+      "BRU": [1, 12],
+      "RES": [2, 6],
+      "LYON": [8, 10],
+      "PE": [6, 23],
+      "GD": [12, 0],
+      "TSG": [7, 0],
+      "BTR": [5, 3],
+      "STL": [4, 6],
+      "PRT": [10, 2],
+      "ONIC": [9, 1],
+      "TW": [3, 3]
+     }
+    },
+    {
+     "map": "Kalahari",
+     "startTime": "2026-11-07T13:15:00+05:30",
+     "results": {
+      "FX": [1, 15],
+      "BRU": [3, 9],
+      "RES": [4, 4],
+      "LYON": [5, 15],
+      "PE": [7, 4],
+      "GD": [10, 4],
+      "TSG": [9, 4],
+      "BTR": [8, 8],
+      "STL": [2, 7],
+      "PRT": [12, 1],
+      "ONIC": [11, 3],
+      "TW": [6, 2]
+     }
+    },
+    {
+     "map": "Solara",
+     "startTime": "2026-11-07T13:45:00+05:30",
+     "results": {
+      "FX": [2, 15],
+      "BRU": [10, 8],
+      "RES": [3, 17],
+      "LYON": [5, 13],
+      "PE": [6, 14],
+      "GD": [1, 13],
+      "TSG": [4, 2],
+      "BTR": [8, 4],
+      "STL": [12, 0],
+      "PRT": [7, 4],
+      "ONIC": [11, 3],
+      "TW": [9, 2]
+     }
+    },
+    {
+     "map": "Bermuda",
+     "startTime": "2026-11-07T14:20:00+05:30",
+     "results": {
+      "FX": [1, 22],
+      "BRU": [2, 14],
+      "RES": [5, 9],
+      "LYON": [10, 10],
+      "PE": [12, 3],
+      "GD": [3, 7],
+      "TSG": [9, 6],
+      "BTR": [6, 3],
+      "STL": [4, 1],
+      "PRT": [8, 8],
+      "ONIC": [11, 7],
+      "TW": [7, 11]
+     }
+    },
+    {
+     "map": "Nexterra",
+     "startTime": "2026-11-07T14:50:00+05:30",
+     "results": {
+      "FX": [6, 13],
+      "BRU": [1, 11],
+      "RES": [9, 10],
+      "LYON": [4, 6],
+      "PE": [7, 10],
+      "GD": [2, 13],
+      "TSG": [8, 10],
+      "BTR": [3, 10],
+      "STL": [12, 1],
+      "PRT": [5, 8],
+      "ONIC": [11, 4],
+      "TW": [10, 2]
+     }
+    },
+    {
+     "map": "Bermuda",
+     "startTime": "2026-11-07T15:20:00+05:30",
+     "results": {
+      "FX": [8, 5],
+      "BRU": [9, 2],
+      "RES": [2, 13],
+      "LYON": [6, 14],
+      "PE": [5, 11],
+      "GD": [12, 0],
+      "TSG": [1, 8],
+      "BTR": [7, 3],
+      "STL": [3, 6],
+      "PRT": [10, 7],
+      "ONIC": [4, 17],
+      "TW": [11, 3]
+     }
+    }
+   ]
+  },
+  {
+   "stage": "Phase 1",
+   "day": "Week 1 Day 2",
+   "matches": [
+    {
+     "map": "Nexterra",
+     "startTime": "2026-11-07T17:45:00+05:30",
+     "results": {
+      "RRQ": [4, 11],
+      "LOS": [2, 21],
+      "GOW": [6, 10],
+      "AG": [11, 2],
+      "FL": [12, 1],
+      "LOUD": [8, 8],
+      "HORA": [9, 3],
+      "TAG": [1, 20],
+      "XP": [7, 5],
+      "INF": [3, 5],
+      "PDX": [5, 2],
+      "BC": [10, 5]
+     }
+    },
+    {
+     "map": "Kalahari",
+     "startTime": "2026-11-07T18:15:00+05:30",
+     "results": {
+      "RRQ": [1, 12],
+      "LOS": [8, 11],
+      "GOW": [5, 1],
+      "AG": [10, 3],
+      "FL": [6, 11],
+      "LOUD": [7, 4],
+      "HORA": [3, 9],
+      "TAG": [12, 4],
+      "XP": [2, 19],
+      "INF": [4, 7],
+      "PDX": [11, 7],
+      "BC": [9, 4]
+     }
+    },
+    {
+     "map": "Solara",
+     "startTime": "2026-11-07T18:45:00+05:30",
+     "results": {
+      "RRQ": [8, 1],
+      "LOS": [3, 10],
+      "GOW": [1, 21],
+      "AG": [2, 14],
+      "FL": [7, 4],
+      "LOUD": [4, 10],
+      "HORA": [5, 6],
+      "TAG": [12, 0],
+      "XP": [9, 11],
+      "INF": [6, 5],
+      "PDX": [11, 5],
+      "BC": [10, 4]
+     }
+    },
+    {
+     "map": "Purgatory",
+     "startTime": "2026-11-07T19:20:00+05:30",
+     "results": {
+      "RRQ": [2, 17],
+      "LOS": [6, 11],
+      "GOW": [8, 8],
+      "AG": [11, 4],
+      "FL": [1, 13],
+      "LOUD": [7, 6],
+      "HORA": [4, 9],
+      "TAG": [3, 12],
+      "XP": [10, 3],
+      "INF": [12, 1],
+      "PDX": [5, 6],
+      "BC": [9, 2]
+     }
+    },
+    {
+     "map": "Bermuda",
+     "startTime": "2026-11-07T19:50:00+05:30",
+     "results": {
+      "RRQ": [1, 17],
+      "LOS": [5, 9],
+      "GOW": [4, 12],
+      "AG": [7, 14],
+      "FL": [6, 4],
+      "LOUD": [2, 7],
+      "HORA": [8, 3],
+      "TAG": [12, 1],
+      "XP": [11, 0],
+      "INF": [3, 9],
+      "PDX": [9, 7],
+      "BC": [10, 1]
+     }
+    },
+    {
+     "map": "Bermuda",
+     "startTime": "2026-11-07T20:20:00+05:30",
+     "results": {
+      "RRQ": [2, 11],
+      "LOS": [5, 8],
+      "GOW": [4, 13],
+      "AG": [1, 25],
+      "FL": [6, 13],
+      "LOUD": [8, 9],
+      "HORA": [3, 2],
+      "TAG": [12, 3],
+      "XP": [11, 4],
+      "INF": [10, 2],
+      "PDX": [9, 0],
+      "BC": [7, 4]
+     }
+    }
+   ]
+  },
+  {
+   "stage": "Phase 1",
+   "day": "Week 1 Day 3",
+   "matches": [
+    {
+     "map": "Nexterra",
+     "startTime": "2026-11-08T12:45:00+05:30",
+     "results": {
+      "LOS": [3, 22],
+      "AG": [1, 14],
+      "FL": [8, 16],
+      "ONIC": [5, 9],
+      "TAG": [2, 10],
+      "BRU": [4, 10],
+      "GD": [11, 3],
+      "INF": [9, 5],
+      "STL": [7, 2],
+      "PDX": [10, 1],
+      "TSG": [6, 4],
+      "TW": [12, 0]
+     }
+    },
+    {
+     "map": "Solara",
+     "startTime": "2026-11-08T13:15:00+05:30",
+     "results": {
+      "LOS": [5, 12],
+      "AG": [3, 11],
+      "FL": [2, 16],
+      "ONIC": [1, 23],
+      "TAG": [12, 1],
+      "BRU": [4, 6],
+      "GD": [9, 3],
+      "INF": [8, 3],
+      "STL": [7, 4],
+      "PDX": [10, 2],
+      "TSG": [11, 2],
+      "TW": [6, 4]
+     }
+    },
+    {
+     "map": "Bermuda",
+     "startTime": "2026-11-08T13:45:00+05:30",
+     "results": {
+      "LOS": [3, 11],
+      "AG": [1, 17],
+      "FL": [5, 18],
+      "ONIC": [4, 6],
+      "TAG": [11, 4],
+      "BRU": [6, 7],
+      "GD": [2, 5],
+      "INF": [8, 1],
+      "STL": [12, 5],
+      "PDX": [7, 6],
+      "TSG": [10, 2],
+      "TW": [9, 0]
+     }
+    },
+    {
+     "map": "Purgatory",
+     "startTime": "2026-11-08T14:20:00+05:30",
+     "results": {
+      "LOS": [1, 12],
+      "AG": [6, 0],
+      "FL": [3, 15],
+      "ONIC": [8, 5],
+      "TAG": [4, 18],
+      "BRU": [9, 4],
+      "GD": [2, 14],
+      "INF": [7, 1],
+      "STL": [11, 5],
+      "PDX": [12, 1],
+      "TSG": [5, 7],
+      "TW": [10, 3]
+     }
+    },
+    {
+     "map": "Kalahari",
+     "startTime": "2026-11-08T14:50:00+05:30",
+     "results": {
+      "LOS": [1, 16],
+      "AG": [9, 11],
+      "FL": [7, 11],
+      "ONIC": [8, 8],
+      "TAG": [5, 11],
+      "BRU": [10, 1],
+      "GD": [2, 5],
+      "INF": [3, 9],
+      "STL": [6, 6],
+      "PDX": [4, 10],
+      "TSG": [11, 0],
+      "TW": [12, 0]
+     }
+    },
+    {
+     "map": "Random map",
+     "startTime": "2026-11-08T15:20:00+05:30",
+     "results": {
+      "LOS": [7, 12],
+      "AG": [2, 13],
+      "FL": [10, 6],
+      "ONIC": [3, 7],
+      "TAG": [1, 8],
+      "BRU": [6, 5],
+      "GD": [12, 0],
+      "INF": [4, 11],
+      "STL": [5, 12],
+      "PDX": [8, 5],
+      "TSG": [11, 1],
+      "TW": [9, 7]
+     }
+    }
+   ]
+  },
+  {
+   "stage": "Phase 1",
+   "day": "Week 1 Day 3",
+   "matches": [
+    {
+     "map": "Nexterra",
+     "startTime": "2026-11-08T17:45:00+05:30",
+     "results": {
+      "PE": [6, 7],
+      "GOW": [4, 7],
+      "FX": [8, 12],
+      "LOUD": [1, 12],
+      "RRQ": [2, 17],
+      "BC": [3, 14],
+      "LYON": [11, 17],
+      "HORA": [5, 13],
+      "BTR": [12, 0],
+      "XP": [9, 12],
+      "RES": [7, 8],
+      "PRT": [10, 3]
+     }
+    },
+    {
+     "map": "Solara",
+     "startTime": "2026-11-08T18:15:00+05:30",
+     "results": {
+      "PE": [2, 20],
+      "GOW": [6, 4],
+      "FX": [10, 9],
+      "LOUD": [5, 8],
+      "RRQ": [7, 2],
+      "BC": [8, 4],
+      "LYON": [3, 6],
+      "HORA": [9, 4],
+      "BTR": [4, 8],
+      "XP": [12, 0],
+      "RES": [1, 12],
+      "PRT": [11, 0]
+     }
+    },
+    {
+     "map": "Kalahari",
+     "startTime": "2026-11-08T18:45:00+05:30",
+     "results": {
+      "PE": [2, 14],
+      "GOW": [3, 13],
+      "FX": [1, 11],
+      "LOUD": [6, 8],
+      "RRQ": [7, 4],
+      "BC": [10, 2],
+      "LYON": [4, 7],
+      "HORA": [12, 0],
+      "BTR": [9, 3],
+      "XP": [5, 10],
+      "RES": [11, 1],
+      "PRT": [8, 7]
+     }
+    },
+    {
+     "map": "Purgatory",
+     "startTime": "2026-11-08T19:20:00+05:30",
+     "results": {
+      "PE": [1, 18],
+      "GOW": [4, 10],
+      "FX": [7, 1],
+      "LOUD": [12, 2],
+      "RRQ": [5, 0],
+      "BC": [10, 9],
+      "LYON": [6, 16],
+      "HORA": [3, 8],
+      "BTR": [2, 14],
+      "XP": [8, 6],
+      "RES": [9, 2],
+      "PRT": [11, 5]
+     }
+    },
+    {
+     "map": "Bermuda",
+     "startTime": "2026-11-08T19:50:00+05:30",
+     "results": {
+      "PE": [11, 3],
+      "GOW": [5, 6],
+      "FX": [3, 19],
+      "LOUD": [1, 7],
+      "RRQ": [9, 1],
+      "BC": [2, 11],
+      "LYON": [10, 2],
+      "HORA": [7, 6],
+      "BTR": [6, 2],
+      "XP": [4, 8],
+      "RES": [8, 2],
+      "PRT": [12, 0]
+     }
+    },
+    {
+     "map": "Random map",
+     "startTime": "2026-11-08T20:20:00+05:30",
+     "results": {
+      "PE": [4, 11],
+      "GOW": [2, 14],
+      "FX": [7, 4],
+      "LOUD": [9, 8],
+      "RRQ": [1, 14],
+      "BC": [6, 8],
+      "LYON": [12, 0],
+      "HORA": [5, 11],
+      "BTR": [3, 6],
+      "XP": [11, 6],
+      "RES": [10, 7],
+      "PRT": [8, 5]
+     }
+    }
+   ]
+  },
+  {
+   "stage": "Phase 1",
+   "day": "Week 2 Day 1",
+   "matches": [
+    {
+     "map": "Nexterra",
+     "startTime": "2026-11-13T12:45:00+05:30",
+     "results": {
+      "LYON": [7, 9],
+      "LOS": [2, 8],
+      "FX": [8, 11],
+      "FL": [3, 6],
+      "AG": [5, 8],
+      "PE": [1, 23],
+      "INF": [12, 4],
+      "RES": [6, 11],
+      "PDX": [4, 9],
+      "BTR": [10, 1],
+      "TAG": [9, 6],
+      "PRT": [11, 2]
+     }
+    },
+    {
+     "map": "Kalahari",
+     "startTime": "2026-11-13T13:15:00+05:30",
+     "results": {
+      "LYON": [2, 19],
+      "LOS": [1, 14],
+      "FX": [4, 4],
+      "FL": [9, 4],
+      "AG": [5, 11],
+      "PE": [7, 17],
+      "INF": [3, 4],
+      "RES": [11, 4],
+      "PDX": [10, 8],
+      "BTR": [6, 6],
+      "TAG": [8, 5],
+      "PRT": [12, 0]
+     }
+    },
+    {
+     "map": "Solara",
+     "startTime": "2026-11-13T13:45:00+05:30",
+     "results": {
+      "LYON": [4, 20],
+      "LOS": [6, 6],
+      "FX": [2, 20],
+      "FL": [7, 13],
+      "AG": [9, 8],
+      "PE": [10, 11],
+      "INF": [1, 17],
+      "RES": [8, 3],
+      "PDX": [11, 2],
+      "BTR": [3, 1],
+      "TAG": [12, 1],
+      "PRT": [5, 6]
+     }
+    },
+    {
+     "map": "Bermuda",
+     "startTime": "2026-11-13T14:20:00+05:30",
+     "results": {
+      "LYON": [3, 5],
+      "LOS": [1, 16],
+      "FX": [5, 3],
+      "FL": [7, 15],
+      "AG": [8, 7],
+      "PE": [9, 2],
+      "INF": [12, 0],
+      "RES": [10, 3],
+      "PDX": [2, 13],
+      "BTR": [4, 5],
+      "TAG": [11, 5],
+      "PRT": [6, 1]
+     }
+    },
+    {
+     "map": "Purgatory",
+     "startTime": "2026-11-13T14:50:00+05:30",
+     "results": {
+      "LYON": [1, 19],
+      "LOS": [6, 4],
+      "FX": [11, 3],
+      "FL": [3, 10],
+      "AG": [4, 10],
+      "PE": [8, 3],
+      "INF": [5, 5],
+      "RES": [10, 4],
+      "PDX": [12, 3],
+      "BTR": [2, 2],
+      "TAG": [7, 10],
+      "PRT": [9, 6]
+     }
+    },
+    {
+     "map": "Random map",
+     "startTime": "2026-11-13T15:20:00+05:30",
+     "results": {
+      "LYON": [12, 0],
+      "LOS": [8, 12],
+      "FX": [2, 20],
+      "FL": [5, 14],
+      "AG": [4, 10],
+      "PE": [9, 4],
+      "INF": [3, 5],
+      "RES": [1, 20],
+      "PDX": [7, 2],
+      "BTR": [11, 4],
+      "TAG": [6, 6],
+      "PRT": [10, 2]
+     }
+    }
+   ]
+  },
+  {
+   "stage": "Phase 1",
+   "day": "Week 2 Day 1",
+   "matches": [
+    {
+     "map": "Kalahari",
+     "startTime": "2026-11-13T17:45:00+05:30",
+     "results": {
+      "BRU": [8, 9],
+      "GOW": [1, 15],
+      "LOUD": [2, 12],
+      "ONIC": [4, 10],
+      "GD": [9, 4],
+      "RRQ": [6, 8],
+      "XP": [7, 14],
+      "TSG": [3, 10],
+      "BC": [11, 0],
+      "TW": [12, 0],
+      "HORA": [5, 8],
+      "STL": [10, 0]
+     }
+    },
+    {
+     "map": "Purgatory",
+     "startTime": "2026-11-13T18:15:00+05:30",
+     "results": {
+      "BRU": [1, 16],
+      "GOW": [3, 15],
+      "LOUD": [5, 6],
+      "ONIC": [9, 6],
+      "GD": [6, 11],
+      "RRQ": [4, 14],
+      "XP": [12, 5],
+      "TSG": [7, 3],
+      "BC": [10, 3],
+      "TW": [2, 5],
+      "HORA": [8, 2],
+      "STL": [11, 2]
+     }
+    },
+    {
+     "map": "Nexterra",
+     "startTime": "2026-11-13T18:45:00+05:30",
+     "results": {
+      "BRU": [1, 25],
+      "GOW": [8, 13],
+      "LOUD": [7, 8],
+      "ONIC": [10, 12],
+      "GD": [5, 12],
+      "RRQ": [3, 12],
+      "XP": [2, 16],
+      "TSG": [11, 3],
+      "BC": [4, 16],
+      "TW": [6, 5],
+      "HORA": [12, 1],
+      "STL": [9, 6]
+     }
+    },
+    {
+     "map": "Solara",
+     "startTime": "2026-11-13T19:20:00+05:30",
+     "results": {
+      "BRU": [1, 17],
+      "GOW": [4, 16],
+      "LOUD": [2, 13],
+      "ONIC": [8, 5],
+      "GD": [7, 5],
+      "RRQ": [11, 2],
+      "XP": [6, 2],
+      "TSG": [5, 6],
+      "BC": [3, 8],
+      "TW": [10, 3],
+      "HORA": [12, 2],
+      "STL": [9, 7]
+     }
+    },
+    {
+     "map": "Bermuda",
+     "startTime": "2026-11-13T19:50:00+05:30",
+     "results": {
+      "BRU": [1, 26],
+      "GOW": [6, 7],
+      "LOUD": [2, 2],
+      "ONIC": [3, 2],
+      "GD": [7, 19],
+      "RRQ": [9, 4],
+      "XP": [11, 2],
+      "TSG": [10, 5],
+      "BC": [8, 3],
+      "TW": [4, 4],
+      "HORA": [12, 1],
+      "STL": [5, 4]
+     }
+    },
+    {
+     "map": "Random map",
+     "startTime": "2026-11-13T20:20:00+05:30",
+     "results": {
+      "BRU": [8, 4],
+      "GOW": [12, 3],
+      "LOUD": [3, 11],
+      "ONIC": [2, 22],
+      "GD": [9, 4],
+      "RRQ": [6, 7],
+      "XP": [5, 5],
+      "TSG": [4, 5],
+      "BC": [11, 4],
+      "TW": [7, 6],
+      "HORA": [1, 9],
+      "STL": [10, 7]
+     }
+    }
+   ]
+  },
+  {
+   "stage": "Phase 1",
+   "day": "Week 2 Day 2",
+   "matches": [
+    {
+     "map": "Purgatory",
+     "startTime": "2026-11-14T12:45:00+05:30",
+     "results": {
+      "XP": [4, 5],
+      "LOS": [6, 23],
+      "LOUD": [1, 20],
+      "GOW": [10, 4],
+      "FL": [11, 0],
+      "RRQ": [3, 6],
+      "TAG": [8, 6],
+      "BC": [12, 3],
+      "PDX": [2, 7],
+      "INF": [9, 5],
+      "AG": [7, 1],
+      "HORA": [5, 4]
+     }
+    },
+    {
+     "map": "Kalahari",
+     "startTime": "2026-11-14T13:15:00+05:30",
+     "results": {
+      "XP": [5, 16],
+      "LOS": [3, 5],
+      "LOUD": [2, 15],
+      "GOW": [11, 5],
+      "FL": [9, 1],
+      "RRQ": [7, 8],
+      "TAG": [6, 4],
+      "BC": [4, 5],
+      "PDX": [1, 10],
+      "INF": [10, 4],
+      "AG": [12, 0],
+      "HORA": [8, 0]
+     }
+    },
+    {
+     "map": "Solara",
+     "startTime": "2026-11-14T13:45:00+05:30",
+     "results": {
+      "XP": [12, 4],
+      "LOS": [11, 10],
+      "LOUD": [3, 8],
+      "GOW": [5, 1],
+      "FL": [10, 2],
+      "RRQ": [1, 15],
+      "TAG": [9, 12],
+      "BC": [2, 17],
+      "PDX": [6, 3],
+      "INF": [4, 4],
+      "AG": [8, 6],
+      "HORA": [7, 5]
+     }
+    },
+    {
+     "map": "Bermuda",
+     "startTime": "2026-11-14T14:20:00+05:30",
+     "results": {
+      "XP": [2, 8],
+      "LOS": [1, 16],
+      "LOUD": [7, 4],
+      "GOW": [3, 14],
+      "FL": [6, 8],
+      "RRQ": [10, 3],
+      "TAG": [11, 1],
+      "BC": [5, 9],
+      "PDX": [12, 0],
+      "INF": [8, 8],
+      "AG": [4, 9],
+      "HORA": [9, 5]
+     }
+    },
+    {
+     "map": "Nexterra",
+     "startTime": "2026-11-14T14:50:00+05:30",
+     "results": {
+      "XP": [1, 11],
+      "LOS": [9, 3],
+      "LOUD": [12, 1],
+      "GOW": [3, 8],
+      "FL": [2, 27],
+      "RRQ": [6, 7],
+      "TAG": [4, 3],
+      "BC": [7, 5],
+      "PDX": [5, 2],
+      "INF": [11, 2],
+      "AG": [10, 0],
+      "HORA": [8, 4]
+     }
+    },
+    {
+     "map": "Random map",
+     "startTime": "2026-11-14T15:20:00+05:30",
+     "results": {
+      "XP": [3, 10],
+      "LOS": [6, 5],
+      "LOUD": [11, 6],
+      "GOW": [1, 18],
+      "FL": [4, 17],
+      "RRQ": [12, 3],
+      "TAG": [2, 18],
+      "BC": [9, 2],
+      "PDX": [10, 4],
+      "INF": [8, 10],
+      "AG": [5, 12],
+      "HORA": [7, 3]
+     }
+    }
+   ]
+  },
+  {
+   "stage": "Phase 1",
+   "day": "Week 2 Day 2",
+   "matches": [
+    {
+     "map": "Solara",
+     "startTime": "2026-11-14T17:45:00+05:30",
+     "results": {
+      "BRU": [7, 3],
+      "FX": [2, 12],
+      "ONIC": [1, 15],
+      "PE": [11, 1],
+      "GD": [12, 0],
+      "TW": [6, 11],
+      "TSG": [9, 6],
+      "PRT": [5, 4],
+      "LYON": [8, 2],
+      "RES": [10, 2],
+      "BTR": [3, 10],
+      "STL": [4, 8]
+     }
+    },
+    {
+     "map": "Nexterra",
+     "startTime": "2026-11-14T18:15:00+05:30",
+     "results": {
+      "BRU": [1, 24],
+      "FX": [6, 7],
+      "ONIC": [2, 13],
+      "PE": [8, 22],
+      "GD": [7, 8],
+      "TW": [5, 6],
+      "TSG": [9, 11],
+      "PRT": [3, 6],
+      "LYON": [11, 2],
+      "RES": [10, 10],
+      "BTR": [12, 1],
+      "STL": [4, 5]
+     }
+    },
+    {
+     "map": "Bermuda",
+     "startTime": "2026-11-14T18:50:00+05:30",
+     "results": {
+      "BRU": [6, 7],
+      "FX": [1, 18],
+      "ONIC": [3, 2],
+      "PE": [9, 1],
+      "GD": [7, 5],
+      "TW": [5, 1],
+      "TSG": [8, 9],
+      "PRT": [4, 8],
+      "LYON": [2, 24],
+      "RES": [10, 3],
+      "BTR": [12, 4],
+      "STL": [11, 3]
+     }
+    },
+    {
+     "map": "Purgatory",
+     "startTime": "2026-11-14T19:25:00+05:30",
+     "results": {
+      "BRU": [1, 22],
+      "FX": [2, 5],
+      "ONIC": [6, 13],
+      "PE": [7, 1],
+      "GD": [9, 6],
+      "TW": [3, 12],
+      "TSG": [12, 1],
+      "PRT": [11, 4],
+      "LYON": [8, 6],
+      "RES": [4, 11],
+      "BTR": [10, 5],
+      "STL": [5, 5]
+     }
+    },
+    {
+     "map": "Kalahari",
+     "startTime": "2026-11-14T20:00:00+05:30",
+     "results": {
+      "BRU": [6, 16],
+      "FX": [1, 20],
+      "ONIC": [8, 5],
+      "PE": [3, 12],
+      "GD": [2, 16],
+      "TW": [10, 9],
+      "TSG": [4, 8],
+      "PRT": [7, 2],
+      "LYON": [5, 4],
+      "RES": [11, 1],
+      "BTR": [9, 11],
+      "STL": [12, 0]
+     }
+    },
+    {
+     "map": "Random map",
+     "startTime": "2026-11-14T20:25:00+05:30",
+     "results": {
+      "BRU": [8, 11],
+      "FX": [11, 8],
+      "ONIC": [3, 13],
+      "PE": [1, 18],
+      "GD": [2, 13],
+      "TW": [9, 3],
+      "TSG": [4, 8],
+      "PRT": [5, 7],
+      "LYON": [null, 0],
+      "RES": [6, 12],
+      "BTR": [10, 4],
+      "STL": [12, 4]
+     }
+    }
+   ]
+  },
+  {
+   "stage": "Phase 1",
+   "day": "Week 2 Day 3",
+   "matches": [
+    {
+     "map": "Nexterra",
+     "startTime": "2026-11-15T12:50:00+05:30",
+     "results": {
+      "RES": [3, 14],
+      "PE": [8, 12],
+      "FX": [9, 10],
+      "LOUD": [1, 9],
+      "GOW": [12, 4],
+      "RRQ": [11, 3],
+      "XP": [10, 4],
+      "LYON": [2, 19],
+      "BTR": [5, 3],
+      "BC": [4, 11],
+      "HORA": [6, 11],
+      "PRT": [7, 6]
+     }
+    },
+    {
+     "map": "Kalahari",
+     "startTime": "2026-11-15T13:30:00+05:30",
+     "results": {
+      "RES": [10, 8],
+      "PE": [9, 6],
+      "FX": [5, 20],
+      "LOUD": [6, 12],
+      "GOW": [3, 17],
+      "RRQ": [1, 12],
+      "XP": [7, 3],
+      "LYON": [8, 18],
+      "BTR": [4, 5],
+      "BC": [11, 4],
+      "HORA": [2, 7],
+      "PRT": [12, 4]
+     }
+    },
+    {
+     "map": "Purgatory",
+     "startTime": "2026-11-15T14:05:00+05:30",
+     "results": {
+      "RES": [12, 2],
+      "PE": [5, 13],
+      "FX": [7, 14],
+      "LOUD": [4, 10],
+      "GOW": [8, 2],
+      "RRQ": [2, 15],
+      "XP": [6, 7],
+      "LYON": [11, 0],
+      "BTR": [3, 6],
+      "BC": [1, 9],
+      "HORA": [9, 3],
+      "PRT": [10, 6]
+     }
+    },
+    {
+     "map": "Solara",
+     "startTime": "2026-11-15T14:35:00+05:30",
+     "results": {
+      "RES": [3, 11],
+      "PE": [1, 15],
+      "FX": [8, 18],
+      "LOUD": [10, 9],
+      "GOW": [11, 4],
+      "RRQ": [5, 0],
+      "XP": [7, 6],
+      "LYON": [2, 11],
+      "BTR": [9, 3],
+      "BC": [6, 5],
+      "HORA": [4, 5],
+      "PRT": [12, 0]
+     }
+    },
+    {
+     "map": "Bermuda",
+     "startTime": "2026-11-15T15:05:00+05:30",
+     "results": {
+      "RES": [2, 16],
+      "PE": [5, 10],
+      "FX": [8, 18],
+      "LOUD": [6, 7],
+      "GOW": [1, 11],
+      "RRQ": [4, 8],
+      "XP": [7, 8],
+      "LYON": [10, 1],
+      "BTR": [3, 11],
+      "BC": [11, 1],
+      "HORA": [12, 0],
+      "PRT": [9, 3]
+     }
+    },
+    {
+     "map": "Random map",
+     "startTime": "2026-11-15T15:40:00+05:30",
+     "results": {
+      "RES": [1, 18],
+      "PE": [2, 12],
+      "FX": [10, 1],
+      "LOUD": [5, 17],
+      "GOW": [4, 11],
+      "RRQ": [9, 2],
+      "XP": [6, 25],
+      "LYON": [12, 0],
+      "BTR": [8, 3],
+      "BC": [7, 7],
+      "HORA": [3, 7],
+      "PRT": [11, 0]
+     }
+    }
+   ]
+  },
+  {
+   "stage": "Phase 1",
+   "day": "Week 2 Day 3",
+   "matches": [
+    {
+     "map": "Bermuda",
+     "startTime": "2026-11-15T17:45:00+05:30",
+     "results": {
+      "LOS": [8, 7],
+      "GD": [1, 14],
+      "BRU": [12, 0],
+      "FL": [5, 15],
+      "AG": [7, 4],
+      "INF": [2, 18],
+      "ONIC": [4, 7],
+      "TSG": [3, 5],
+      "TW": [11, 6],
+      "STL": [9, 5],
+      "PDX": [6, 3],
+      "TAG": [10, 1]
+     }
+    },
+    {
+     "map": "Kalahari",
+     "startTime": "2026-11-15T18:15:00+05:30",
+     "results": {
+      "LOS": [1, 19],
+      "GD": [5, 10],
+      "BRU": [4, 13],
+      "FL": [12, 2],
+      "AG": [2, 20],
+      "INF": [10, 2],
+      "ONIC": [9, 3],
+      "TSG": [6, 8],
+      "TW": [3, 5],
+      "STL": [8, 6],
+      "PDX": [11, 1],
+      "TAG": [7, 9]
+     }
+    },
+    {
+     "map": "Purgatory",
+     "startTime": "2026-11-15T18:45:00+05:30",
+     "results": {
+      "LOS": [3, 11],
+      "GD": [8, 13],
+      "BRU": [2, 10],
+      "FL": [6, 12],
+      "AG": [1, 28],
+      "INF": [9, 4],
+      "ONIC": [4, 7],
+      "TSG": [5, 6],
+      "TW": [11, 4],
+      "STL": [7, 2],
+      "PDX": [12, 2],
+      "TAG": [10, 5]
+     }
+    },
+    {
+     "map": "Nexterra",
+     "startTime": "2026-11-15T19:20:00+05:30",
+     "results": {
+      "LOS": [2, 19],
+      "GD": [6, 12],
+      "BRU": [3, 16],
+      "FL": [10, 11],
+      "AG": [12, 2],
+      "INF": [7, 5],
+      "ONIC": [8, 6],
+      "TSG": [5, 5],
+      "TW": [9, 3],
+      "STL": [4, 2],
+      "PDX": [1, 13],
+      "TAG": [11, 6]
+     }
+    },
+    {
+     "map": "Solara",
+     "startTime": "2026-11-15T19:50:00+05:30",
+     "results": {
+      "LOS": [2, 16],
+      "GD": [7, 10],
+      "BRU": [1, 16],
+      "FL": [9, 1],
+      "AG": [11, 3],
+      "INF": [8, 12],
+      "ONIC": [3, 25],
+      "TSG": [5, 6],
+      "TW": [6, 11],
+      "STL": [10, 0],
+      "PDX": [4, 1],
+      "TAG": [12, 0]
+     }
+    },
+    {
+     "map": "Random map",
+     "startTime": "2026-11-15T20:20:00+05:30",
+     "results": {
+      "LOS": [9, 8],
+      "GD": [2, 7],
+      "BRU": [6, 5],
+      "FL": [4, 26],
+      "AG": [10, 4],
+      "INF": [5, 13],
+      "ONIC": [11, 0],
+      "TSG": [3, 2],
+      "TW": [8, 5],
+      "STL": [1, 7],
+      "PDX": [12, 0],
+      "TAG": [7, 2]
+     }
+    }
+   ]
+  },
+  {
+   "stage": "Phase 2 Day 1",
+   "day": null,
+   "matches": [
+    {
+     "map": "Solara",
+     "startTime": "2026-11-19T17:45:00+05:30",
+     "results": {
+      "PE": [7, 6],
+      "AG": [4, 10],
+      "RRQ": [5, 1],
+      "LOUD": [6, 7],
+      "XP": [9, 12],
+      "FL": [2, 11],
+      "LYON": [11, 2],
+      "ONIC": [1, 18],
+      "BRU": [3, 12],
+      "LOS": [8, 6],
+      "FX": [12, 1],
+      "GOW": [10, 4]
+     }
+    },
+    {
+     "map": "Purgatory",
+     "startTime": "2026-11-19T18:15:00+05:30",
+     "results": {
+      "PE": [1, 13],
+      "AG": [11, 10],
+      "RRQ": [8, 5],
+      "LOUD": [4, 4],
+      "XP": [6, 5],
+      "FL": [5, 7],
+      "LYON": [2, 11],
+      "ONIC": [9, 5],
+      "BRU": [3, 10],
+      "LOS": [12, 1],
+      "FX": [7, 7],
+      "GOW": [10, 1]
+     }
+    },
+    {
+     "map": "Bermuda",
+     "startTime": "2026-11-19T18:45:00+05:30",
+     "results": {
+      "PE": [2, 4],
+      "AG": [9, 7],
+      "RRQ": [1, 18],
+      "LOUD": [4, 6],
+      "XP": [8, 3],
+      "FL": [3, 7],
+      "LYON": [12, 0],
+      "ONIC": [10, 4],
+      "BRU": [7, 2],
+      "LOS": [5, 12],
+      "FX": [11, 1],
+      "GOW": [6, 5]
+     }
+    },
+    {
+     "map": "Nexterra",
+     "startTime": "2026-11-19T19:20:00+05:30",
+     "results": {
+      "PE": [10, 8],
+      "AG": [3, 11],
+      "RRQ": [2, 12],
+      "LOUD": [1, 17],
+      "XP": [7, 2],
+      "FL": [6, 15],
+      "LYON": [8, 2],
+      "ONIC": [11, 8],
+      "BRU": [12, 5],
+      "LOS": [4, 8],
+      "FX": [9, 6],
+      "GOW": [5, 5]
+     }
+    },
+    {
+     "map": "Kalahari",
+     "startTime": "2026-11-19T19:50:00+05:30",
+     "results": {
+      "PE": [3, 20],
+      "AG": [1, 17],
+      "RRQ": [2, 5],
+      "LOUD": [7, 1],
+      "XP": [4, 22],
+      "FL": [11, 3],
+      "LYON": [6, 8],
+      "ONIC": [9, 3],
+      "BRU": [5, 2],
+      "LOS": [10, 5],
+      "FX": [12, 0],
+      "GOW": [8, 7]
+     }
+    },
+    {
+     "map": "Random map",
+     "startTime": "2026-11-19T20:20:00+05:30",
+     "results": {
+      "PE": [4, 9],
+      "AG": [6, 10],
+      "RRQ": [2, 6],
+      "LOUD": [3, 14],
+      "XP": [9, 12],
+      "FL": [11, 3],
+      "LYON": [1, 13],
+      "ONIC": [8, 6],
+      "BRU": [10, 4],
+      "LOS": [12, 2],
+      "FX": [5, 18],
+      "GOW": [7, 2]
+     }
+    }
+   ]
+  },
+  {
+   "stage": "Phase 2 Day 2",
+   "day": null,
+   "matches": [
+    {
+     "map": "Solara",
+     "startTime": "2026-11-20T17:45:00+05:30",
+     "results": {
+      "FX": [4, 14],
+      "LOUD": [3, 6],
+      "RRQ": [7, 0],
+      "LYON": [8, 13],
+      "GOW": [2, 6],
+      "FL": [9, 7],
+      "LOS": [1, 7],
+      "GD": [6, 1],
+      "BRU": [5, 4],
+      "RES": [11, 3],
+      "XP": [10, 6],
+      "ONIC": [12, 0]
+     }
+    },
+    {
+     "map": "Nexterra",
+     "startTime": "2026-11-20T18:15:00+05:30",
+     "results": {
+      "FX": [8, 13],
+      "LOUD": [6, 13],
+      "RRQ": [5, 17],
+      "LYON": [3, 15],
+      "GOW": [2, 13],
+      "FL": [1, 10],
+      "LOS": [11, 2],
+      "GD": [12, 0],
+      "BRU": [4, 2],
+      "RES": [9, 3],
+      "XP": [10, 3],
+      "ONIC": [7, 2]
+     }
+    },
+    {
+     "map": "Purgatory",
+     "startTime": "2026-11-20T18:45:00+05:30",
+     "results": {
+      "FX": [1, 13],
+      "LOUD": [7, 4],
+      "RRQ": [6, 10],
+      "LYON": [10, 8],
+      "GOW": [8, 4],
+      "FL": [4, 4],
+      "LOS": [2, 11],
+      "GD": [5, 10],
+      "BRU": [9, 11],
+      "RES": [11, 2],
+      "XP": [3, 11],
+      "ONIC": [12, 3]
+     }
+    },
+    {
+     "map": "Bermuda",
+     "startTime": "2026-11-20T19:20:00+05:30",
+     "results": {
+      "FX": [3, 7],
+      "LOUD": [1, 10],
+      "RRQ": [4, 12],
+      "LYON": [7, 8],
+      "GOW": [2, 16],
+      "FL": [12, 2],
+      "LOS": [10, 10],
+      "GD": [8, 5],
+      "BRU": [5, 2],
+      "RES": [9, 13],
+      "XP": [11, 4],
+      "ONIC": [6, 11]
+     }
+    },
+    {
+     "map": "Kalahari",
+     "startTime": "2026-11-20T19:50:00+05:30",
+     "results": {
+      "FX": [2, 10],
+      "LOUD": [1, 10],
+      "RRQ": [10, 7],
+      "LYON": [4, 10],
+      "GOW": [6, 10],
+      "FL": [7, 8],
+      "LOS": [3, 9],
+      "GD": [5, 1],
+      "BRU": [11, 2],
+      "RES": [8, 12],
+      "XP": [9, 0],
+      "ONIC": [12, 0]
+     }
+    },
+    {
+     "map": "Random map",
+     "startTime": "2026-11-20T20:20:00+05:30",
+     "results": {
+      "FX": [5, 4],
+      "LOUD": [1, 5],
+      "RRQ": [3, 22],
+      "LYON": [7, 11],
+      "GOW": [4, 1],
+      "FL": [6, 15],
+      "LOS": [9, 3],
+      "GD": [2, 13],
+      "BRU": [8, 3],
+      "RES": [12, 0],
+      "XP": [11, 0],
+      "ONIC": [10, 8]
+     }
+    }
+   ]
+  },
+  {
+   "stage": "Phase 2 Day 3",
+   "day": null,
+   "matches": [
+    {
+     "map": "Nexterra",
+     "startTime": "2026-11-21T17:45:00+05:30",
+     "results": {
+      "LYON": [8, 13],
+      "FL": [1, 22],
+      "LOS": [3, 10],
+      "BRU": [11, 3],
+      "GD": [2, 12],
+      "BTR": [5, 2],
+      "ONIC": [4, 2],
+      "XP": [10, 9],
+      "RRQ": [6, 6],
+      "RES": [7, 4],
+      "GOW": [9, 10],
+      "BC": [12, 3]
+     }
+    },
+    {
+     "map": "Bermuda",
+     "startTime": "2026-11-21T18:15:00+05:30",
+     "results": {
+      "LYON": [7, 6],
+      "FL": [6, 8],
+      "LOS": [2, 11],
+      "BRU": [11, 0],
+      "GD": [8, 8],
+      "BTR": [1, 13],
+      "ONIC": [3, 1],
+      "XP": [9, 4],
+      "RRQ": [10, 0],
+      "RES": [4, 13],
+      "GOW": [5, 9],
+      "BC": [12, 1]
+     }
+    },
+    {
+     "map": "Kalahari",
+     "startTime": "2026-11-21T18:45:00+05:30",
+     "results": {
+      "LYON": [1, 15],
+      "FL": [7, 17],
+      "LOS": [10, 6],
+      "BRU": [2, 8],
+      "GD": [8, 3],
+      "BTR": [4, 1],
+      "ONIC": [6, 3],
+      "XP": [5, 8],
+      "RRQ": [3, 16],
+      "RES": [12, 3],
+      "GOW": [11, 6],
+      "BC": [9, 3]
+     }
+    },
+    {
+     "map": "Solara",
+     "startTime": "2026-11-21T19:20:00+05:30",
+     "results": {
+      "LYON": [6, 7],
+      "FL": [12, 3],
+      "LOS": [4, 8],
+      "BRU": [3, 10],
+      "GD": [2, 10],
+      "BTR": [1, 12],
+      "ONIC": [9, 9],
+      "XP": [5, 11],
+      "RRQ": [7, 6],
+      "RES": [8, 8],
+      "GOW": [10, 3],
+      "BC": [11, 2]
+     }
+    },
+    {
+     "map": "Purgatory",
+     "startTime": "2026-11-21T19:50:00+05:30",
+     "results": {
+      "LYON": [8, 12],
+      "FL": [1, 8],
+      "LOS": [4, 4],
+      "BRU": [6, 22],
+      "GD": [9, 4],
+      "BTR": [7, 2],
+      "ONIC": [3, 13],
+      "XP": [2, 9],
+      "RRQ": [11, 7],
+      "RES": [5, 4],
+      "GOW": [12, 4],
+      "BC": [10, 5]
+     }
+    },
+    {
+     "map": "Random map",
+     "startTime": "2026-11-21T20:20:00+05:30",
+     "results": {
+      "LYON": [2, 15],
+      "FL": [8, 9],
+      "LOS": [1, 13],
+      "BRU": [3, 15],
+      "GD": [6, 10],
+      "BTR": [9, 3],
+      "ONIC": [5, 12],
+      "XP": [12, 2],
+      "RRQ": [7, 4],
+      "RES": [11, 2],
+      "GOW": [10, 2],
+      "BC": [4, 5]
+     }
+    }
+   ]
+  },
+  {
+   "stage": "Phase 2 Day 4",
+   "day": null,
+   "matches": [
+    {
+     "map": "Kalahari",
+     "startTime": "2026-11-22T17:45:00+05:30",
+     "results": {
+      "GD": [1, 16],
+      "BRU": [3, 7],
+      "RRQ": [4, 8],
+      "LOS": [7, 1],
+      "ONIC": [9, 9],
+      "RES": [6, 16],
+      "GOW": [8, 7],
+      "XP": [10, 8],
+      "BC": [12, 0],
+      "INF": [5, 4],
+      "TAG": [2, 9],
+      "BTR": [11, 0]
+     }
+    },
+    {
+     "map": "Solara",
+     "startTime": "2026-11-22T18:15:00+05:30",
+     "results": {
+      "GD": [3, 11],
+      "BRU": [5, 13],
+      "RRQ": [1, 11],
+      "LOS": [8, 6],
+      "ONIC": [9, 4],
+      "RES": [12, 1],
+      "GOW": [10, 11],
+      "XP": [4, 11],
+      "BC": [6, 10],
+      "INF": [2, 10],
+      "TAG": [7, 4],
+      "BTR": [11, 6]
+     }
+    },
+    {
+     "map": "Bermuda",
+     "startTime": "2026-11-22T18:45:00+05:30",
+     "results": {
+      "GD": [2, 15],
+      "BRU": [3, 1],
+      "RRQ": [1, 13],
+      "LOS": [4, 18],
+      "ONIC": [6, 4],
+      "RES": [8, 3],
+      "GOW": [5, 6],
+      "XP": [7, 5],
+      "BC": [10, 6],
+      "INF": [9, 8],
+      "TAG": [11, 0],
+      "BTR": [12, 0]
+     }
+    },
+    {
+     "map": "Purgatory",
+     "startTime": "2026-11-22T19:20:00+05:30",
+     "results": {
+      "GD": [5, 2],
+      "BRU": [1, 20],
+      "RRQ": [7, 6],
+      "LOS": [2, 4],
+      "ONIC": [10, 10],
+      "RES": [8, 6],
+      "GOW": [9, 3],
+      "XP": [3, 16],
+      "BC": [4, 7],
+      "INF": [11, 3],
+      "TAG": [12, 0],
+      "BTR": [6, 10]
+     }
+    },
+    {
+     "map": "Nexterra",
+     "startTime": "2026-11-22T19:50:00+05:30",
+     "results": {
+      "GD": [1, 15],
+      "BRU": [3, 10],
+      "RRQ": [4, 8],
+      "LOS": [7, 11],
+      "ONIC": [2, 25],
+      "RES": [5, 13],
+      "GOW": [12, 7],
+      "XP": [11, 2],
+      "BC": [6, 10],
+      "INF": [10, 6],
+      "TAG": [9, 7],
+      "BTR": [8, 13]
+     }
+    },
+    {
+     "map": "Kalahari",
+     "startTime": "2026-11-22T20:20:00+05:30",
+     "results": {
+      "GD": [4, 6],
+      "BRU": [1, 12],
+      "RRQ": [5, 10],
+      "LOS": [3, 18],
+      "ONIC": [9, 5],
+      "RES": [2, 10],
+      "GOW": [6, 16],
+      "XP": [11, 0],
+      "BC": [10, 6],
+      "INF": [12, 1],
+      "TAG": [7, 11],
+      "BTR": [8, 5]
+     }
+    }
+   ]
+  },
+  {
+   "stage": "Last Chance",
+   "day": null,
+   "matches": [
+    {
+     "map": "Bermuda",
+     "startTime": "2026-11-27T15:45:00+05:30",
+     "results": {
+      "RRQ": [3, 4],
+      "BC": [5, 7],
+      "RES": [7, 16],
+      "BTR": [8, 2],
+      "LOS": [12, 1],
+      "ONIC": [11, 4],
+      "XP": [4, 14],
+      "GOW": [2, 13],
+      "STL": [6, 0],
+      "HORA": [1, 10],
+      "INF": [9, 8],
+      "TAG": [10, 8]
+     }
+    },
+    {
+     "map": "Nexterra",
+     "startTime": "2026-11-27T16:15:00+05:30",
+     "results": {
+      "RRQ": [1, 16],
+      "BC": [12, 1],
+      "RES": [7, 16],
+      "BTR": [6, 7],
+      "LOS": [9, 9],
+      "ONIC": [11, 4],
+      "XP": [8, 10],
+      "GOW": [10, 10],
+      "STL": [4, 10],
+      "HORA": [5, 10],
+      "INF": [2, 9],
+      "TAG": [3, 11]
+     }
+    },
+    {
+     "map": "Solara",
+     "startTime": "2026-11-27T16:45:00+05:30",
+     "results": {
+      "RRQ": [5, 2],
+      "BC": [3, 18],
+      "RES": [8, 10],
+      "BTR": [2, 14],
+      "LOS": [10, 5],
+      "ONIC": [1, 12],
+      "XP": [7, 4],
+      "GOW": [11, 0],
+      "STL": [6, 4],
+      "HORA": [12, 1],
+      "INF": [4, 5],
+      "TAG": [9, 0]
+     }
+    },
+    {
+     "map": "Kalahari",
+     "startTime": "2026-11-27T17:20:00+05:30",
+     "results": {
+      "RRQ": [1, 12],
+      "BC": [7, 3],
+      "RES": [5, 11],
+      "BTR": [3, 8],
+      "LOS": [6, 16],
+      "ONIC": [2, 11],
+      "XP": [10, 9],
+      "GOW": [12, 6],
+      "STL": [11, 5],
+      "HORA": [8, 5],
+      "INF": [4, 11],
+      "TAG": [9, 1]
+     }
+    },
+    {
+     "map": "Purgatory",
+     "startTime": "2026-11-27T17:50:00+05:30",
+     "results": {
+      "RRQ": [6, 7],
+      "BC": [1, 19],
+      "RES": [10, 6],
+      "BTR": [4, 7],
+      "LOS": [2, 11],
+      "ONIC": [5, 6],
+      "XP": [11, 1],
+      "GOW": [9, 0],
+      "STL": [3, 3],
+      "HORA": [7, 8],
+      "INF": [8, 3],
+      "TAG": [12, 0]
+     }
+    },
+    {
+     "map": "Kalahari",
+     "startTime": "2026-11-27T18:20:00+05:30",
+     "results": {
+      "RRQ": [1, 21],
+      "BC": [2, 4],
+      "RES": [10, 0],
+      "BTR": [3, 4],
+      "LOS": [8, 4],
+      "ONIC": [5, 5],
+      "XP": [9, 3],
+      "GOW": [11, 3],
+      "STL": [12, 2],
+      "HORA": [6, 7],
+      "INF": [7, 0],
+      "TAG": [4, 7]
+     }
+    },
+    {
+     "map": "Random map",
+     "startTime": "2026-11-27T18:55:00+05:30",
+     "results": {
+      "RRQ": [5, 8],
+      "BC": [7, 6],
+      "RES": [10, 7],
+      "BTR": [2, 15],
+      "LOS": [1, 17],
+      "ONIC": [6, 9],
+      "XP": [8, 18],
+      "GOW": [3, 16],
+      "STL": [4, 8],
+      "HORA": [11, 2],
+      "INF": [9, 0],
+      "TAG": [12, 3]
+     }
+    },
+    {
+     "map": "Nexterra",
+     "startTime": "2026-11-27T19:25:00+05:30",
+     "results": {
+      "RRQ": [6, 3],
+      "BC": [2, 11],
+      "RES": [4, 11],
+      "BTR": [5, 5],
+      "LOS": [3, 7],
+      "ONIC": [7, 4],
+      "XP": [1, 17],
+      "GOW": [11, 13],
+      "STL": [10, 7],
+      "HORA": [12, 0],
+      "INF": [9, 7],
+      "TAG": [8, 5]
+     }
+    },
+    {
+     "map": "Purgatory",
+     "startTime": "2026-11-27T19:55:00+05:30",
+     "results": {
+      "RRQ": [8, 3],
+      "BC": [2, 15],
+      "RES": [5, 6],
+      "BTR": [9, 1],
+      "LOS": [1, 13],
+      "ONIC": [3, 9],
+      "XP": [10, 9],
+      "GOW": [7, 2],
+      "STL": [6, 10],
+      "HORA": [11, 2],
+      "INF": [12, 0],
+      "TAG": [4, 6]
+     }
+    },
+    {
+     "map": "Random map",
+     "startTime": "2026-11-27T20:30:00+05:30",
+     "results": {
+      "RRQ": [4, 9],
+      "BC": [3, 2],
+      "RES": [1, 21],
+      "BTR": [5, 13],
+      "LOS": [9, 1],
+      "ONIC": [2, 7],
+      "XP": [8, 3],
+      "GOW": [7, 10],
+      "STL": [6, 9],
+      "HORA": [10, 5],
+      "INF": [11, 1],
+      "TAG": [12, 3]
+     }
+    }
+   ]
+  },
+  {
+   "stage": "Grand Finals",
+   "day": null,
+   "matches": [
+    {
+     "map": "Nexterra",
+     "startTime": "2026-11-28T16:00:00+05:30",
+     "results": {
+      "FX": [3, 15],
+      "PE": [6, 8],
+      "LOUD": [2, 7],
+      "FL": [7, 8],
+      "AG": [8, 13],
+      "BTR": [12, 2],
+      "GD": [5, 5],
+      "LYON": [9, 9],
+      "BRU": [4, 6],
+      "BC": [1, 12],
+      "RES": [11, 2],
+      "RRQ": [10, 5]
+     }
+    },
+    {
+     "map": "Solara",
+     "startTime": "2026-11-28T16:30:00+05:30",
+     "results": {
+      "FX": [11, 1],
+      "PE": [7, 11],
+      "LOUD": [4, 8],
+      "FL": [1, 11],
+      "AG": [2, 12],
+      "BTR": [12, 2],
+      "GD": [3, 10],
+      "LYON": [10, 3],
+      "BRU": [6, 1],
+      "BC": [9, 2],
+      "RES": [8, 8],
+      "RRQ": [5, 2]
+     }
+    },
+    {
+     "map": "Purgatory",
+     "startTime": "2026-11-28T17:00:00+05:30",
+     "results": {
+      "FX": [1, 9],
+      "PE": [5, 14],
+      "LOUD": [3, 2],
+      "FL": [2, 10],
+      "AG": [9, 6],
+      "BTR": [8, 1],
+      "GD": [10, 5],
+      "LYON": [6, 11],
+      "BRU": [12, 0],
+      "BC": [4, 6],
+      "RES": [11, 10],
+      "RRQ": [7, 4]
+     }
+    },
+    {
+     "map": "Kalahari",
+     "startTime": "2026-11-28T17:35:00+05:30",
+     "results": {
+      "FX": [9, 7],
+      "PE": [8, 8],
+      "LOUD": [1, 15],
+      "FL": [10, 6],
+      "AG": [5, 9],
+      "BTR": [7, 10],
+      "GD": [2, 15],
+      "LYON": [6, 11],
+      "BRU": [4, 4],
+      "BC": [3, 6],
+      "RES": [12, 0],
+      "RRQ": [11, 3]
+     }
+    },
+    {
+     "map": "Bermuda",
+     "startTime": "2026-11-28T18:05:00+05:30",
+     "results": {
+      "FX": [1, 9],
+      "PE": [6, 10],
+      "LOUD": [2, 12],
+      "FL": [3, 17],
+      "AG": [8, 1],
+      "BTR": [9, 5],
+      "GD": [7, 7],
+      "LYON": [12, 1],
+      "BRU": [5, 4],
+      "BC": [4, 2],
+      "RES": [10, 10],
+      "RRQ": [11, 1]
+     }
+    },
+    {
+     "map": "Nexterra",
+     "startTime": "2026-11-28T18:35:00+05:30",
+     "results": {
+      "FX": [11, 1],
+      "PE": [1, 23],
+      "LOUD": [4, 9],
+      "FL": [2, 10],
+      "AG": [6, 6],
+      "BTR": [5, 14],
+      "GD": [8, 8],
+      "LYON": [12, 1],
+      "BRU": [9, 11],
+      "BC": [3, 6],
+      "RES": [10, 6],
+      "RRQ": [7, 9]
+     }
+    },
+    {
+     "map": "Bermuda",
+     "startTime": "2026-11-28T19:10:00+05:30",
+     "results": {
+      "FX": [12, 5],
+      "PE": [4, 7],
+      "LOUD": [5, 10],
+      "FL": [3, 11],
+      "AG": [6, 11],
+      "BTR": [2, 11],
+      "GD": [8, 8],
+      "LYON": [1, 11],
+      "BRU": [10, 1],
+      "BC": [9, 6],
+      "RES": [7, 6],
+      "RRQ": [11, 4]
+     }
+    },
+    {
+     "map": "Kalahari",
+     "startTime": "2026-11-28T19:35:00+05:30",
+     "results": {
+      "FX": [1, 18],
+      "PE": [10, 1],
+      "LOUD": [4, 5],
+      "FL": [2, 3],
+      "AG": [7, 4],
+      "BTR": [3, 9],
+      "GD": [6, 2],
+      "LYON": [11, 0],
+      "BRU": [9, 7],
+      "BC": [12, 1],
+      "RES": [5, 3],
+      "RRQ": [8, 6]
+     }
+    },
+    {
+     "map": "Solara",
+     "startTime": "2026-11-28T20:10:00+05:30",
+     "results": {
+      "FX": [7, 7],
+      "PE": [4, 6],
+      "LOUD": [6, 3],
+      "FL": [8, 0],
+      "AG": [2, 13],
+      "BTR": [3, 15],
+      "GD": [5, 4],
+      "LYON": [9, 9],
+      "BRU": [1, 11],
+      "BC": [12, 0],
+      "RES": [10, 3],
+      "RRQ": [11, 3]
+     }
+    },
+    {
+     "map": "Purgatory",
+     "startTime": "2026-11-28T20:45:00+05:30",
+     "results": {
+      "FX": [1, 11],
+      "PE": [3, 14],
+      "LOUD": [6, 2],
+      "FL": [4, 1],
+      "AG": [7, 5],
+      "BTR": [2, 6],
+      "GD": [12, 1],
+      "LYON": [5, 16],
+      "BRU": [8, 2],
+      "BC": [11, 0],
+      "RES": [10, 4],
+      "RRQ": [9, 6]
+     }
+    }
+   ]
+  }
+ ]
+}

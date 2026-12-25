@@ -8,16 +8,16 @@ import { ordinal } from "@/lib/format";
 /**
  * Overall points table of one stage, or of one of its days (from GET /tournaments/:id/standings).
  * The backend already adds the live match's points so far; this card only says so.
- * matches = the tournament's matches; those of this stage (or day) are counted for "After 2 of 6 matches".
  * champion = the tournament's champion team, or null. Written after its name in the final table
  * only: the last stage, all days together.
  * liveHref(liveMatch) = where the live note links to; no liveHref, or null from it, shows no link
  * (on the live match's own page the live points are one tab away).
  */
-export default function OverallTableCard({ standings, matches, game, champion, liveHref }) {
-  const { stage, day, matchesPlayed, rows, liveMatches = [] } = standings;
+export default function OverallTableCard({ standings, game, champion, liveHref }) {
+  const { stage, day, matchesPlayed, matchCount, rows, liveMatches = [] } = standings;
   const championId = !day && standings.stages.at(-1)?._id === stage._id ? champion?._id : null;
-  const matchCount = matches.filter((m) => m.stage?._id === stage._id && (!day || m.day?._id === day._id)).length;
+  const championRush = day ? null : stage.championRush;
+  const hasPenalty = rows.some((row) => row.penaltyPts > 0);
 
   return (
     <section className="rounded-card border border-line bg-white px-5 py-4 sm:px-6">
@@ -40,6 +40,13 @@ export default function OverallTableCard({ standings, matches, game, champion, l
           </p>
         );
       })}
+
+      {championRush && (
+        <p className="mt-2 text-[13px] text-muted">
+          <b className="text-ink">Champion Rush:</b> after reaching {championRush} points, a team becomes champion with its
+          next {game.winner.label.replace("!", "")}, even if others have more points.
+        </p>
+      )}
 
       <div className="mt-3 overflow-x-auto">
         <table className="w-full min-w-[720px] border-collapse text-sm">
@@ -73,6 +80,11 @@ export default function OverallTableCard({ standings, matches, game, champion, l
                     {row.team._id === championId && (
                       <span className="text-[13px] font-extrabold text-champion">Champion</span>
                     )}
+                    {championRush && row.rushReached && !row.rushChampion && (
+                      <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-bold text-brand">
+                        Reached {championRush}
+                      </span>
+                    )}
                   </Link>
                 </td>
                 <td className="text-right">{row.matches}</td>
@@ -80,6 +92,11 @@ export default function OverallTableCard({ standings, matches, game, champion, l
                 <td className="text-right">{row.finishPts}</td>
                 <td className="text-right">{row.positionPts}</td>
                 <td className="text-right font-extrabold">
+                  {row.penaltyPts > 0 && (
+                    <span className="mr-1.5 text-xs font-bold text-live" title="Penalty from the organizer">
+                      −{row.penaltyPts}
+                    </span>
+                  )}
                   {row.totalPts}
                   {row.livePts > 0 && <span className="ml-1 text-xs font-bold text-live">+{row.livePts}</span>}
                 </td>
@@ -91,6 +108,9 @@ export default function OverallTableCard({ standings, matches, game, champion, l
           </tbody>
         </table>
       </div>
+      {hasPenalty && (
+        <p className="mt-2.5 text-xs text-muted">Red −number = penalty points taken away by the organizer.</p>
+      )}
       {liveMatches.length > 0 && (
         <p className="mt-2.5 text-xs text-muted">
           Red +number = points from the live match so far. Matches, wins and Last 5 change when the match finishes.

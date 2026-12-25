@@ -48,9 +48,8 @@ async function OverallTable({ game, id, stageId, dayId }) {
   const filter = new URLSearchParams();
   if (typeof stageId === "string") filter.set("stageId", stageId);
   if (typeof dayId === "string") filter.set("dayId", dayId);
-  const [standings, { matches }, { news }] = await Promise.all([
+  const [standings, { news }] = await Promise.all([
     getOrNotFound(`/tournaments/${id}/standings?${filter}`),
-    apiGet(`/matches?game=${game.code}&tournamentId=${id}&limit=100`),
     apiGet(`/news?game=${game.code}&tournamentId=${id}&limit=3`),
   ]);
 
@@ -81,7 +80,6 @@ async function OverallTable({ game, id, stageId, dayId }) {
         ) : (
           <OverallTableCard
             standings={standings}
-            matches={matches}
             game={game}
             champion={tournament.champion}
             liveHref={(live) => `/${game.slug}/matches/${live._id}`}

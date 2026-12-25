@@ -77,12 +77,19 @@ export default function MatchPointsTable({ rows, game, isLive, limit, recallEnab
                     {isLive ? (
                       <AliveBars players={row.players} gameCode={game.code} />
                     ) : (
-                      <span className="text-ink-soft">{row.placement ? ordinal(row.placement) : "—"}</span>
+                      <span className="text-ink-soft">{row.placement ? ordinal(row.placement) : "No result"}</span>
                     )}
                   </td>
                   <td className="text-right">{row.finishPts}</td>
                   <td className="text-right">{row.positionPts}</td>
-                  <td className="text-right font-extrabold">{row.totalPts}</td>
+                  <td className="text-right font-extrabold">
+                    {row.penaltyPts > 0 && (
+                      <span className="mr-1.5 text-xs font-bold text-live" title="Penalty from the organizer">
+                        −{row.penaltyPts}
+                      </span>
+                    )}
+                    {row.totalPts}
+                  </td>
                 </tr>
                 {isOpen && (
                   <tr className="bg-row-detail">

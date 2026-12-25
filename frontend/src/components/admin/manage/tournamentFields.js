@@ -14,6 +14,7 @@ export const stageRow = (stage = {}) => ({
   key: `s${nextKey++}`,
   _id: stage._id,
   name: stage.name ?? "",
+  championRush: stage.championRush ?? "",
   days: [...(stage.days ?? [])].sort((a, b) => a.order - b.order).map(dayRow),
 });
 
@@ -25,9 +26,13 @@ export const parsePoints = (text) =>
     .filter((part) => part !== "")
     .map(Number);
 
-// Stage rows for the API: [{ _id?, name, days: [{ _id?, name }] }] in the order shown.
+// Stage rows for the API: [{ _id?, name, days: [{ _id?, name }], championRush }] in the order shown.
 const rowForApi = (row) => (row._id ? { _id: row._id, name: row.name } : { name: row.name });
-export const stagesForApi = (rows) => rows.map((row) => ({ ...rowForApi(row), days: row.days.map(rowForApi) }));
+export const stagesForApi = (rows) => rows.map((row) => ({
+    ...rowForApi(row),
+    days: row.days.map(rowForApi),
+    championRush: row.championRush === "" ? null : Number(row.championRush),
+  }));
 
 // Stages as rows that can be renamed, moved up or down, added and removed. Each can be split into days.
 export function StageRows({ rows, onChange }) {
@@ -66,6 +71,19 @@ export function StageRows({ rows, onChange }) {
             days={row.days}
             onChange={(days) => onChange(rows.map((r) => (r.key === row.key ? { ...r, days } : r)))}
           />
+          <label className="ml-10 flex flex-wrap items-center gap-2 pb-2 text-sm text-muted">
+            Champion Rush points
+            <input
+              type="number"
+              min="1"
+              max="1000"
+              value={row.championRush}
+              onChange={(e) => onChange(rows.map((r) => (r.key === row.key ? { ...r, championRush: e.target.value } : r)))}
+              placeholder="off"
+              className="h-10 w-20 rounded-lg border border-field-line px-2"
+            />
+            A team with this many points wins the stage with its next match win.
+          </label>
         </div>
       ))}
       <button type="button" onClick={() => onChange([...rows, stageRow()])} className={`self-start ${secondaryButton}`}>
@@ -93,7 +111,7 @@ function DayRows({ stageName, days, onChange }) {
             aria-label={`Day name in ${stageName}`}
             required
             maxLength={40}
-            className="w-20 bg-transparent text-sm font-semibold outline-none"
+            className="w-28 bg-transparent text-sm font-semibold outline-none"
           />
           <button
             type="button"

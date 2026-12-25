@@ -1,13 +1,13 @@
 import { isWebUrl } from "../models/fields.js";
 import { MAX_STARTERS, findDuplicateIgn } from "../services/manage/rosterRules.js";
 import { HttpError } from "./http.js";
+import { PLAYER_ROLES } from "./playerRoles.js";
 
 // Checks the admin's team and player forms before any database call.
 // `partial: true` (edit forms) reads only the fields that were sent.
 
 const badRequest = (message) => new HttpError(400, message);
 
-export const PLAYER_ROLES = ["IGL", "Assaulter", "Support", "Sniper", "Substitute"];
 const MAX_SQUAD = 5;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 

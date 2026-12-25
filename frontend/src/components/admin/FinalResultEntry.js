@@ -27,6 +27,7 @@ export default function FinalResultEntry() {
   const { id } = useParams();
   const { token, request } = useAdminApi();
   const [data, setData] = useState(null); // { match, teams }
+  const [noResult, setNoResult] = useState(new Set()); // ids of teams that did not play this match
   const [error, setError] = useState(null);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -37,7 +38,12 @@ export default function FinalResultEntry() {
     request(`/admin/matches/${id}`)
       .then(async ({ match }) => ({ match, teams: await loadTeams(match, request) }))
       .then(
-        (loaded) => !cancelled && setData(loaded),
+        (loaded) => {
+          if (cancelled) return;
+          setData(loaded);
+          if (loaded.match.status !== "finished") return;
+          setNoResult(new Set(loaded.match.table.filter((row) => row.placement === null).map((row) => row.team._id)));
+        },
         (loadError) => !cancelled && setError(loadError.message),
       );
     return () => {
@@ -58,8 +64,9 @@ export default function FinalResultEntry() {
           startTime: new Date(form.get("startTime")).toISOString(),
           teams: data.teams.map((team) => ({
             teamId: team._id,
-            placement: Number(form.get(`placement-${team._id}`)),
-            finishPts: Number(form.get(`kills-${team._id}`)),
+            placement: noResult.has(team._id) ? null : Number(form.get(`placement-${team._id}`)),
+            finishPts: noResult.has(team._id) ? 0 : Number(form.get(`kills-${team._id}`)),
+            penaltyPts: Number(form.get(`penalty-${team._id}`)),
           })),
         },
       });
@@ -74,6 +81,14 @@ export default function FinalResultEntry() {
 
   if (!data) return <p className="px-4 py-10 text-center text-muted">{error ?? "Loading…"}</p>;
 
+  function toggleNoResult(teamId) {
+    setNoResult((current) => {
+      const next = new Set(current);
+      if (!next.delete(teamId)) next.add(teamId);
+      return next;
+    });
+  }
+
   const { match, teams } = data;
   const isFinished = match.status === "finished";
   const rowOf = (team) => (isFinished ? match.table.find((row) => row.team._id === team._id) : null);
@@ -87,6 +102,7 @@ export default function FinalResultEntry() {
       <p className="text-muted">
         {match.game.name} · {match.tournament.name} · {stageLabel(match)} · Match {match.number} · {match.map}. Type each
         team&apos;s placement and kills. Points are worked out for you. The match has no kill feed or MVP.
+        Penalty = points the organizer took away. No result = the team did not play this match.
       </p>
 
       <div className="mt-4 max-w-xs">
@@ -108,6 +124,8 @@ export default function FinalResultEntry() {
               <th className="px-4 py-2 font-medium">Team</th>
               <th className="px-2 py-2 font-medium">Placement</th>
               <th className="px-2 py-2 font-medium">Kills</th>
+              <th className="px-2 py-2 font-medium">Penalty</th>
+              <th className="px-2 py-2 font-medium">No result</th>
               <th className="px-4 py-2 text-right font-medium">Points</th>
             </tr>
           </thead>
@@ -124,6 +142,7 @@ export default function FinalResultEntry() {
                       min="1"
                       max={teams.length}
                       required
+                      disabled={noResult.has(team._id)}
                       aria-label={`${team.name} placement`}
                       defaultValue={row?.placement ?? ""}
                       className={numberClass}
@@ -136,9 +155,31 @@ export default function FinalResultEntry() {
                       min="0"
                       max="200"
                       required
+                      disabled={noResult.has(team._id)}
                       aria-label={`${team.name} kills`}
                       defaultValue={row?.finishPts ?? ""}
                       className={numberClass}
+                    />
+                  </td>
+                  <td className="px-2 py-1.5">
+                    <input
+                      name={`penalty-${team._id}`}
+                      type="number"
+                      min="0"
+                      max="200"
+                      required
+                      aria-label={`${team.name} penalty points`}
+                      defaultValue={row?.penaltyPts ?? 0}
+                      className={numberClass}
+                    />
+                  </td>
+                  <td className="px-2 py-1.5">
+                    <input
+                      type="checkbox"
+                      checked={noResult.has(team._id)}
+                      onChange={() => toggleNoResult(team._id)}
+                      aria-label={`${team.name} has no result`}
+                      className="h-5 w-5"
                     />
                   </td>
                   <td className="px-4 py-1.5 text-right font-bold">{row?.totalPts ?? "—"}</td>
