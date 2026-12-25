@@ -15,7 +15,7 @@ export default function InfoLayout({ children }) {
             <SiteMenu />
             <Link href="/bgmi" aria-label="ArenaBuzz home">
               <Image
-                src="/images/logo-header.png"
+                src="/images/header-logo.png"
                 alt="ArenaBuzz"
                 width={418}
                 height={168}

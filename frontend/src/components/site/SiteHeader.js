@@ -15,9 +15,9 @@ export default function SiteHeader({ game }) {
           <div className="-ml-2.5 flex items-center gap-1">
             <SiteMenu />
             <Link href={`/${game.slug}`} aria-label="ArenaBuzz home">
-              {/* logo-header.png is logo.png with its empty margins cut off */}
+              {/* header-logo.png is logo.png with its empty margins cut off */}
               <Image
-                src="/images/logo-header.png"
+                src="/images/header-logo.png"
                 alt="ArenaBuzz"
                 width={418}
                 height={168}

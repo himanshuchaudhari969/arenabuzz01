@@ -115,7 +115,7 @@ There is no affordable public API for BGMI or Free Fire live data, so v1 uses an
 The owner will put these in `frontend/public/images/`:
 - `logo.png` — ArenaBuzz logo
 
-The alive bars and the winner medal are our own (CSS and SVG in `frontend/src/components/match/`), so no game assets are used for them. The ArenaBuzz logo still shows characters that look like BGMI and Free Fire characters; replace it with an original logo before an official launch.
+The alive bars and the winner medal are our own (CSS and SVG in `frontend/src/components/match/`), so no game assets are used for them. The ArenaBuzz logo has no game characters: keep it that way. `header-logo.png` is the same logo without its empty margins; give it a new name when it changes, because resized images stay cached under the old one.
 
 ## Build order
 1. Repo setup: `frontend/` (Next.js + Tailwind) and `backend/` (Express), README, `.env.example`.
