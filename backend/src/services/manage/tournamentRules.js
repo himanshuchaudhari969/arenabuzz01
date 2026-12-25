@@ -9,6 +9,13 @@ export function stageTeamIds(stage, tournament) {
   return hasItems(stage?.teamIds) ? stage.teamIds : tournament.teamIds;
 }
 
+// The teams to show in a stage's points table. A stage with no list of its own and no matches yet is
+// still open when another stage does have a list (e.g. the finals, before anyone has qualified): no teams.
+export function announcedTeamIds(stage, tournament, { hasMatches }) {
+  const isOpen = !hasItems(stage.teamIds) && !hasMatches && tournament.stages.some((s) => hasItems(s.teamIds));
+  return isOpen ? [] : stageTeamIds(stage, tournament);
+}
+
 // The teams that play a match: the match's own list, else the stage's, else the tournament's.
 export function resolveMatchTeamIds({ match, stage, tournament }) {
   return hasItems(match?.teamIds) ? match.teamIds : stageTeamIds(stage, tournament);

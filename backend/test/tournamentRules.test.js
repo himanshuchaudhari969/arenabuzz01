@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  announcedTeamIds,
   buildSchedule,
   checkStartable,
   dayProblem,
@@ -171,4 +172,16 @@ test("a deleted tournament's title leaves the champion, other achievements stay"
   ];
   assert.deepEqual(withoutChampionAchievement(list, { event: "Campus Cup" }), list.slice(1));
   assert.deepEqual(withoutChampionAchievement(undefined, { event: "Campus Cup" }), []);
+});
+
+test("a stage without teams or matches shows no teams once another stage has its list", () => {
+  const playIns = { teamIds: ["a", "b"] };
+  const finals = { teamIds: [] };
+  const tournament = { teamIds: ["a", "b", "c"], stages: [playIns, finals] };
+  assert.deepEqual(announcedTeamIds(finals, tournament, { hasMatches: false }), []);
+  assert.deepEqual(announcedTeamIds(finals, tournament, { hasMatches: true }), ["a", "b", "c"]);
+  assert.deepEqual(announcedTeamIds(playIns, tournament, { hasMatches: false }), ["a", "b"]);
+  // No stage has a list: they all have the tournament's teams, as before.
+  const simple = { teamIds: ["a", "b"], stages: [finals] };
+  assert.deepEqual(announcedTeamIds(finals, simple, { hasMatches: false }), ["a", "b"]);
 });

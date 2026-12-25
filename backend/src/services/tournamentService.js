@@ -1,7 +1,7 @@
 import { Match, MatchPlayerStat, MatchTeamStat, Player, Team, Tournament } from "../models/index.js";
 import { HttpError, notFound } from "../utils/http.js";
 import { buildStandings } from "./standings.js";
-import { stageTeamIds } from "./manage/tournamentRules.js";
+import { announcedTeamIds } from "./manage/tournamentRules.js";
 import { PLAYER_FIELDS, TEAM_FIELDS } from "./selects.js";
 
 const byOrder = (stages) => [...stages].sort((a, b) => a.order - b.order);
@@ -106,13 +106,15 @@ export async function getStandings(tournamentId, stageId = null, { withLive = fa
         .lean()
     : [];
   const matchIds = [...matches, ...liveMatches].map((m) => m._id);
-  const [stats, matchCount] = await Promise.all([
+  const [stats, matchCount, stageMatch] = await Promise.all([
     MatchTeamStat.find({ matchId: { $in: matchIds } }).lean(),
     Match.countDocuments(scope),
+    Match.exists({ tournamentId: tournament._id, stageId: stage._id }),
   ]);
 
-  // The stage's teams (or all the tournament's), plus any team that played in it.
-  const teamIds = new Set([...stageTeamIds(stage, tournament), ...stats.map((s) => s.teamId)].map(String));
+  // The stage's teams (or all the tournament's; none while they are not known), plus any team that played in it.
+  const announced = announcedTeamIds(stage, tournament, { hasMatches: Boolean(stageMatch) });
+  const teamIds = new Set([...announced, ...stats.map((s) => s.teamId)].map(String));
   const teams = await Team.find({ _id: { $in: [...teamIds] } }).select(TEAM_FIELDS).lean();
 
   return {
