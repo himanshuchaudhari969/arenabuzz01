@@ -1,18 +1,18 @@
 // The two games. `slug` is used in URLs (/bgmi, /free-fire), `code` by the backend.
 // The match winner is shown with a gold medal; its label is "Chicken dinner" (BGMI) or "Booyah!" (Free Fire).
-// Never the text "WWCD".
+// `by` is written above the winner's name on the match result page (owner's choice); only there "WWCD" is used.
 export const GAMES = [
   {
     slug: "bgmi",
     code: "BGMI",
     name: "BGMI",
-    winner: { label: "Chicken dinner", plural: "Chicken dinners" },
+    winner: { label: "Chicken dinner", plural: "Chicken dinners", by: "WWCD by" },
   },
   {
     slug: "free-fire",
     code: "FREE_FIRE",
     name: "Free Fire",
-    winner: { label: "Booyah!", plural: "Booyahs" },
+    winner: { label: "Booyah!", plural: "Booyahs", by: "Booyah by" },
   },
 ];
 

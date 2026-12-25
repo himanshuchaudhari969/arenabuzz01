@@ -61,7 +61,7 @@ Secrets go in `.env` files, never committed. Add `.env.example` files with place
 - Sidebar: kill feed, match MVP so far.
 
 ### Match result page (finished match)
-- Winner card with our own gold **medal with "1"** (both games). Its label is "Chicken dinner" (BGMI) or "Booyah!" (Free Fire). Never show the text "WWCD".
+- Winner card with our own gold **medal with "1"** (both games). Its label is "Chicken dinner" (BGMI) or "Booyah!" (Free Fire). Above the winner's name: "WWCD by" (BGMI) or "Booyah by" (Free Fire), owner's choice. Do not show "WWCD" anywhere else.
 - In place of zone/teams-alive stats: **Match MVP with photo**, kills, damage, knocks.
 - That match's final points table: `#`, Team, Placement, Finish, Position, Total. Winner row gets the medal.
 - Tabs: Match points | Overall table | Squads.

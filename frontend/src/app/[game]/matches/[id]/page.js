@@ -165,7 +165,7 @@ function MatchResult({ match, game, tab, dayId }) {
               <div className="flex items-center gap-4 rounded-card bg-brand px-5 py-4">
                 <WinnerBadge game={game} onDark className="h-14 w-14" />
                 <div>
-                  <p className="text-xs font-bold tracking-wider text-night-mint-light">WINNER</p>
+                  <p className="text-xs font-bold tracking-wider text-night-mint-light uppercase">{game.winner.by}</p>
                   <p className="text-2xl font-extrabold">
                     <Link href={`/${game.slug}/teams/${winner.team._id}`} className="text-white hover:underline">
                       {winner.team.name}
