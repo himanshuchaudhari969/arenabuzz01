@@ -100,8 +100,8 @@ function LiveMatch({ match, feed, game, tab, dayId }) {
       {tab !== "points" ? (
         <TournamentTab match={match} game={game} tab={tab} dayId={dayId} />
       ) : (
-        <div className="mx-auto flex max-w-6xl flex-wrap gap-5 px-4 pt-5 pb-10 sm:px-6">
-          <section className="min-w-0 flex-[999_1_600px] rounded-card border border-line bg-white px-6 py-4">
+        <div className="mx-auto flex max-w-6xl flex-wrap gap-5 px-2 pt-5 pb-10 sm:px-6">
+          <section className="min-w-0 flex-[999_1_600px] rounded-card border border-line bg-white px-2.5 py-3 sm:px-6 sm:py-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="text-lg font-bold">Match {match.number} points table</h2>
               <span className="text-xs text-muted">This match only · updates every 15 seconds</span>
@@ -212,8 +212,8 @@ function MatchResult({ match, game, tab, dayId }) {
       {tab !== "points" ? (
         <TournamentTab match={match} game={game} tab={tab} dayId={dayId} />
       ) : (
-        <div className="mx-auto max-w-6xl px-4 pt-5 pb-10 sm:px-6">
-          <section className="rounded-card border border-line bg-white px-6 py-4">
+        <div className="mx-auto max-w-6xl px-2 pt-5 pb-10 sm:px-6">
+          <section className="rounded-card border border-line bg-white px-2.5 py-3 sm:px-6 sm:py-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="text-lg font-bold">Match {match.number} points table</h2>
               <span className="text-xs text-muted">Final · this match only</span>
@@ -288,5 +288,6 @@ async function TournamentTab({ match, game, tab, dayId }) {
       </>
     );
   }
-  return <div className="mx-auto max-w-6xl px-4 pt-5 pb-10 sm:px-6">{body}</div>;
+  // On phones the table gets thinner side spaces than the squads.
+  return <div className={`mx-auto max-w-6xl pt-5 pb-10 sm:px-6 ${tab === "table" ? "px-2" : "px-4"}`}>{body}</div>;
 }

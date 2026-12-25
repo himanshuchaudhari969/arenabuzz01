@@ -1,6 +1,7 @@
 import Link from "next/link";
 import WinnerBadge from "@/components/match/WinnerBadge";
 import LiveBadge from "@/components/ui/LiveBadge";
+import ShortLabel from "@/components/ui/ShortLabel";
 import TeamFlag from "@/components/ui/TeamFlag";
 import TeamLogo from "@/components/ui/TeamLogo";
 import { ordinal } from "@/lib/format";
@@ -12,6 +13,7 @@ import { ordinal } from "@/lib/format";
  * only: the last stage, all days together.
  * liveHref(liveMatch) = where the live note links to; no liveHref, or null from it, shows no link
  * (on the live match's own page the live points are one tab away).
+ * On phones it fits without scrolling: thin side spaces, short headers, long names on two lines.
  */
 export default function OverallTableCard({ standings, game, champion, liveHref }) {
   const { stage, day, matchesPlayed, matchCount, rows, liveMatches = [] } = standings;
@@ -20,7 +22,7 @@ export default function OverallTableCard({ standings, game, champion, liveHref }
   const hasPenalty = rows.some((row) => row.penaltyPts > 0);
 
   return (
-    <section className="rounded-card border border-line bg-white px-5 py-4 sm:px-6">
+    <section className="rounded-card border border-line bg-white px-2.5 py-3 sm:px-6 sm:py-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-lg font-bold">{stage.name} · {day ? `${day.name} table` : "Overall table"}</h2>
         <p className="text-xs text-muted">
@@ -49,34 +51,40 @@ export default function OverallTableCard({ standings, game, champion, liveHref }
       )}
 
       <div className="mt-3 overflow-x-auto">
-        <table className="w-full min-w-[560px] border-collapse text-sm">
+        <table className="w-full border-collapse text-[13px] sm:min-w-[560px] sm:text-sm">
           <thead>
             <tr className="text-left text-xs text-muted">
-              <th className="w-8 py-2.5 font-semibold">#</th>
+              <th className="w-6 py-2.5 font-semibold sm:w-8">#</th>
               <th className="font-semibold">Team</th>
-              <th className="pl-5 text-right font-semibold">Matches</th>
-              <th className="pl-5 text-right font-semibold">
+              <th className="pl-2 text-right font-semibold sm:pl-5">
+                <ShortLabel short="M" full="Matches" />
+              </th>
+              <th className="pl-2 text-right font-semibold sm:pl-5">
                 <WinnerBadge game={game} className="h-5 w-5" />
                 <span className="sr-only"> {game.winner.plural}</span>
               </th>
-              <th className="pl-5 text-right font-semibold">Finish</th>
-              <th className="pl-5 text-right font-semibold">Position</th>
-              <th className="pl-5 text-right font-semibold">Total</th>
+              <th className="pl-2 text-right font-semibold sm:pl-5">
+                <ShortLabel short="Fin" full="Finish" />
+              </th>
+              <th className="pl-2 text-right font-semibold sm:pl-5">
+                <ShortLabel short="Pos" full="Position" />
+              </th>
+              <th className="pl-2 text-right font-semibold sm:pl-5">Total</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((row) => (
               <tr key={row.team._id} className="border-t border-line-soft">
-                <td className="py-2.5 text-muted">{row.rank}</td>
+                <td className="py-2.5 pr-1.5 text-muted sm:pr-0">{row.rank}</td>
                 <td>
                   <Link
                     href={`/${game.slug}/teams/${row.team._id}`}
-                    className="flex items-center gap-2.5 font-semibold hover:text-brand"
+                    className="flex items-center gap-1.5 font-semibold hover:text-brand sm:gap-2.5"
                   >
                     <TeamFlag team={row.team} />
                     <TeamLogo team={row.team} size={28} className="bg-ink" />
-                    {/* The badge goes under the name when the table is narrow. */}
-                    <span className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+                    {/* The badge goes under the name on phones, and when the table is narrow. */}
+                    <span className="flex flex-col items-start gap-x-2.5 gap-y-0.5 sm:flex-row sm:flex-wrap sm:items-center">
                       {row.team.name}
                       {row.team._id === championId && (
                         <span className="text-[13px] font-extrabold text-champion">Champion</span>
@@ -89,18 +97,19 @@ export default function OverallTableCard({ standings, game, champion, liveHref }
                     </span>
                   </Link>
                 </td>
-                <td className="pl-5 text-right">{row.matches}</td>
-                <td className="pl-5 text-right">{row.wins}</td>
-                <td className="pl-5 text-right">{row.finishPts}</td>
-                <td className="pl-5 text-right">{row.positionPts}</td>
-                <td className="pl-5 text-right font-extrabold whitespace-nowrap">
+                <td className="pl-2 text-right sm:pl-5">{row.matches}</td>
+                <td className="pl-2 text-right sm:pl-5">{row.wins}</td>
+                <td className="pl-2 text-right sm:pl-5">{row.finishPts}</td>
+                <td className="pl-2 text-right sm:pl-5">{row.positionPts}</td>
+                <td className="pl-2 text-right font-extrabold sm:pl-5 sm:whitespace-nowrap">
+                  {/* On phones the red numbers go above and below the total. */}
                   {row.penaltyPts > 0 && (
-                    <span className="mr-1.5 text-xs font-bold text-live" title="Penalty from the organizer">
+                    <span className="block text-xs font-bold text-live sm:mr-1.5 sm:inline" title="Penalty from the organizer">
                       −{row.penaltyPts}
                     </span>
                   )}
                   {row.totalPts}
-                  {row.livePts > 0 && <span className="ml-1 text-xs font-bold text-live">+{row.livePts}</span>}
+                  {row.livePts > 0 && <span className="block text-xs font-bold text-live sm:ml-1 sm:inline">+{row.livePts}</span>}
                 </td>
               </tr>
             ))}

@@ -66,7 +66,7 @@ async function OverallTable({ game, id, stageId, dayId }) {
     <>
       {standings.liveMatches.length > 0 && <LiveUpdates game={game.code} fallbackSeconds={20} />}
       <TournamentHeader tournament={tournament} game={game} active="table" />
-      <div className="mx-auto max-w-6xl px-4 pt-5 pb-10 sm:px-6">
+      <div className="mx-auto max-w-6xl px-2 pt-5 pb-10 sm:px-6">
         <PillTabs tabs={stageTabs} label="Stage" />
         <DayTabs
           standings={standings}
