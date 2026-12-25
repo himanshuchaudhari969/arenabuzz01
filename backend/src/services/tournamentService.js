@@ -39,6 +39,7 @@ export async function listTournaments({ gameId, status }) {
     teamCount: t.teamIds.length,
     champion: t.championTeamId,
     championPhoto: t.championPhoto ?? "",
+    championPhotoType: t.championPhotoType ?? "wide",
   }));
 }
 

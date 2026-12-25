@@ -1,6 +1,7 @@
 // The tournament champion's gold trophy, our own drawing. (A single match's winner gets the medal: WinnerBadge.)
 // Decorative: the word "Champion" is always written next to it.
-export default function Trophy({ className = "h-14 w-14" }) {
+// onDark: a lighter base, so it does not disappear on a dark background.
+export default function Trophy({ className = "h-14 w-14", onDark = false }) {
   return (
     <svg viewBox="0 0 64 64" aria-hidden="true" className={`inline-block shrink-0 ${className}`}>
       {/* handles */}
@@ -23,7 +24,7 @@ export default function Trophy({ className = "h-14 w-14" }) {
       {/* stem and base */}
       <path className="fill-medal" d="M29 38.5h6l1.2 8.5h-8.4z" />
       <rect className="fill-gold" x="22.5" y="46" width="19" height="4.5" rx="2" />
-      <path className="fill-ink" d="M19.5 50.5h25a1.5 1.5 0 0 1 1.5 1.5v6.5a1.5 1.5 0 0 1-1.5 1.5h-25a1.5 1.5 0 0 1-1.5-1.5V52a1.5 1.5 0 0 1 1.5-1.5z" />
+      <path className={onDark ? "fill-down" : "fill-ink"} d="M19.5 50.5h25a1.5 1.5 0 0 1 1.5 1.5v6.5a1.5 1.5 0 0 1-1.5 1.5h-25a1.5 1.5 0 0 1-1.5-1.5V52a1.5 1.5 0 0 1 1.5-1.5z" />
       <rect className="fill-gold" x="26" y="53.5" width="12" height="3.5" rx="1" />
     </svg>
   );

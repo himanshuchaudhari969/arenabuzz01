@@ -23,6 +23,12 @@ function days(value) {
   }));
 }
 
+function championPhotoType(value) {
+  const type = value ?? "wide";
+  if (!["wide", "poster"].includes(type)) throw badRequest('championPhotoType must be "wide" or "poster"');
+  return type;
+}
+
 // Points a team needs before its next win ends the stage. null = no Champion Rush.
 function championRush(value) {
   return value === null ? null : parseInteger(value, "championRush", { min: 1, max: 1000 });
@@ -39,7 +45,7 @@ function stages(value) {
   }));
 }
 
-// { name, startDate, endDate, prizePool?, championPhoto?, pointsTable, stages: [{ _id?, name, days?: [{ _id?, name }], championRush? }] }
+// { name, startDate, endDate, prizePool?, championPhoto?, championPhotoType?, pointsTable, stages: [{ _id?, name, days?: [{ _id?, name }], championRush? }] }
 export function parseTournamentInput(body, { partial }) {
   const input = pick(
     body,
@@ -49,6 +55,7 @@ export function parseTournamentInput(body, { partial }) {
       endDate: requiredDate,
       prizePool: (v, f) => optionalText(v, f, 40),
       championPhoto: link,
+      championPhotoType,
       pointsTable,
       stages,
     },

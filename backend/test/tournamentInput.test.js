@@ -82,3 +82,11 @@ test("the champion photo is an optional link", () => {
   assert.equal(photo(""), "");
   rejects(() => photo("pmgc.webp"), "championPhoto must start with http://, https:// or /");
 });
+
+test("the champion photo is wide unless it is marked as a poster", () => {
+  const type = (championPhotoType) => parseTournamentInput({ championPhotoType }, { partial: true }).championPhotoType;
+  assert.equal(type("poster"), "poster");
+  assert.equal(type(undefined), undefined); // not sent: keeps what it has
+  assert.equal(type(null), "wide");
+  rejects(() => type("tall"), 'championPhotoType must be "wide" or "poster"');
+});

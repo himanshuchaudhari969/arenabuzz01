@@ -35,7 +35,9 @@ const tournamentSchema = new mongoose.Schema(
     stages: [stageSchema],
     teamIds: [requiredRef("Team")],
     championTeamId: optionalRef("Team"),
-    championPhoto: webUrl, // wide photo of the winning team, for the tournament's card
+    championPhoto: webUrl, // photo of the winning team, for the home page banner and the tournament's card
+    // wide: melts into the card. poster: a tall picture that fills the card up to its corners.
+    championPhotoType: { type: String, enum: ["wide", "poster"], default: "wide" },
     // Position points by placement: index 0 = 1st place. Missing places get 0.
     pointsTable: {
       type: [{ type: Number, min: 0 }],

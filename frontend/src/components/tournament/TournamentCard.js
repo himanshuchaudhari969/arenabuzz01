@@ -16,7 +16,7 @@ export default function TournamentCard({ tournament: t, liveMatch, game }) {
       href={`/${game.slug}/tournaments/${t._id}`}
       className="@container relative isolate flex flex-col overflow-hidden rounded-card border border-line bg-white px-5 py-4 text-ink hover:border-brand"
     >
-      {hasChampion && t.championPhoto && <ChampionPhoto src={t.championPhoto} />}
+      {hasChampion && t.championPhoto && <ChampionPhoto src={t.championPhoto} type={t.championPhotoType} />}
       <span className="text-xs text-muted">{formatDateRange(t.startDate, t.endDate)}</span>
       <span className="mt-1 text-lg font-bold">{t.name}</span>
       <span className="mt-1 text-[13px] text-muted">
@@ -35,8 +35,16 @@ export default function TournamentCard({ tournament: t, liveMatch, game }) {
 }
 
 // Wide card: in the empty top right corner. Narrow card: across the top, above the dates.
+// A poster always goes across the top, up to the card's corners.
 // Decorative: the champion is named in the box below.
-function ChampionPhoto({ src }) {
+function ChampionPhoto({ src, type }) {
+  if (type === "poster") {
+    return (
+      <span className="relative -mx-5 -mt-4 mb-3.5 block aspect-[4/3]">
+        <Image src={src} alt="" fill unoptimized className="object-cover object-top" />
+      </span>
+    );
+  }
   return (
     <span className="relative -z-10 -mx-5 -mt-4 mb-1 block aspect-[16/7] @sm:absolute @sm:top-0 @sm:right-0 @sm:m-0 @sm:h-[108px] @sm:w-[53%]">
       <Image src={src} alt="" fill unoptimized className="fade-edges object-cover object-top" />

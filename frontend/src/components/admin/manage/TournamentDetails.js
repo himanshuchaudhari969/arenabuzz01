@@ -23,6 +23,7 @@ export default function TournamentDetails({ data, reload }) {
       endDate: form.get("endDate"),
       prizePool: form.get("prizePool"),
       championPhoto: form.get("championPhoto"),
+      championPhotoType: form.get("championPhotoType"),
       stages: stagesForApi(stages),
     };
     if (!pointsTableLocked) body.pointsTable = parsePoints(form.get("pointsTable"));
@@ -58,9 +59,17 @@ export default function TournamentDetails({ data, reload }) {
         <div className="sm:col-span-2">
           <FormField
             label="Champion photo"
-            hint="Optional. https://… or /images/…. A wide photo of the winning team (about 1200 × 525), shown on the tournament's card once it is completed."
+            hint="Optional. https://… or /images/…. A photo of the winning team, shown on the home page and the tournament's card once it is completed."
           >
             <input name="championPhoto" defaultValue={tournament.championPhoto ?? ""} className={inputClass} />
+          </FormField>
+        </div>
+        <div className="sm:col-span-2">
+          <FormField label="Champion photo type">
+            <select name="championPhotoType" defaultValue={tournament.championPhotoType ?? "wide"} className={inputClass}>
+              <option value="wide">Wide photo (about 1200 × 525): melts into the card</option>
+              <option value="poster">Poster (tall): fills the card up to its corners</option>
+            </select>
           </FormField>
         </div>
         <div className="sm:col-span-2">
