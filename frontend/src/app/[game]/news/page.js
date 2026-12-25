@@ -50,7 +50,7 @@ async function News({ game }) {
       <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4">
         {cards.map((story) => (
           <StoryLink key={story._id} story={story} className="block overflow-hidden">
-            <Picture story={story} game={game} className="h-[150px] text-xl" />
+            <Picture story={story} game={game} className="aspect-video text-xl" />
             <span className="block px-4 py-3.5">
               <span className="block text-xs font-bold text-brand">{story.tag}</span>
               <span className="my-1 block text-base leading-snug font-bold">{story.title}</span>
@@ -89,7 +89,7 @@ function Picture({ story, game, className }) {
   if (story.image) {
     return (
       <span className={`relative block bg-brand-soft ${className}`}>
-        <Image src={story.image} alt="" fill unoptimized className="object-cover object-[50%_20%]" />
+        <Image src={story.image} alt="" fill unoptimized className="object-cover object-top" />
       </span>
     );
   }
