@@ -7,12 +7,12 @@ import LiveClock from "@/components/match/LiveClock";
 import LiveUpdates from "@/components/match/LiveUpdates";
 import MatchPointsTable from "@/components/match/MatchPointsTable";
 import MatchTabs, { matchTabFrom } from "@/components/match/MatchTabs";
-import WinnerBadge from "@/components/match/WinnerBadge";
 import DayTabs from "@/components/tournament/DayTabs";
 import OverallTableCard from "@/components/tournament/OverallTableCard";
 import SquadsGrid from "@/components/tournament/SquadsGrid";
 import Avatar from "@/components/ui/Avatar";
 import { PageSkeleton } from "@/components/ui/Skeleton";
+import TeamLogo from "@/components/ui/TeamLogo";
 import { apiGet } from "@/lib/api";
 import { gameOrNotFound, getOrNotFound } from "@/lib/data";
 import { formatDateTime, ordinal, stageLabel } from "@/lib/format";
@@ -163,7 +163,7 @@ function MatchResult({ match, game, tab, dayId }) {
             </h1>
             {winner && (
               <div className="flex items-center gap-4 rounded-card bg-brand px-5 py-4">
-                <WinnerBadge game={game} onDark className="h-14 w-14" />
+                <TeamLogo team={winner.team} size={64} onDark />
                 <div>
                   <p className="text-xs font-bold tracking-wider text-night-mint-light uppercase">{game.winner.by}</p>
                   <p className="text-2xl font-extrabold">

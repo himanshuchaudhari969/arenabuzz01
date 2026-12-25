@@ -1,12 +1,12 @@
 // The match winner's gold medal (a trophy is for a tournament champion). Same icon for both
 // games; the label ("Chicken dinner" or "Booyah!") is the tooltip and what screen readers say.
-export default function WinnerBadge({ game, className = "h-6 w-6", onDark = false }) {
+export default function WinnerBadge({ game, className = "h-6 w-6" }) {
   return (
     <svg
       viewBox="0 0 24 24"
       role="img"
       aria-label={game.winner.label}
-      className={`inline-block shrink-0 ${onDark ? "fill-gold" : "fill-medal"} ${className}`}
+      className={`inline-block shrink-0 fill-medal ${className}`}
     >
       <title>{game.winner.label}</title>
       {/* ribbon */}
