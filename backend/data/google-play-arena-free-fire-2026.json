@@ -1,0 +1,1094 @@
+{
+ "source": "Liquipedia Free Fire Wiki (CC BY-SA 3.0), Free Fire at Google Play Arena 2026: Professional; maps from esportsverse.live",
+ "game": "FREE_FIRE",
+ "name": "Google Play Arena 2026",
+ "startDate": "2026-12-03",
+ "endDate": "2026-12-19",
+ "prizePool": "₹21,00,000",
+ "pointsTable": [
+  12,
+  9,
+  8,
+  7,
+  6,
+  5,
+  4,
+  3,
+  2,
+  1
+ ],
+ "champion": "S8UL",
+ "teams": [
+  {
+   "code": "S8UL",
+   "name": "S8UL Esports",
+   "country": "India",
+   "players": [
+    {
+     "ign": "S8UL.PRINXZ",
+     "role": "Player"
+    },
+    {
+     "ign": "S8UL.JACK07",
+     "role": "Player"
+    },
+    {
+     "ign": "S8UL.TROLL",
+     "role": "Player"
+    },
+    {
+     "ign": "S8UL.BUNNY",
+     "role": "Player"
+    },
+    {
+     "ign": "S8UL.NOOR18",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "GODL",
+   "name": "GodLike Esports",
+   "country": "India",
+   "players": [
+    {
+     "ign": "GODL.STRUGGLE",
+     "role": "Bomber"
+    },
+    {
+     "ign": "GODL.BLOOD14",
+     "role": "Rusher"
+    },
+    {
+     "ign": "GODL.SOMI",
+     "role": "Rusher"
+    },
+    {
+     "ign": "GODL.ARJUNN",
+     "role": "Sniper"
+    },
+    {
+     "ign": "GODL.ROSHAN",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "TAG",
+   "name": "Team Apex Gaming",
+   "country": "India",
+   "players": [
+    {
+     "ign": "TAG.KD",
+     "role": "Sniper"
+    },
+    {
+     "ign": "TAG.SAHIL",
+     "role": "Bomber"
+    },
+    {
+     "ign": "TAG.SHOTO",
+     "role": "Rusher"
+    },
+    {
+     "ign": "TAG.WOLVIN",
+     "role": "Support"
+    },
+    {
+     "ign": "TAG.LOUIS",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "OG",
+   "name": "Orangutan x Elite",
+   "country": "India",
+   "players": [
+    {
+     "ign": "OG.PIKOLO",
+     "role": "Player"
+    },
+    {
+     "ign": "OG.PAWDI",
+     "role": "Player"
+    },
+    {
+     "ign": "OG.CROPSE",
+     "role": "Player"
+    },
+    {
+     "ign": "OG.JOHAN",
+     "role": "Player"
+    }
+   ]
+  },
+  {
+   "code": "RNTX",
+   "name": "Revenant XSpark",
+   "country": "India",
+   "players": [
+    {
+     "ign": "RNTX.AZTEC",
+     "role": "Player"
+    },
+    {
+     "ign": "RNTX.WOTA",
+     "role": "Player"
+    },
+    {
+     "ign": "RNTX.SOHAN",
+     "role": "Player"
+    },
+    {
+     "ign": "RNTX.VINCENT",
+     "role": "Player"
+    },
+    {
+     "ign": "RNTX.BLACK",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "MAHI",
+   "name": "Mahi Clutchers",
+   "country": "India",
+   "players": [
+    {
+     "ign": "MAHI.SIDAK",
+     "role": "Bomber"
+    },
+    {
+     "ign": "MAHI.DAAFIQ",
+     "role": "Rusher"
+    },
+    {
+     "ign": "MAHI.ZIYAN",
+     "role": "Sniper"
+    },
+    {
+     "ign": "MAHI.KRISH",
+     "role": "Rusher"
+    },
+    {
+     "ign": "MAHI.UJJWAL",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "DG",
+   "name": "Desi Gamers Esports",
+   "country": "India",
+   "players": [
+    {
+     "ign": "DG.ARMAN",
+     "role": "Player"
+    },
+    {
+     "ign": "DG.ADEEB",
+     "role": "Player"
+    },
+    {
+     "ign": "DG.SAHILZZ",
+     "role": "Player"
+    },
+    {
+     "ign": "DG.SHANKU",
+     "role": "Player"
+    },
+    {
+     "ign": "DG.INSANE",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "VE",
+   "name": "Vasiyo Esports",
+   "country": "India",
+   "players": [
+    {
+     "ign": "VE.ARUP",
+     "role": "Player"
+    },
+    {
+     "ign": "VE.DEMON",
+     "role": "Player"
+    },
+    {
+     "ign": "VE.PECADOR",
+     "role": "Player"
+    },
+    {
+     "ign": "VE.MIRIK",
+     "role": "Player"
+    },
+    {
+     "ign": "VE.VASIYO",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "4NDS",
+   "name": "4ENDS Esports",
+   "country": "India",
+   "players": [
+    {
+     "ign": "4NDS.ANSHU26",
+     "role": "Player"
+    },
+    {
+     "ign": "4NDS.JARVIS",
+     "role": "Player"
+    },
+    {
+     "ign": "4NDS.SUNRAKU",
+     "role": "Player"
+    },
+    {
+     "ign": "4NDS.BELUGA",
+     "role": "Player"
+    },
+    {
+     "ign": "4NDS.VEER17",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "TL",
+   "name": "Team Legacy",
+   "country": "India",
+   "players": [
+    {
+     "ign": "TL.ANSHUJR",
+     "role": "Player"
+    },
+    {
+     "ign": "TL.KID",
+     "role": "Player"
+    },
+    {
+     "ign": "TL.ZAP",
+     "role": "Player"
+    },
+    {
+     "ign": "TL.SHOBHIT13",
+     "role": "Player"
+    },
+    {
+     "ign": "TL.YUNO",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "CTZ",
+   "name": "Clutza Esports",
+   "country": "India",
+   "players": [
+    {
+     "ign": "CTZ.KOUSHIK",
+     "role": "Player"
+    },
+    {
+     "ign": "CTZ.BULLY07",
+     "role": "Player"
+    },
+    {
+     "ign": "CTZ.KLAUS06",
+     "role": "Player"
+    },
+    {
+     "ign": "CTZ.MANISH",
+     "role": "Player"
+    },
+    {
+     "ign": "CTZ.SHUBH25",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "BFA",
+   "name": "Black Flag Army",
+   "country": "India",
+   "players": [
+    {
+     "ign": "BFA.RODGER26",
+     "role": "Player"
+    },
+    {
+     "ign": "BFA.EGG",
+     "role": "Player"
+    },
+    {
+     "ign": "BFA.AVIJIT01",
+     "role": "Player"
+    },
+    {
+     "ign": "BFA.RYNOX14",
+     "role": "Player"
+    },
+    {
+     "ign": "BFA.WAASABI7",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "WSQ",
+   "name": "The W Squad",
+   "country": "India",
+   "players": [
+    {
+     "ign": "WSQ.RUDRA21",
+     "role": "Player"
+    },
+    {
+     "ign": "WSQ.ADITYA01",
+     "role": "Player"
+    },
+    {
+     "ign": "WSQ.BULLZ74",
+     "role": "Player"
+    },
+    {
+     "ign": "WSQ.SPARK",
+     "role": "Player"
+    },
+    {
+     "ign": "WSQ.WSPARK",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "NBE",
+   "name": "Nebula Esports",
+   "country": "India",
+   "players": [
+    {
+     "ign": "NBE.PATLUUU",
+     "role": "Player"
+    },
+    {
+     "ign": "NBE.TIGER",
+     "role": "Player"
+    },
+    {
+     "ign": "NBE.SWARUP",
+     "role": "Player"
+    },
+    {
+     "ign": "NBE.ELECTRO",
+     "role": "Player"
+    },
+    {
+     "ign": "NBE.FLASH",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "HH",
+   "name": "Head Hunters",
+   "country": "India",
+   "players": [
+    {
+     "ign": "HH.XDIVINE",
+     "role": "Player"
+    },
+    {
+     "ign": "HH.HASAN",
+     "role": "Player"
+    },
+    {
+     "ign": "HH.SHOKO",
+     "role": "Player"
+    },
+    {
+     "ign": "HH.PIYUSH17",
+     "role": "Player"
+    },
+    {
+     "ign": "HH.SHIV72",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "NG",
+   "name": "NG Pros",
+   "country": "India",
+   "players": [
+    {
+     "ign": "NG.ANUBHAV",
+     "role": "Player"
+    },
+    {
+     "ign": "NG.GABBAR",
+     "role": "Player"
+    },
+    {
+     "ign": "NG.WILDFOX9",
+     "role": "Player"
+    },
+    {
+     "ign": "NG.ARSH",
+     "role": "Player"
+    },
+    {
+     "ign": "NG.MANNU",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "DIVN",
+   "name": "Divine Gaming",
+   "country": "India",
+   "players": [
+    {
+     "ign": "DIVN.YOGI",
+     "role": "Player"
+    },
+    {
+     "ign": "DIVN.NANCY",
+     "role": "Player"
+    },
+    {
+     "ign": "DIVN.MARCO",
+     "role": "Player"
+    },
+    {
+     "ign": "DIVN.SR",
+     "role": "Player"
+    },
+    {
+     "ign": "DIVN.KRISHH",
+     "role": "Substitute"
+    }
+   ]
+  },
+  {
+   "code": "TG",
+   "name": "Total Gaming Esports",
+   "country": "India",
+   "players": [
+    {
+     "ign": "TG.MAFIA",
+     "role": "Player"
+    },
+    {
+     "ign": "TG.AARUSH",
+     "role": "Player"
+    },
+    {
+     "ign": "TG.GOPUOP",
+     "role": "Player"
+    },
+    {
+     "ign": "TG.DELETE",
+     "role": "Player"
+    },
+    {
+     "ign": "TG.FOZYAJAY",
+     "role": "Substitute"
+    }
+   ]
+  }
+ ],
+ "stages": [
+  {
+   "name": "Closed Qualifiers",
+   "days": [
+    "Day 1",
+    "Day 2"
+   ]
+  },
+  {
+   "name": "Grand Finals",
+   "days": [
+    "Day 1",
+    "Day 2",
+    "Day 3"
+   ]
+  }
+ ],
+ "sessions": [
+  {
+   "stage": "Closed Qualifiers",
+   "day": "Day 1",
+   "matches": [
+    {
+     "map": "Kalahari",
+     "startTime": "2026-12-03T15:05:00+05:30",
+     "results": {
+      "NG": [5, 13],
+      "DG": [7, 2],
+      "CTZ": [3, 11],
+      "VE": [2, 13],
+      "4NDS": [1, 18],
+      "WSQ": [12, 1],
+      "TL": [8, 6],
+      "HH": [6, 4],
+      "DIVN": [4, 19],
+      "BFA": [11, 12],
+      "NBE": [9, 6],
+      "TG": [10, 10]
+     }
+    },
+    {
+     "map": "Nexterra",
+     "startTime": "2026-12-03T15:35:00+05:30",
+     "results": {
+      "NG": [7, 11],
+      "DG": [12, 2],
+      "CTZ": [6, 7],
+      "VE": [2, 7],
+      "4NDS": [1, 15],
+      "WSQ": [3, 11],
+      "TL": [8, 5],
+      "HH": [11, 0],
+      "DIVN": [9, 3],
+      "BFA": [5, 27],
+      "NBE": [4, 8],
+      "TG": [10, 4]
+     }
+    },
+    {
+     "map": "Solara",
+     "startTime": "2026-12-03T16:05:00+05:30",
+     "results": {
+      "NG": [3, 15],
+      "DG": [2, 16],
+      "CTZ": [1, 17],
+      "VE": [9, 5],
+      "4NDS": [4, 14],
+      "WSQ": [6, 4],
+      "TL": [11, 5],
+      "HH": [7, 4],
+      "DIVN": [5, 5],
+      "BFA": [10, 2],
+      "NBE": [8, 6],
+      "TG": [12, 2]
+     }
+    },
+    {
+     "map": "Bermuda",
+     "startTime": "2026-12-03T16:35:00+05:30",
+     "results": {
+      "NG": [1, 16],
+      "DG": [7, 22],
+      "CTZ": [2, 10],
+      "VE": [9, 5],
+      "4NDS": [12, 1],
+      "WSQ": [5, 4],
+      "TL": [3, 20],
+      "HH": [6, 4],
+      "DIVN": [10, 19],
+      "BFA": [8, 4],
+      "NBE": [11, 8],
+      "TG": [4, 4]
+     }
+    },
+    {
+     "map": "Purgatory",
+     "startTime": "2026-12-03T17:05:00+05:30",
+     "results": {
+      "NG": [10, 1],
+      "DG": [7, 9],
+      "CTZ": [3, 9],
+      "VE": [9, 2],
+      "4NDS": [6, 8],
+      "WSQ": [5, 13],
+      "TL": [1, 20],
+      "HH": [2, 17],
+      "DIVN": [12, 0],
+      "BFA": [4, 0],
+      "NBE": [8, 5],
+      "TG": [11, 0]
+     }
+    },
+    {
+     "map": "Bermuda",
+     "startTime": "2026-12-03T17:35:00+05:30",
+     "results": {
+      "NG": [5, 11],
+      "DG": [2, 14],
+      "CTZ": [12, 4],
+      "VE": [1, 25],
+      "4NDS": [6, 14],
+      "WSQ": [8, 8],
+      "TL": [10, 7],
+      "HH": [7, 13],
+      "DIVN": [4, 8],
+      "BFA": [3, 4],
+      "NBE": [9, 11],
+      "TG": [11, 7]
+     }
+    }
+   ]
+  },
+  {
+   "stage": "Closed Qualifiers",
+   "day": "Day 2",
+   "matches": [
+    {
+     "map": "Kalahari",
+     "startTime": "2026-12-04T15:05:00+05:30",
+     "results": {
+      "NG": [3, 9],
+      "DG": [5, 10],
+      "CTZ": [7, 11],
+      "VE": [6, 6],
+      "4NDS": [2, 18],
+      "WSQ": [1, 21],
+      "TL": [11, 4],
+      "HH": [12, 0],
+      "DIVN": [4, 11],
+      "BFA": [10, 7],
+      "NBE": [9, 4],
+      "TG": [8, 11]
+     }
+    },
+    {
+     "map": "Purgatory",
+     "startTime": "2026-12-04T15:35:00+05:30",
+     "results": {
+      "NG": [12, 3],
+      "DG": [7, 16],
+      "CTZ": [6, 2],
+      "VE": [3, 10],
+      "4NDS": [11, 3],
+      "WSQ": [8, 10],
+      "TL": [1, 17],
+      "HH": [9, 0],
+      "DIVN": [5, 10],
+      "BFA": [2, 9],
+      "NBE": [4, 15],
+      "TG": [10, 3]
+     }
+    },
+    {
+     "map": "Nexterra",
+     "startTime": "2026-12-04T16:05:00+05:30",
+     "results": {
+      "NG": [8, 11],
+      "DG": [4, 8],
+      "CTZ": [7, 8],
+      "VE": [1, 20],
+      "4NDS": [10, 7],
+      "WSQ": [2, 18],
+      "TL": [6, 9],
+      "HH": [3, 4],
+      "DIVN": [5, 12],
+      "BFA": [12, 0],
+      "NBE": [11, 6],
+      "TG": [9, 12]
+     }
+    },
+    {
+     "map": "Solara",
+     "startTime": "2026-12-04T16:35:00+05:30",
+     "results": {
+      "NG": [5, 18],
+      "DG": [1, 15],
+      "CTZ": [4, 9],
+      "VE": [2, 11],
+      "4NDS": [7, 8],
+      "WSQ": [3, 13],
+      "TL": [9, 4],
+      "HH": [12, 6],
+      "DIVN": [10, 3],
+      "BFA": [8, 5],
+      "NBE": [6, 9],
+      "TG": [11, 6]
+     }
+    },
+    {
+     "map": "Bermuda",
+     "startTime": "2026-12-04T17:05:00+05:30",
+     "results": {
+      "NG": [8, 12],
+      "DG": [4, 10],
+      "CTZ": [1, 11],
+      "VE": [6, 3],
+      "4NDS": [9, 9],
+      "WSQ": [12, 2],
+      "TL": [7, 9],
+      "HH": [2, 28],
+      "DIVN": [10, 5],
+      "BFA": [3, 12],
+      "NBE": [5, 11],
+      "TG": [11, 5]
+     }
+    },
+    {
+     "map": "Nexterra",
+     "startTime": "2026-12-04T17:35:00+05:30",
+     "results": {
+      "NG": [2, 26],
+      "DG": [5, 9],
+      "CTZ": [1, 19],
+      "VE": [8, 9],
+      "4NDS": [10, 4],
+      "WSQ": [7, 5],
+      "TL": [4, 5],
+      "HH": [3, 20],
+      "DIVN": [11, 7],
+      "BFA": [6, 7],
+      "NBE": [12, 0],
+      "TG": [9, 8]
+     }
+    }
+   ]
+  },
+  {
+   "stage": "Grand Finals",
+   "day": "Day 1",
+   "matches": [
+    {
+     "map": "Bermuda",
+     "startTime": "2026-12-12T17:00:00+05:30",
+     "results": {
+      "S8UL": [2, 11],
+      "GODL": [6, 11],
+      "OG": [3, 3],
+      "MAHI": [1, 14],
+      "NG": [9, 12],
+      "CTZ": [4, 8],
+      "DG": [10, 8],
+      "TAG": [11, 9],
+      "RNTX": [8, 5],
+      "4NDS": [5, 7],
+      "WSQ": [12, 0],
+      "VE": [7, 2]
+     }
+    },
+    {
+     "map": "Purgatory",
+     "startTime": "2026-12-12T17:20:00+05:30",
+     "results": {
+      "S8UL": [7, 8],
+      "GODL": [12, 0],
+      "OG": [1, 18],
+      "MAHI": [8, 8],
+      "NG": [4, 3],
+      "CTZ": [9, 0],
+      "DG": [6, 2],
+      "TAG": [2, 5],
+      "RNTX": [3, 14],
+      "4NDS": [5, 8],
+      "WSQ": [10, 1],
+      "VE": [11, 0]
+     }
+    },
+    {
+     "map": "Solara",
+     "startTime": "2026-12-12T17:40:00+05:30",
+     "results": {
+      "S8UL": [5, 9],
+      "GODL": [8, 4],
+      "OG": [2, 9],
+      "MAHI": [7, 5],
+      "NG": [11, 8],
+      "CTZ": [10, 5],
+      "DG": [6, 9],
+      "TAG": [9, 4],
+      "RNTX": [3, 8],
+      "4NDS": [1, 9],
+      "WSQ": [4, 13],
+      "VE": [12, 0]
+     }
+    },
+    {
+     "map": "Nexterra",
+     "startTime": "2026-12-12T18:00:00+05:30",
+     "results": {
+      "S8UL": [7, 12],
+      "GODL": [5, 13],
+      "OG": [4, 12],
+      "MAHI": [2, 18],
+      "NG": [1, 19],
+      "CTZ": [3, 5],
+      "DG": [11, 1],
+      "TAG": [6, 14],
+      "RNTX": [12, 1],
+      "4NDS": [10, 1],
+      "WSQ": [9, 5],
+      "VE": [8, 1]
+     }
+    },
+    {
+     "map": "Kalahari",
+     "startTime": "2026-12-12T18:20:00+05:30",
+     "results": {
+      "S8UL": [6, 13],
+      "GODL": [7, 10],
+      "OG": [3, 13],
+      "MAHI": [10, 2],
+      "NG": [8, 7],
+      "CTZ": [11, 2],
+      "DG": [1, 21],
+      "TAG": [5, 5],
+      "RNTX": [2, 8],
+      "4NDS": [12, 0],
+      "WSQ": [4, 5],
+      "VE": [9, 3]
+     }
+    },
+    {
+     "map": "Nexterra",
+     "startTime": "2026-12-12T18:40:00+05:30",
+     "results": {
+      "S8UL": [2, 22],
+      "GODL": [3, 11],
+      "OG": [9, 10],
+      "MAHI": [7, 6],
+      "NG": [12, 1],
+      "CTZ": [10, 7],
+      "DG": [6, 3],
+      "TAG": [1, 9],
+      "RNTX": [5, 17],
+      "4NDS": [4, 5],
+      "WSQ": [8, 15],
+      "VE": [11, 1]
+     }
+    }
+   ]
+  },
+  {
+   "stage": "Grand Finals",
+   "day": "Day 2",
+   "matches": [
+    {
+     "map": "Solara",
+     "startTime": "2026-12-13T17:00:00+05:30",
+     "results": {
+      "S8UL": [12, 5],
+      "GODL": [11, 3],
+      "OG": [2, 18],
+      "MAHI": [9, 5],
+      "NG": [6, 7],
+      "CTZ": [3, 13],
+      "DG": [10, 6],
+      "TAG": [4, 4],
+      "RNTX": [1, 17],
+      "4NDS": [7, 0],
+      "WSQ": [5, 9],
+      "VE": [8, 4]
+     }
+    },
+    {
+     "map": "Nexterra",
+     "startTime": "2026-12-13T17:20:00+05:30",
+     "results": {
+      "S8UL": [7, 17],
+      "GODL": [8, 9],
+      "OG": [3, 6],
+      "MAHI": [5, 11],
+      "NG": [4, 2],
+      "CTZ": [1, 15],
+      "DG": [2, 20],
+      "TAG": [10, 5],
+      "RNTX": [11, 4],
+      "4NDS": [6, 1],
+      "WSQ": [9, 11],
+      "VE": [12, 8]
+     }
+    },
+    {
+     "map": "Kalahari",
+     "startTime": "2026-12-13T17:40:00+05:30",
+     "results": {
+      "S8UL": [7, 15],
+      "GODL": [5, 11],
+      "OG": [6, 13],
+      "MAHI": [10, 6],
+      "NG": [4, 10],
+      "CTZ": [11, 4],
+      "DG": [9, 5],
+      "TAG": [12, 2],
+      "RNTX": [2, 9],
+      "4NDS": [1, 16],
+      "WSQ": [8, 9],
+      "VE": [3, 9]
+     }
+    },
+    {
+     "map": "Purgatory",
+     "startTime": "2026-12-13T18:00:00+05:30",
+     "results": {
+      "S8UL": [5, 10],
+      "GODL": [2, 14],
+      "OG": [10, 2],
+      "MAHI": [6, 9],
+      "NG": [7, 9],
+      "CTZ": [11, 5],
+      "DG": [4, 6],
+      "TAG": [3, 20],
+      "RNTX": [8, 3],
+      "4NDS": [9, 4],
+      "WSQ": [12, 0],
+      "VE": [1, 13]
+     }
+    },
+    {
+     "map": "Bermuda",
+     "startTime": "2026-12-13T18:20:00+05:30",
+     "results": {
+      "S8UL": [9, 4],
+      "GODL": [2, 18],
+      "OG": [4, 6],
+      "MAHI": [10, 8],
+      "NG": [3, 16],
+      "CTZ": [7, 3],
+      "DG": [6, 6],
+      "TAG": [8, 6],
+      "RNTX": [11, 9],
+      "4NDS": [5, 5],
+      "WSQ": [1, 19],
+      "VE": [12, 2]
+     }
+    },
+    {
+     "map": "Solara",
+     "startTime": "2026-12-13T18:40:00+05:30",
+     "results": {
+      "S8UL": [3, 16],
+      "GODL": [6, 13],
+      "OG": [12, 3],
+      "MAHI": [2, 16],
+      "NG": [5, 8],
+      "CTZ": [4, 7],
+      "DG": [8, 12],
+      "TAG": [1, 23],
+      "RNTX": [7, 5],
+      "4NDS": [10, 0],
+      "WSQ": [11, 0],
+      "VE": [9, 3]
+     }
+    }
+   ]
+  },
+  {
+   "stage": "Grand Finals",
+   "day": "Day 3",
+   "matches": [
+    {
+     "map": "Solara",
+     "startTime": "2026-12-19T17:00:00+05:30",
+     "results": {
+      "S8UL": [1, 9],
+      "GODL": [6, 3],
+      "OG": [7, 11],
+      "MAHI": [4, 11],
+      "NG": [8, 3],
+      "CTZ": [3, 11],
+      "DG": [2, 9],
+      "TAG": [11, 0],
+      "RNTX": [10, 1],
+      "4NDS": [5, 8],
+      "WSQ": [9, 8],
+      "VE": [12, 0]
+     }
+    },
+    {
+     "map": "Kalahari",
+     "startTime": "2026-12-19T17:20:00+05:30",
+     "results": {
+      "S8UL": [6, 7],
+      "GODL": [1, 18],
+      "OG": [2, 12],
+      "MAHI": [12, 2],
+      "NG": [8, 9],
+      "CTZ": [5, 14],
+      "DG": [11, 8],
+      "TAG": [9, 6],
+      "RNTX": [7, 2],
+      "4NDS": [3, 8],
+      "WSQ": [4, 17],
+      "VE": [10, 2]
+     }
+    },
+    {
+     "map": "Bermuda",
+     "startTime": "2026-12-19T17:40:00+05:30",
+     "results": {
+      "S8UL": [2, 10],
+      "GODL": [4, 16],
+      "OG": [9, 5],
+      "MAHI": [7, 9],
+      "NG": [5, 11],
+      "CTZ": [1, 25],
+      "DG": [6, 1],
+      "TAG": [10, 4],
+      "RNTX": [8, 5],
+      "4NDS": [12, 0],
+      "WSQ": [11, 2],
+      "VE": [3, 5]
+     }
+    },
+    {
+     "map": "Nexterra",
+     "startTime": "2026-12-19T18:00:00+05:30",
+     "results": {
+      "S8UL": [5, 7],
+      "GODL": [1, 16],
+      "OG": [6, 16],
+      "MAHI": [2, 18],
+      "NG": [7, 6],
+      "CTZ": [3, 9],
+      "DG": [8, 7],
+      "TAG": [12, 0],
+      "RNTX": [10, 1],
+      "4NDS": [4, 12],
+      "WSQ": [11, 3],
+      "VE": [9, 7]
+     }
+    },
+    {
+     "map": "Purgatory",
+     "startTime": "2026-12-19T18:20:00+05:30",
+     "results": {
+      "S8UL": [4, 6],
+      "GODL": [8, 5],
+      "OG": [11, 9],
+      "MAHI": [3, 3],
+      "NG": [1, 18],
+      "CTZ": [6, 16],
+      "DG": [2, 4],
+      "TAG": [9, 10],
+      "RNTX": [5, 12],
+      "4NDS": [10, 5],
+      "WSQ": [12, 1],
+      "VE": [7, 8]
+     }
+    },
+    {
+     "map": "Nexterra",
+     "startTime": "2026-12-19T18:40:00+05:30",
+     "results": {
+      "S8UL": [7, 8],
+      "GODL": [5, 12],
+      "OG": [2, 16],
+      "MAHI": [4, 15],
+      "NG": [6, 13],
+      "CTZ": [8, 8],
+      "DG": [1, 22],
+      "TAG": [10, 14],
+      "RNTX": [12, 5],
+      "4NDS": [9, 10],
+      "WSQ": [11, 6],
+      "VE": [3, 7]
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -57,3 +57,15 @@ test("FFWS Global Finals 2026: tables match the official ones", async () => {
   assert.equal(by.GD.penaltyPts, 15);
   assert.equal(by.LYON.matches, 35); // one match without a result
 });
+
+test("Google Play Arena 2026 (Free Fire): tables match the official ones", async () => {
+  const data = await load("google-play-arena-free-fire-2026.json");
+  const table = (stage) => standings(data, stage).map((r) => [r.team._id, r.totalPts]);
+  assert.deepEqual(table("Grand Finals"), [
+    ["S8UL", 293], ["GODL", 290], ["OG", 287], ["MAHI", 258], ["NG", 256], ["CTZ", 249],
+    ["DG", 243], ["TAG", 211], ["RNTX", 203], ["4NDS", 185], ["WSQ", 176], ["VE", 132],
+  ]);
+  assert.deepEqual(table("Closed Qualifiers").slice(0, 6), [
+    ["NG", 212], ["DG", 205], ["CTZ", 204], ["VE", 194], ["4NDS", 177], ["WSQ", 174],
+  ]);
+});

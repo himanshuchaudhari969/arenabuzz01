@@ -40,7 +40,7 @@ test("team input: short name is 2 to 4 letters or digits, saved in capitals", ()
 test("player input: role must be known, empty optional fields are saved as empty", () => {
   assert.equal(
     message(() => parsePlayerInput({ ign: "A", role: "Captain" }, { partial: false })),
-    "role must be one of: IGL, Assaulter, Rusher, Bomber, Rifler, Support, Sniper, Substitute",
+    "role must be one of: IGL, Assaulter, Rusher, Bomber, Rifler, Support, Sniper, Player, Substitute",
   );
   const player = parsePlayerInput(
     { ign: "  Ace ", role: "IGL", photo: "", dateOfBirth: "", hometown: "" },
