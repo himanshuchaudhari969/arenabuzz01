@@ -9,7 +9,7 @@ import PillTabs from "@/components/ui/PillTabs";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { apiGet } from "@/lib/api";
 import { gameOrNotFound, getOrNotFound } from "@/lib/data";
-import { formatDateTime } from "@/lib/format";
+import { formatDay, siteName } from "@/lib/format";
 import { itemMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }) {
@@ -115,7 +115,7 @@ function LatestNews({ news, game }) {
             ) : (
               <span className="block leading-snug font-bold">{story.title}</span>
             )}
-            <span className="block text-xs text-muted">{formatDateTime(story.publishedAt)}</span>
+            <span className="block text-xs text-muted">{[formatDay(story.publishedAt), siteName(story.url)].filter(Boolean).join(" · ")}</span>
           </li>
         ))}
       </ul>

@@ -96,9 +96,12 @@ export function formatDate(value) {
   });
 }
 
-// 252 → "4:12"
+// 252 → "4:12", 25398 → "7:03:18"
 export function formatDuration(seconds) {
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  const pad = (value) => String(value).padStart(2, "0");
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor(seconds / 60) % 60;
+  return `${hours ? `${hours}:${pad(minutes)}` : minutes}:${pad(seconds % 60)}`;
 }
 
 // "2026-12-21T12:30:00.000Z" → "2026-12-21T18:00" in the browser's time, for <input type="datetime-local">.
@@ -110,4 +113,9 @@ export function localDateTimeInput(value) {
 // Where a match belongs: "Grand Finals · Day 1", or only the stage when it has no days.
 export function stageLabel(match) {
   return [match.stage?.name, match.day?.name].filter(Boolean).join(" · ");
+}
+
+// The site a link leads to, e.g. "sportskeeda.com". "" for our own pages (/…).
+export function siteName(url) {
+  return url?.startsWith("http") ? new URL(url).hostname.replace(/^www\./, "") : "";
 }

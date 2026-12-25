@@ -41,6 +41,10 @@ export default function PrivacyPolicy() {
           <li>Render hosts our server.</li>
           <li>MongoDB Atlas stores match, team and player data.</li>
           <li>Videos open on YouTube, which has its own privacy policy.</li>
+          <li>
+            Some pictures, such as video previews and team logos, load from YouTube and other sites. Those sites can see
+            your IP address when they send the picture.
+          </li>
         </ul>
       </PageSection>
       <PageSection title="Player information">
