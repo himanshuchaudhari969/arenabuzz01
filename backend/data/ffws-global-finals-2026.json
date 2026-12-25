@@ -1,5 +1,5 @@
 {
- "source": "Liquipedia Free Fire Wiki (CC BY-SA 3.0), Free Fire World Series - Global Finals 2026; maps from sportsdunia.com",
+ "source": "Liquipedia Free Fire Wiki (CC BY-SA 3.0), Free Fire World Series - Global Finals 2026; maps from sportsdunia.com and esportsverse.live",
  "game": "FREE_FIRE",
  "name": "FFWS Global Finals 2026",
  "startDate": "2026-11-06",
@@ -2056,7 +2056,7 @@
      }
     },
     {
-     "map": "Random map",
+     "map": "Kalahari",
      "startTime": "2026-11-15T20:20:00+05:30",
      "results": {
       "LOS": [9, 8],
@@ -2170,7 +2170,7 @@
      }
     },
     {
-     "map": "Random map",
+     "map": "Purgatory",
      "startTime": "2026-11-19T20:20:00+05:30",
      "results": {
       "PE": [4, 9],
@@ -2284,7 +2284,7 @@
      }
     },
     {
-     "map": "Random map",
+     "map": "Bermuda",
      "startTime": "2026-11-20T20:20:00+05:30",
      "results": {
       "FX": [5, 4],
@@ -2398,7 +2398,7 @@
      }
     },
     {
-     "map": "Random map",
+     "map": "Nexterra",
      "startTime": "2026-11-21T20:20:00+05:30",
      "results": {
       "LYON": [2, 15],

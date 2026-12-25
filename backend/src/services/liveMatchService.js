@@ -380,8 +380,8 @@ async function savePlayerResultsUnlocked(matchId, entries, source) {
 
 // A match that was not run live: every team's placement and kills at once → finished.
 // No player numbers are saved (they are not known), so the match has no MVP or kill feed.
-// startTime puts back the real time of a match that was started late by mistake.
-async function saveFinalResultUnlocked(matchId, { teams, startTime }, source) {
+// startTime puts back the real time of a match that was started late by mistake; map corrects the map.
+async function saveFinalResultUnlocked(matchId, { teams, startTime, map }, source) {
   const match = await findMatch(matchId);
   const [tournament, teamStats, hasPlayers, hasKills, hasStatusEvents] = await Promise.all([
     Tournament.findById(match.tournamentId).lean(),
@@ -403,7 +403,13 @@ async function saveFinalResultUnlocked(matchId, { teams, startTime }, source) {
   if (error) throw new HttpError(400, error);
 
   const rows = finalResultRows({ matchId, teams, pointsTable: tournament.pointsTable, source });
-  const changes = { status: "finished", mvpPlayerId: null, source, ...(startTime ? { startTime } : {}) };
+  const changes = {
+    status: "finished",
+    mvpPlayerId: null,
+    source,
+    ...(startTime && { startTime }),
+    ...(map && { map }),
+  };
   await mongoose.connection.transaction(async (session) => {
     const result = await Match.updateOne({ _id: matchId, status: match.status }, { $set: changes }, { session });
     if (result.matchedCount === 0) throw conflict("This match just changed. Reload and try again.");

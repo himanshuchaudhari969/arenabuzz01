@@ -1,7 +1,8 @@
 // Adds a whole finished tournament from one data file (see backend/data/): teams with squads,
 // stages, every match with its result, and the champion. It only calls the admin API, so every
 // rule of the admin panel applies. No Node code here: it also runs in the browser.
-// Safe to run again after a stop: teams, the tournament and finished matches that exist are skipped.
+// Safe to run again: teams, the tournament and finished matches that exist are skipped. A finished
+// match is saved again only when its map was corrected in the file.
 //
 //   request(path, { method, body }) → the JSON answer; throws on an error answer.
 //   log(text) → progress.
@@ -81,9 +82,9 @@ export async function importTournament({ request, data, log = () => {} }) {
     const stageSize = codesOf(session.stage).length;
     for (const [index, match] of session.matches.entries()) {
       const row = saved.find((m) => m.number === first + index);
-      if (row.status !== "finished") {
+      if (row.status !== "finished" || row.map !== match.map) {
         const codes = Object.keys(match.results);
-        if (codes.length < stageSize) {
+        if (row.status === "upcoming" && codes.length < stageSize) {
           const list = codes.map((code) => teamIds.get(code));
           await request(`/admin/matches/${row._id}/schedule`, { method: "PATCH", body: { teamIds: list } });
         }
@@ -91,6 +92,7 @@ export async function importTournament({ request, data, log = () => {} }) {
           method: "PUT",
           body: {
             startTime: match.startTime,
+            map: match.map,
             teams: codes.map((code) => {
               const [placement, finishPts, penaltyPts = 0] = match.results[code];
               return { teamId: teamIds.get(code), placement, finishPts, penaltyPts };

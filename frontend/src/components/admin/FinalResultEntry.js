@@ -62,6 +62,7 @@ export default function FinalResultEntry() {
         method: "PUT",
         body: {
           startTime: new Date(form.get("startTime")).toISOString(),
+          map: form.get("map"),
           teams: data.teams.map((team) => ({
             teamId: team._id,
             placement: noResult.has(team._id) ? null : Number(form.get(`placement-${team._id}`)),
@@ -105,7 +106,7 @@ export default function FinalResultEntry() {
         Penalty = points the organizer took away. No result = the team did not play this match.
       </p>
 
-      <div className="mt-4 max-w-xs">
+      <div className="mt-4 grid max-w-xl gap-4 sm:grid-cols-2">
         <FormField label="Match started">
           <input
             name="startTime"
@@ -114,6 +115,9 @@ export default function FinalResultEntry() {
             required
             className={inputClass}
           />
+        </FormField>
+        <FormField label="Map">
+          <input name="map" defaultValue={match.map} required maxLength={30} className={inputClass} />
         </FormField>
       </div>
 

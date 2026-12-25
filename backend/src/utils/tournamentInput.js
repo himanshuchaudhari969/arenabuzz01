@@ -121,7 +121,7 @@ export function parseMatchEdit(body) {
   );
 }
 
-// A finished match's table: { teams: [{ teamId, placement, finishPts, penaltyPts? }], startTime? }
+// A finished match's table: { teams: [{ teamId, placement, finishPts, penaltyPts? }], startTime?, map? }
 // placement null = no result (the team did not play).
 export function parseFinalResult(body) {
   const input = body ?? {};
@@ -136,5 +136,6 @@ export function parseFinalResult(body) {
       penaltyPts: parseInteger(row?.penaltyPts ?? 0, "penaltyPts", { min: 0, max: 200 }),
     })),
     startTime: input.startTime === undefined ? null : dateTime(input.startTime, "startTime"),
+    map: input.map === undefined ? null : requiredText(input.map, "map", 30),
   };
 }

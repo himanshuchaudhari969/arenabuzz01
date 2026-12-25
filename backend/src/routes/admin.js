@@ -155,7 +155,7 @@ export function createAdminRouter(admin) {
   });
 
   // The whole result at once, for a match that was not run live:
-  // { teams: [{ teamId, placement, finishPts }], startTime? }
+  // { teams: [{ teamId, placement, finishPts, penaltyPts? }], startTime?, map? }
   router.put("/matches/:id/final-result", async (req, res) => {
     const matchId = parseId(req.params.id);
     res.json(await saveFinalResult(matchId, parseFinalResult(req.body), SOURCE));

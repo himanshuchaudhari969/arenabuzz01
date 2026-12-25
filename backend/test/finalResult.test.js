@@ -35,7 +35,9 @@ test("points come from the kills and the tournament's points table", () => {
 
 test("the request body is checked", () => {
   const teams = [row(A, 1, 4), row(B, 2, 0)];
-  assert.deepEqual(parseFinalResult({ teams }), { teams: teams.map((t) => ({ ...t, penaltyPts: 0 })), startTime: null });
+  assert.deepEqual(parseFinalResult({ teams }), { teams: teams.map((t) => ({ ...t, penaltyPts: 0 })), startTime: null, map: null });
+  assert.equal(parseFinalResult({ teams, map: " Solara " }).map, "Solara");
+  assert.throws(() => parseFinalResult({ teams, map: "" }), /map/);
   const { startTime } = parseFinalResult({ teams, startTime: "2026-12-11T12:30:00.000Z" });
   assert.equal(startTime.toISOString(), "2026-12-11T12:30:00.000Z");
   assert.throws(() => parseFinalResult({}), /teams must be/);
