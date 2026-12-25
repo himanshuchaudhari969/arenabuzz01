@@ -68,7 +68,7 @@ export default function TournamentDetails({ data, reload }) {
           <FormField label="Champion photo type">
             <select name="championPhotoType" defaultValue={tournament.championPhotoType ?? "wide"} className={inputClass}>
               <option value="wide">Wide photo (about 1200 × 525): melts into the card</option>
-              <option value="poster">Poster (tall): fills the card up to its corners</option>
+              <option value="poster">Poster: fills the card up to its corners</option>
             </select>
           </FormField>
         </div>

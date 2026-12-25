@@ -11,10 +11,12 @@ import { formatDateRange, formatDay, teamCountLabel } from "@/lib/format";
 // A completed tournament can also have a photo of its champion (set in the admin panel).
 export default function TournamentCard({ tournament: t, liveMatch, game }) {
   const hasChampion = t.status === "completed" && t.champion;
+  // Posters differ in height: such a card ends with its content, not level with its neighbour.
+  const hasPoster = hasChampion && t.championPhoto && t.championPhotoType === "poster";
   return (
     <Link
       href={`/${game.slug}/tournaments/${t._id}`}
-      className="@container relative isolate flex flex-col overflow-hidden rounded-card border border-line bg-white px-5 py-4 text-ink hover:border-brand"
+      className={`@container relative isolate flex flex-col overflow-hidden rounded-card border border-line bg-white px-5 py-4 text-ink hover:border-brand ${hasPoster ? "self-start" : ""}`}
     >
       {hasChampion && t.championPhoto && <ChampionPhoto src={t.championPhoto} type={t.championPhotoType} />}
       <span className="text-xs text-muted">{formatDateRange(t.startDate, t.endDate)}</span>
@@ -36,12 +38,20 @@ export default function TournamentCard({ tournament: t, liveMatch, game }) {
 
 // Wide card: in the empty top right corner. Narrow card: across the top, above the dates.
 // A poster always goes across the top, up to the card's corners.
+// A wide poster is shown whole; a tall one is cut at the bottom to a 4:3 shape.
 // Decorative: the champion is named in the box below.
 function ChampionPhoto({ src, type }) {
   if (type === "poster") {
     return (
-      <span className="relative -mx-5 -mt-4 mb-3.5 block aspect-[4/3]">
-        <Image src={src} alt="" fill unoptimized className="object-cover object-top" />
+      <span className="-mx-5 -mt-4 mb-3.5 block">
+        <Image
+          src={src}
+          alt=""
+          width={1200}
+          height={675}
+          unoptimized
+          className="h-auto max-h-[calc((100cqw+2.5rem)*0.75)] w-full object-cover object-top"
+        />
       </span>
     );
   }
