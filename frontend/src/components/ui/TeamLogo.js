@@ -1,9 +1,15 @@
-import Image from "next/image";
+"use client";
 
-// A team's logo, or its short name in a dark box when there is no logo.
+import Image from "next/image";
+import { useState } from "react";
+
+// A team's logo, or its short name in a dark box when there is no logo or its image does not load
+// (many logos are links to other sites, which can disappear).
 // onDark: a white tile behind the logo, so dark logos can be seen on a dark background.
 export default function TeamLogo({ team, size = 52, className = "bg-ink", onDark = false }) {
-  if (team.logo) {
+  const [brokenLogo, setBrokenLogo] = useState(null); // the link that failed, so a new link is tried again
+
+  if (team.logo && team.logo !== brokenLogo) {
     return (
       <Image
         src={team.logo}
@@ -11,6 +17,7 @@ export default function TeamLogo({ team, size = 52, className = "bg-ink", onDark
         unoptimized
         width={size}
         height={size}
+        onError={() => setBrokenLogo(team.logo)}
         className={`shrink-0 rounded-xl object-contain ${onDark ? "bg-white p-1.5" : ""}`}
         style={{ width: size, height: size }}
       />
