@@ -20,7 +20,7 @@ export default async function NextTournamentBar({ game }) {
           <span className="flex flex-wrap items-baseline gap-x-3">
             <span className="gold-shine text-xl font-extrabold decoration-champion group-hover:underline">{next.name}</span>
             <span className="text-[13px] text-ink-soft">
-              Starts {formatDay(next.startDate)}
+              <b className="text-ink">Starts {formatDay(next.startDate)}</b>
               {next.prizePool && ` · ${next.prizePool}`}
             </span>
           </span>
