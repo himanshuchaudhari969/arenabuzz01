@@ -37,11 +37,9 @@ test("adds up all matches of the stage", () => {
     penaltyPts: 0,
     totalPts: 26,
     livePts: 0,
-    lastFive: [2, 1],
   });
   assert.equal(second.team.name, "Alpha");
   assert.equal(second.totalPts, 25);
-  assert.deepEqual(second.lastFive, [1, 3]);
   // A team with no matches still shows, with zeros.
   assert.equal(third.team.name, "Charlie");
   assert.equal(third.matches, 0);
@@ -63,7 +61,7 @@ test("ignores matches that are not in the list (e.g. live ones)", () => {
   assert.equal(rows.find((r) => r.team.name === "Bravo").totalPts, 0);
 });
 
-test("a live match adds its points now, but not matches, wins or placements", () => {
+test("a live match adds its points now, but not matches or wins", () => {
   const stats = [
     stat("m1", "t1", 1, 8, 10), // Alpha 18 after match 1
     stat("m1", "t2", 2, 4, 6), // Bravo 10
@@ -78,11 +76,9 @@ test("a live match adds its points now, but not matches, wins or placements", ()
   assert.equal(bravo.finishPts, 13);
   assert.equal(bravo.livePts, 9);
   assert.equal(bravo.matches, 1);
-  assert.deepEqual(bravo.lastFive, [2]);
   const alpha = rows.find((r) => r.team.name === "Alpha");
   assert.equal(alpha.livePts, 0);
   assert.equal(alpha.wins, 1);
-  assert.deepEqual(alpha.lastFive, [1]);
 });
 
 test("a live match's winner gets no win until the match is finished", () => {
@@ -93,13 +89,6 @@ test("a live match's winner gets no win until the match is finished", () => {
   assert.equal(charlie.totalPts, 15);
   assert.equal(charlie.wins, 0);
   assert.equal(charlie.matches, 0);
-});
-
-test("lastFive keeps only the 5 latest placements", () => {
-  const many = [1, 2, 3, 4, 5, 6].map((n) => ({ _id: `m${n}` }));
-  const stats = many.map((m, i) => stat(m._id, "t1", i + 1, 0, 0));
-  const [alpha] = buildStandings({ teams: [teams[0]], matches: many, stats });
-  assert.deepEqual(alpha.lastFive, [2, 3, 4, 5, 6]);
 });
 
 test("player summary: K/D and average damage", () => {
@@ -150,5 +139,5 @@ test("a penalty lowers the total; a match with no result does not count as playe
   const rows = buildStandings({ teams, matches, stats });
   const by = (name) => rows.find((r) => r.team.name === name);
   assert.deepEqual([by("Alpha").penaltyPts, by("Alpha").totalPts, by("Alpha").matches], [15, -1, 1]);
-  assert.deepEqual([by("Bravo").matches, by("Bravo").lastFive], [0, []]);
+  assert.equal(by("Bravo").matches, 0);
 });

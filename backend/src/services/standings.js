@@ -33,19 +33,18 @@ const groupInOrder = (rows, keyOf) => {
  * matches: finished matches of the stage, oldest first
  * stats:   MatchTeamStat rows of those matches (teamId not populated)
  * liveMatchIds: matches being played now. Their points count at once (livePts shows how many),
- *          but a live match adds no match, win or placement until it is finished.
+ *          but a live match adds no match or win until it is finished.
  *
  * championRush: the stage's Champion Rush points, or null (see findRushChampion).
  *
  * Order: the Champion Rush winner, then total points, then wins, then position points, then team name.
- * lastFive lists placements oldest first, so the last item is the latest match.
  */
 export function buildStandings({ teams, matches, stats, liveMatchIds = [], championRush = null }) {
   const matchOrder = new Map(matches.map((match, index) => [String(match._id), index]));
   const rows = new Map(
     teams.map((team) => [
       String(team._id),
-      { team, matches: 0, wins: 0, finishPts: 0, positionPts: 0, penaltyPts: 0, totalPts: 0, livePts: 0, placements: [] },
+      { team, matches: 0, wins: 0, finishPts: 0, positionPts: 0, penaltyPts: 0, totalPts: 0, livePts: 0 },
     ]),
   );
 
@@ -63,7 +62,6 @@ export function buildStandings({ teams, matches, stats, liveMatchIds = [], champ
     if (stat.placement === null) continue; // no result: the team did not play this match
     row.matches += 1;
     if (stat.placement === 1) row.wins += 1;
-    row.placements.push(stat.placement);
   }
 
   const live = new Set(liveMatchIds.map(String));
@@ -88,10 +86,9 @@ export function buildStandings({ teams, matches, stats, liveMatchIds = [], champ
         b.positionPts - a.positionPts ||
         a.team.name.localeCompare(b.team.name),
     )
-    .map(({ placements, ...row }, index) => ({
+    .map((row, index) => ({
       rank: index + 1,
       ...row,
-      lastFive: placements.slice(-5),
       ...(rush && {
         rushReached: rush.reached.has(String(row.team._id)),
         rushChampion: isChampion(row) === 1,
