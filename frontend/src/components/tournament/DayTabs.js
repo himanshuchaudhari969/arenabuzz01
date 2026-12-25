@@ -10,5 +10,5 @@ export default function DayTabs({ standings, hrefFor }) {
     { label: "All days", href: hrefFor(null), active: !day },
     ...days.map((d) => ({ label: d.name, href: hrefFor(d._id), active: d._id === day?._id })),
   ];
-  return <PillTabs tabs={tabs} label={`Days of ${stage.name}`} />;
+  return <PillTabs sub tabs={tabs} label={`Days of ${stage.name}`} />;
 }
