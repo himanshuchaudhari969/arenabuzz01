@@ -11,14 +11,15 @@ const SHAPES = {
 
 // Put inside a <Link> (which needs the "relative" class). It shows the moment the link is clicked
 // and goes away when the new page opens, so a click always gives instant feedback.
+// The pulse animates opacity, so it is on only while pending: otherwise the hidden bar blinks all the time.
 export default function LinkPending({ shape = "bar" }) {
   const { pending } = useLinkStatus();
   return (
     <span
       aria-hidden="true"
       data-pending={pending ? "true" : "false"}
-      className={`pointer-events-none absolute transition-opacity motion-safe:animate-pulse ${SHAPES[shape]} ${
-        pending ? "opacity-100" : "opacity-0"
+      className={`pointer-events-none absolute transition-opacity ${SHAPES[shape]} ${
+        pending ? "opacity-100 motion-safe:animate-pulse" : "opacity-0"
       }`}
     />
   );
