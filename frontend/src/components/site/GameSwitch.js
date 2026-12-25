@@ -25,7 +25,7 @@ export function GameSwitchLinks({ current, section }) {
           isCurrent ? "bg-brand text-white" : "text-night-mint hover:text-white"
         }`}
       >
-        {game.name}
+        {game.tab}
       </Link>
     );
   });
