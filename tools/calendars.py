@@ -1,9 +1,9 @@
-"""Builds the PDFs behind the "Annual calendar" button of the BGMI tournaments page.
+"""Builds the PDFs behind the "Annual calendar" button of the tournaments pages.
 
     pip install reportlab
     python tools/calendars.py <folder with Poppins_400Regular.ttf and Poppins_700Bold.ttf>
 
-Writes frontend/public/files/bgmi-calendar-2026.pdf and -2027.pdf. The fonts are free (Google Fonts, or the
+Writes frontend/public/files/<game>-calendar-<year>.pdf: bgmi 2026 and 2027, free-fire 2027. The fonts are free (Google Fonts, or the
 npm package @expo-google-fonts/poppins). A new date: change the lists below, set AS_OF and run it again.
 """
 import sys
@@ -23,6 +23,7 @@ OUT = Path(__file__).resolve().parent.parent / "frontend/public/files"
 INK, MUTED, LINE, BAND = (HexColor(c) for c in ("#1B2430", "#5B6675", "#D5DAE1", "#F3F5F9"))
 COLOR = {
     "BGIS": "#0B7A75", "BMPS": "#C2410C", "BMSD": "#1D4ED8", "BMIC": "#7E22CE",
+    "FFWS": "#0B7A75", "Esports": "#C2410C", "Global": "#1D4ED8",
     "PMGO": "#0B7A75", "PMWC": "#C2410C", "PMWI": "#C2410C", "PMGC": "#1D4ED8",
 }
 OTHER = "#475569"
@@ -160,16 +161,20 @@ def table(columns, widths, rows, bold=()):
     return Table(data, [w / total * WIDTH for w in widths], repeatRows=1, style=TableStyle(commands))
 
 
-def build(year, subtitle, story):
+# File name and title of each game.
+GAMES = {"bgmi": "BGMI and PUBG Mobile", "free-fire": "Free Fire"}
+
+
+def build(game, year, subtitle, story):
     def footer(c, doc):
         c.setFont("Pop", 8)
         c.setFillColor(MUTED)
-        c.drawString(LEFT, 26, f"BGMI and PUBG Mobile {year}")
+        c.drawString(LEFT, 26, f"{GAMES[game]} {year}")
         c.drawCentredString(A4[0] / 2, 26, "arenabuzz.in")
         c.drawRightString(A4[0] - LEFT, 26, f"Page {doc.page}")
 
-    title = f"BGMI and PUBG Mobile {year} Calendar"
-    path = OUT / f"bgmi-calendar-{year}.pdf"
+    title = f"{GAMES[game]} {year} Calendar"
+    path = OUT / f"{game}-calendar-{year}.pdf"
     doc = SimpleDocTemplate(
         str(path), pagesize=A4, title=title, author="ArenaBuzz", leftMargin=LEFT - 6, rightMargin=LEFT - 6, topMargin=38, bottomMargin=44
     )
@@ -195,7 +200,7 @@ def names():
     return KeepTogether(heading("What the names mean") + [table(["Short", "Full name", "First held"], [80, 330, 82], NAMES)])
 
 
-def calendar_2027():
+def bgmi_2027():
     d = lambda month, day: date(2027, month, day)
     rows = [
         "India",
@@ -247,7 +252,7 @@ def calendar_2027():
         ("Survival Stage", "28 – 29 Mar", "16 teams, top 4 go to the Grand Finals"),
         ("Grand Finals", "2 – 4 Apr", "16 teams, Surat"),
     ]
-    build(2027, "The major tournaments held every year, in India and worldwide.", [
+    build("bgmi", 2027, "The major tournaments held every year, in India and worldwide.", [
         *heading("The year at a glance"),
         Timeline(2027, rows),
         Spacer(1, 5),
@@ -265,7 +270,7 @@ def calendar_2027():
     ])
 
 
-def calendar_2026():
+def bgmi_2026():
     d = lambda month, day: date(2026, month, day)
     rows = [
         "India",
@@ -373,7 +378,7 @@ def calendar_2026():
     ]
     india = (["Event", "Ended on", "Final", "Prize pool", "Winner", "Runner-up"], [66, 74, 72, 86, 104, 96])
     world = (["Event", "Dates", "Location", "Prize pool", "Winner", "Runner-up"], [88, 82, 78, 74, 88, 88])
-    build(2026, "The full season, and major winners since 2019.", [
+    build("bgmi", 2026, "The full season, and major winners since 2019.", [
         *heading("The year at a glance"),
         Timeline(2026, rows),
         *heading("2026 winners"),
@@ -403,11 +408,91 @@ def calendar_2026():
     ])
 
 
+def free_fire_2027():
+    d = lambda month, day: date(2027, month, day)
+    rows = [
+        "India",
+        ("FFWS India Spring", d(1, 9), d(4, 30), "9 Jan – April", True),
+        ("FFWS India Fall", d(8, 15), d(9, 30), "Aug – Sep", False),
+        "International",
+        ("Regional leagues, Spring", d(3, 20), d(6, 15), "Mar – Jun", False),
+        ("Esports World Cup", d(7, 1), d(7, 31), "July", False),
+        ("Regional leagues, Fall", d(7, 25), d(10, 15), "Jul – Oct", False),
+        ("Global Finals (FFWS)", d(11, 1), d(11, 30), "Nov", False),
+    ]
+    events = [
+        "India",
+        ("FFWS India Spring", "9 Jan – April 2027", "Starts in 18 cities", "₹2 crore, ₹70 lakh for the winner"),
+        ("FFWS India Fall", "Usually Aug – Sep", "—", "2026 as FFMIC: 28 Aug – 27 Sep"),
+        "International",
+        ("Esports World Cup", "Usually mid July", "Riyadh", "Not confirmed. 2026: 15 – 18 Jul"),
+        ("Global Finals (FFWS)", "Usually November", "—", "World championship. 2026: 6 – 28 Nov"),
+    ]
+    india = [
+        ("City Qualifiers", "9 – 31 Jan", "Top 2 of each city go to the Play-ins"),
+        ("In-game qualifier (FFC)", "14 Feb", "Top 40 squads go to the Play-ins"),
+        ("Play-ins", "1 – 7 Mar", "84 teams, 42 go to the Group Stage"),
+        ("Group Stage", "11 – 14 Mar", "48 teams, 24 go to the Knockout"),
+        ("Knockout Phase 1", "19 – 21 Mar, 26 – 28 Mar", "Each group winner goes to the Grand Finals"),
+        ("Knockout Phase 2", "2 – 4 Apr, 9 – 11 Apr", "Top 2 of each week go to the Grand Finals"),
+        ("Last Chance", "April, date to be announced", "12 teams, top 6 go to the Grand Finals"),
+        ("Grand Finals", "April, date to be announced", "12 teams, Champion Rush at 110 points"),
+    ]
+    cities = [
+        ("Sat 9 Jan", "Kolkata, Ahmedabad"),
+        ("Sun 10 Jan", "Chennai, Indore, Dehradun"),
+        ("Sat 16 Jan", "Bengaluru, Noida"),
+        ("Sun 17 Jan", "Bhubaneswar, Guwahati, Visakhapatnam"),
+        ("Sat 23 Jan", "Jaipur, Ranchi"),
+        ("Sun 24 Jan", "Lucknow, Mumbai"),
+        ("Sat 30 Jan", "Chandigarh, Kochi"),
+        ("Sun 31 Jan", "Patna, Hyderabad"),
+    ]
+    regions = [
+        ("Southeast Asia", "24 Apr – 31 May", "14 Aug – 20 Sep", "Now 4 national leagues, 2 seasons each"),
+        ("Brazil", "21 Mar – 31 May", "1 Aug – 11 Oct", "—"),
+        ("Latin America", "4 Apr – 13 Jun", "31 Jul – 10 Oct", "—"),
+        ("Middle East, N. Africa", "24 Apr – 24 May", "21 Aug – 19 Sep", "—"),
+        ("Bangladesh", "30 Apr – 6 Jun", "6 Aug – 5 Sep", "—"),
+        ("Pakistan", "17 Apr – 2 May", "28 Aug – 13 Sep", "—"),
+        ("Nepal", "24 Apr – 24 May", "21 Aug – 13 Sep", "—"),
+    ]
+    build("free-fire", 2027, "The major tournaments held every year, in India and worldwide.", [
+        *heading("The year at a glance"),
+        Timeline(2027, rows),
+        Spacer(1, 5),
+        Legend("Dates announced", "Usual months, not announced yet"),
+        *heading("Tournaments"),
+        table(["Event", "When", "Where", "Good to know"], [122, 106, 104, 196], events),
+        *heading("FFWS India 2027 Spring schedule"),
+        table(["Stage", "Dates", "Teams"], [140, 152, 200], india),
+        *note("Usual months come from past years and are not announced dates. — means not announced yet."),
+        PageBreak(),
+        *heading("City Qualifiers, January 2027"),
+        table(["Date", "Cities"], [120, 372], cities),
+        *heading("Regional leagues (FFWS)"),
+        table(["Region", "2026 Spring", "2026 Fall", "2027"], [128, 104, 104, 192], regions),
+        *note("Use the 2026 dates as a guide: the 2027 dates are not announced. In 2027 Indonesia, Thailand, Vietnam and Malaysia have their "
+              "own leagues in place of the FFWS Southeast Asia league. Southeast Asia has 8 places at the Global Finals."),
+        *heading("What the names mean"),
+        table(["Short", "Full name"], [100, 392], [
+            ("FFWS", "Free Fire World Series. Regional leagues in two seasons, then the Global Finals"),
+            ("FFMIC", "Free Fire MAX India Cup. India’s league until 2026, now FFWS India"),
+            ("Champion Rush", "After reaching a set number of points, the next Booyah wins the title"),
+        ]),
+        *note("Garena has not said yet which international events FFWS India leads to. Dates can change: "
+              "check the organiser before you plan."),
+        *note("<b>Sources:</b> Garena Free Fire India announcement (Outlook Respawn, TalkEsport, Sports Dunia), Garena, SEAGM News, Liquipedia, "
+              "Esports World Cup site."),
+    ])
+
+
 if __name__ == "__main__":
     fonts = Path(sys.argv[1])
     pdfmetrics.registerFont(TTFont("Pop", fonts / "Poppins_400Regular.ttf"))
     pdfmetrics.registerFont(TTFont("Pop-B", fonts / "Poppins_700Bold.ttf"))
     pdfmetrics.registerFontFamily("Pop", normal="Pop", bold="Pop-B", italic="Pop", boldItalic="Pop-B")
     OUT.mkdir(parents=True, exist_ok=True)
-    calendar_2027()
-    calendar_2026()
+    bgmi_2027()
+    bgmi_2026()
+    free_fire_2027()

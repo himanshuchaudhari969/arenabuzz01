@@ -72,7 +72,7 @@ All matches of a tournament stage added together: Matches, Wins (medal icon), Fi
 
 ### Other pages
 - **Schedule:** Upcoming / Results toggle. Results list finished matches with winner and MVP, linking to Match result.
-- **Tournaments:** Ongoing / Upcoming / Completed cards. BGMI has an "Annual calendar" button at the top right (owner's choice): a small list of yearly PDFs, newest first, with only the year, an eye icon and a download icon. The PDFs are built by `tools/calendars.py`; the years are listed in `frontend/src/lib/calendars.js`.
+- **Tournaments:** Ongoing / Upcoming / Completed cards. Both games have an "Annual calendar" button at the top right (owner's choice): a small list of yearly PDFs, newest first, with only the year, an eye icon and a download icon. The PDFs are built by `tools/calendars.py`; the years are listed in `frontend/src/lib/calendars.js`.
 - **Squads:** one row per team. Players are hidden until the team's "Players" button is clicked (owner's choice).
 - **Squads → Team profile:** roster, recent matches (link to results), achievements.
 - **Players → Player profile:** biodata (IGN, real name, DOB, hometown, role, device, pro debut, team), esports career (teams played for), tournament history.
