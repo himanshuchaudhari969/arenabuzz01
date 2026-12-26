@@ -22,7 +22,10 @@ export const metadata = {
   openGraph: { type: "website", siteName: "ArenaBuzz", description: DESCRIPTION, images: ["/images/logo.png"] },
   twitter: { card: "summary" },
   // Proves to Google Search Console that this site is ours. Public by design.
-  verification: { google: "qqm3mKgCpwjrwtOp81Dr4QqoUyk5iuwsNMcy9jQNZs4" },
+  // First arenabuzz.in, then the old arenabuzz.vercel.app address.
+  verification: {
+    google: ["QRtG2LtQDcQx-LDFcyyQkWki6-Bd-PHGSTKHHP7FVhw", "qqm3mKgCpwjrwtOp81Dr4QqoUyk5iuwsNMcy9jQNZs4"],
+  },
 };
 
 // The site name for Google, as JSON-LD. "<" is escaped so the JSON cannot close the script tag.
