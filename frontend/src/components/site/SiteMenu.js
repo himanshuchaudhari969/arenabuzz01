@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { INFO_PAGES } from "@/lib/infoPages";
+import { useDismiss } from "@/lib/useDismiss";
 
 const LINKS = INFO_PAGES.map((p) => ({ href: `/info/${p.slug}`, title: p.title }));
 
@@ -11,19 +12,7 @@ const LINKS = INFO_PAGES.map((p) => ({ href: `/info/${p.slug}`, title: p.title }
 // Closes on a link click, Escape, or a click outside.
 export default function SiteMenu() {
   const [open, setOpen] = useState(false);
-  const box = useRef(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e) => e.key === "Escape" && setOpen(false);
-    const onClick = (e) => !box.current?.contains(e.target) && setOpen(false);
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("mousedown", onClick);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("mousedown", onClick);
-    };
-  }, [open]);
+  const box = useDismiss(open, useCallback(() => setOpen(false), []));
 
   return (
     <div ref={box} className="relative">
