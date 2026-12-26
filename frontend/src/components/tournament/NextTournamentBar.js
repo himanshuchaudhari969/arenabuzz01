@@ -45,9 +45,9 @@ function SpotlightBanner({ tournament: t, picture, href }) {
   return (
     <Link href={href} className="group @container block overflow-hidden border-b border-line bg-linear-to-r from-gold-pale from-35% via-gold-light via-75% to-gold">
       <span className="mx-auto flex max-w-6xl items-end justify-between gap-2 pt-3 pl-4 @3xl:gap-6 @3xl:pt-5 @3xl:pr-6 sm:pl-6">
-        <span className="relative z-10 block shrink-0 self-center pb-3 @3xl:pb-5">
+        <span className="relative z-10 block max-w-32 shrink-0 self-center pb-3 @lg:max-w-[42%] @3xl:max-w-[38%] @3xl:pb-5">
           <span className="block text-xs font-semibold text-ink-soft @3xl:text-sm">Next tournament</span>
-          <span className="gold-shine block text-xl font-extrabold decoration-champion group-hover:underline @lg:text-3xl @3xl:text-5xl">
+          <span className="gold-shine block text-xl font-extrabold decoration-champion group-hover:underline @lg:text-3xl @3xl:text-5xl @3xl:leading-[1.15]">
             {t.name}
           </span>
           <span className="mt-0.5 block text-[13px] text-ink-soft @3xl:mt-2 @3xl:text-base">

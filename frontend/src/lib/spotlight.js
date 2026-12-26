@@ -7,6 +7,12 @@ const SPOTLIGHT = {
     height: 472,
     alt: "Goblin, Spower, Jonathan, Aaru and Shadow7",
   },
+  "FFWS India 2027 Spring": {
+    src: "/images/spotlight/ffws-india-2027-spring.webp",
+    width: 1344,
+    height: 476,
+    alt: "Shoto, Mafia, Daafiq, Troll and Arjunn",
+  },
 };
 
 export const spotlightOf = (tournamentName) => SPOTLIGHT[tournamentName] ?? null;
