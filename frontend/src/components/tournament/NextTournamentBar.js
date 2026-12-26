@@ -43,9 +43,9 @@ export default async function NextTournamentBar({ game }) {
 // on a phone too.
 function SpotlightBanner({ tournament: t, picture, href }) {
   return (
-    <Link href={href} className="group @container block border-b border-line bg-gold-pale">
+    <Link href={href} className="group @container block overflow-hidden border-b border-line bg-linear-to-r from-gold-pale from-35% via-gold-light via-75% to-gold">
       <span className="mx-auto flex max-w-6xl items-end justify-between gap-2 pt-3 pl-4 @3xl:gap-6 @3xl:pt-5 @3xl:pr-6 sm:pl-6">
-        <span className="block shrink-0 self-center pb-3 @3xl:pb-5">
+        <span className="relative z-10 block shrink-0 self-center pb-3 @3xl:pb-5">
           <span className="block text-xs font-semibold text-ink-soft @3xl:text-sm">Next tournament</span>
           <span className="gold-shine block text-xl font-extrabold decoration-champion group-hover:underline @lg:text-3xl @3xl:text-5xl">
             {t.name}
@@ -60,8 +60,8 @@ function SpotlightBanner({ tournament: t, picture, href }) {
             )}
           </span>
         </span>
-        <span className="block min-w-0 max-w-2xl grow">
-          <span className="block text-center text-[11px] font-semibold text-muted @3xl:mb-1 @3xl:text-xs">Players to watch</span>
+        <span className="relative isolate block min-w-0 max-w-2xl grow">
+          <span aria-hidden="true" className="light-rays absolute -inset-x-1/4 -top-1/2 bottom-0 -z-10 block" />
           <Image
             src={picture.src}
             alt={picture.alt}

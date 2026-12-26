@@ -48,6 +48,14 @@ body {
   color: var(--color-ink);
 }
 
+/* Light rays and a glow behind the players on the "Next tournament" banner. They fade out towards all sides. */
+@utility light-rays {
+  background:
+    radial-gradient(ellipse 34% 58% at 50% 78%, rgb(255 255 255 / 0.95), transparent),
+    repeating-conic-gradient(from -4deg at 50% 100%, rgb(255 255 255 / 0.75) 0 6deg, transparent 6deg 15deg);
+  mask-image: radial-gradient(ellipse 50% 100% at 50% 100%, #000 35%, transparent);
+}
+
 /* A photo with no visible edges: all four sides melt into the card behind it. */
 @utility fade-edges {
   mask-image:

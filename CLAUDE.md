@@ -45,6 +45,7 @@ Secrets go in `.env` files, never committed. Add `.env.example` files with place
 ### Home (Live Scores)
 - Match strip cards for the selected game: LIVE / upcoming / result.
   - LIVE card → Live match page. Result card → Match result page. Upcoming card → Schedule.
+- "Next tournament" banner at the top (until that tournament has matches). With a picture in `frontend/src/lib/spotlight.js` it is big: details left, star players of different teams right, on phones too, on golden light rays. No player names on it (owner's choice). The owner has permission for these photos.
 - Featured live match: top 5 teams of **this match only**.
 - No live match and no ongoing tournament → the latest champion (trophy, team, photo) in its place.
 - Sidebar: overall standings (top 8) and top fraggers.
