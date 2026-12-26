@@ -54,7 +54,7 @@ async function login(api) {
   const username = process.env.ADMIN_USERNAME;
   if (!username) throw new Error("ADMIN_USERNAME is missing in backend/.env");
   const password = await askHidden(`Admin password for ${username}: `);
-  await api.login(username, password);
+  await api.login(username, password, () => askHidden("6-digit code from your phone app: "));
 }
 
 // Saves kills, then any placements they cause. Returns the newest state.

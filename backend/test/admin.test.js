@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { createApp } from "../src/app.js";
+import { createMemoryTwoStep } from "../test-support/memoryTwoStep.js";
 
 // No database needed: every request here is answered before any database call.
 
@@ -14,7 +15,11 @@ const MATCH = "64b000000000000000000000";
 
 const servers = [];
 async function startApp(adminConfig) {
-  const app = createApp({ clientOrigin: "http://localhost:3000", admin: adminConfig });
+  const app = createApp({
+    clientOrigin: "http://localhost:3000",
+    admin: adminConfig,
+    twoStepStore: createMemoryTwoStep(),
+  });
   const server = await new Promise((resolve) => {
     const s = app.listen(0, () => resolve(s));
   });

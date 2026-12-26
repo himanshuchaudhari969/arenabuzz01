@@ -11,9 +11,17 @@ import matchesRouter from "./routes/matches.js";
 import playersRouter from "./routes/players.js";
 import teamsRouter from "./routes/teams.js";
 import tournamentsRouter from "./routes/tournaments.js";
+import { twoStepStore as databaseTwoStepStore } from "./services/twoStepStore.js";
 
 // Builds the Express app without starting it, so tests can use it directly.
-export function createApp({ clientOrigin, admin, trustProxy = 0, cache = createResponseCache(), perMinute }) {
+export function createApp({
+  clientOrigin,
+  admin,
+  trustProxy = 0,
+  cache = createResponseCache(),
+  perMinute,
+  twoStepStore = databaseTwoStepStore,
+}) {
   const app = express();
   app.disable("x-powered-by");
   // Behind a proxy (Render), this makes req.ip the visitor's address, not the proxy's.
@@ -32,7 +40,7 @@ export function createApp({ clientOrigin, admin, trustProxy = 0, cache = createR
   app.use("/api/players", readPublic, playersRouter);
   app.use("/api/news", readPublic, newsRouter);
   app.use("/api/videos", readPublic, videosRouter);
-  app.use("/api/admin", createAdminRouter(admin, cache));
+  app.use("/api/admin", createAdminRouter(admin, cache, twoStepStore));
 
   app.use((req, res) => {
     res.status(404).json({ error: "Not found" });

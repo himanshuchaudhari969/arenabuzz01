@@ -21,7 +21,7 @@ Home, Live match, Match result (finished match), Overall points table, Schedule 
 - **Frontend:** Next.js (App Router) + Tailwind CSS → deploy on **Vercel**, live at https://arenabuzz.in
 - **Backend:** Node.js + Express + Socket.io → deploy on **Render** (Vercel does not keep Socket.io connections open)
 - **Database:** MongoDB Atlas (free tier) with Mongoose
-- **Auth:** admin-only login (JWT). Viewers do not need accounts.
+- **Auth:** admin-only login (JWT) with optional two-step login (phone app code, `/admin/security`, `backend/src/services/twoStepService.js`). Viewers do not need accounts.
 
 ## Repo layout
 ```

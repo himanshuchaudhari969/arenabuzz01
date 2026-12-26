@@ -25,8 +25,12 @@ export function createApiClient(baseUrl) {
   }
 
   return {
-    async login(username, password) {
-      ({ token } = await call("/admin/login", { method: "POST", body: { username, password } }));
+    // askCode is called only when two-step login is on.
+    async login(username, password, askCode) {
+      const send = (code) => call("/admin/login", { method: "POST", body: { username, password, code } });
+      let answer = await send();
+      if (answer.needsCode) answer = await send(await askCode());
+      token = answer.token;
     },
     // { match, feed }
     getState: (matchId) => call(`/admin/matches/${matchId}`),

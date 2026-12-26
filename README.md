@@ -82,7 +82,7 @@ flowchart LR
 | Frontend | Next.js (App Router), React, Tailwind CSS | Vercel |
 | Backend | Node.js, Express, Socket.io | Render |
 | Database | MongoDB, Mongoose | MongoDB Atlas (free tier) |
-| Admin login | JWT, bcrypt, rate-limited login | |
+| Admin login | JWT, bcrypt, two-step login (TOTP), rate-limited login | |
 | Tests | Node's built-in test runner (55 tests) | |
 
 ## Scoring rules
@@ -131,6 +131,7 @@ npm run dev
 - `npm run seed -- --reset` **deletes all data** and adds fresh sample data.
 - `npm run seed:content` adds only the sample news and videos to an existing database (matches and teams are not touched).
 - `npm run migrate:player-game` gives each older player the game of its team. Run it once on a database made before players had a game; running it again changes nothing.
+- `npm run reset-two-step` turns two-step login off (lost phone).
 - `npm run import:tournament -- data/ffws-global-finals-2026.json` adds a finished tournament (teams, squads, every match result, champion) from a data file through the admin API. The FFWS data comes from the Liquipedia Free Fire Wiki (CC BY-SA 3.0).
 - `npm run migrate:kill-index` updates the kill and knock indexes for Knock and Recall (a recalled player can die twice in one match). Run it once on a database made before Knock and Recall; running it again changes nothing.
 - If you see `querySrv ECONNREFUSED`, set `DNS_SERVERS` in `.env` (see `.env.example`).
@@ -152,6 +153,7 @@ Live data is entered by one admin at `/admin`.
 
 1. Create the admin login once (in `backend/`): `npm run create-admin`. It asks for a username and password and saves them in `backend/.env` (the password only as a bcrypt hash). Restart the backend after it.
 2. Log in at `/admin`. No page links to it, so type the address or keep a bookmark.
+   - **Two-step login** (`/admin/security`): after the password, the login also asks for a 6-digit code from Google Authenticator (or a similar app). Turn it on with the QR code and save the 8 backup codes. Lost phone and no backup codes: run `npm run reset-two-step` in `backend/` with the live `MONGODB_URI`. It must also be reset after `JWT_SECRET` changes.
 3. **Live control:** click the killer, then the victim. The killer gets +1 kill and the victim is eliminated.
    - `Z` = zone death, `U` or `Ctrl+Z` = undo the last action, `Esc` = cancel.
    - When a team is wiped, click **Mark 7th** (or whichever placement is shown).
@@ -222,7 +224,8 @@ All routes start with `/api`. `game` is `BGMI` or `FREE_FIRE`.
 | `GET /players/:id` | Player profile: biodata, career, tournament history |
 | `GET /news?game=&limit=` (`&tournamentId=` for one tournament) | News, featured story first |
 | `GET /videos?game=&category=&limit=` | Videos: `highlights`, `full-match` or `interview` |
-| `POST /admin/login` | Admin token (all other `/admin` routes need it) |
+| `POST /admin/login` | Admin token (all other `/admin` routes need it), or `{ needsCode: true }` when two-step login is on and `code` is missing |
+| `GET /admin/two-step` · `POST /admin/two-step/setup` · `/confirm` · `/disable` | Two-step login: status, new secret, turn on (gives the backup codes), turn off |
 | `POST /admin/matches/:id/start` · `/kills` · `/placements` · `/undo` · `/finish` | Live match control |
 | `POST /admin/matches/:id/knocks` · `/revives` · `/recalls` | Knock (knocker → victim), revive, recall |
 | `PATCH /admin/matches/:id` | Zone phase, or Recall on/off (`recallEnabled`; Free Fire: Revive, on by default and unlimited) |

@@ -11,6 +11,7 @@
     "seed": "node src/seed/index.js",
     "seed:content": "node src/seed/content.js",
     "create-admin": "node src/scripts/createAdmin.js",
+    "reset-two-step": "node src/scripts/resetTwoStep.js",
     "migrate:player-game": "node src/scripts/migratePlayerGame.js",
     "migrate:kill-index": "node src/scripts/migrateKillIndex.js",
     "backup": "node src/scripts/backup.js",

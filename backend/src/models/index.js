@@ -1,3 +1,4 @@
+export { default as AdminTwoStep } from "./AdminTwoStep.js";
 export { default as Game } from "./Game.js";
 export { default as KillEvent } from "./KillEvent.js";
 export { default as Match } from "./Match.js";

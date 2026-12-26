@@ -10,6 +10,7 @@ const TABS = [
   { label: "Teams", href: "/admin/teams", match: (path) => path.startsWith("/admin/teams") },
   { label: "Players", href: "/admin/players", match: (path) => path.startsWith("/admin/players") },
   { label: "News & Videos", href: "/admin/content", match: (path) => path.startsWith("/admin/content") },
+  { label: "Security", href: "/admin/security", match: (path) => path.startsWith("/admin/security") },
 ];
 
 // Sections of the admin panel. Hidden on the login page.
@@ -20,7 +21,7 @@ export default function AdminTabs() {
 
   return (
     <nav aria-label="Admin sections" className="border-b border-line bg-white">
-      <div className="mx-auto flex max-w-screen-2xl gap-6 overflow-x-auto px-4 text-sm font-semibold">
+      <div className="mx-auto flex max-w-screen-2xl gap-6 overflow-x-auto px-4 text-sm font-semibold whitespace-nowrap">
         {TABS.map((tab) => {
           const active = tab.match(pathname);
           return (

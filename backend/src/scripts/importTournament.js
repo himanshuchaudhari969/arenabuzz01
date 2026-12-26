@@ -25,7 +25,11 @@ async function run() {
   }
 
   const password = await askHidden(`Password of ${username} on ${base}: `);
-  ({ token } = await request("/admin/login", { method: "POST", body: { username, password } }));
+  const login = (code) => request("/admin/login", { method: "POST", body: { username, password, code } });
+  let answer = await login();
+  // Two-step login is on.
+  if (answer.needsCode) answer = await login(await askHidden("6-digit code from your phone app: "));
+  token = answer.token;
   await importTournament({ request, data, log: console.log });
 }
 

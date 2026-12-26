@@ -3,6 +3,7 @@ import { rateLimit } from "express-rate-limit";
 import { requireAdmin } from "../middleware/requireAdmin.js";
 import { createManageRouter } from "./manage.js";
 import { isAdminConfigured, login } from "../services/authService.js";
+import { createTwoStep } from "../services/twoStepService.js";
 import {
   finishMatch,
   getControlState,
@@ -40,8 +41,10 @@ function parseSource(value) {
 }
 
 // cache = the memory of public answers (middleware/responseCache.js).
-export function createAdminRouter(admin, cache) {
+// twoStepStore = where the two-step login record is kept (services/twoStepStore.js).
+export function createAdminRouter(admin, cache, twoStepStore) {
   const router = Router();
+  const twoStep = createTwoStep(admin, twoStepStore);
 
   router.use((req, res, next) => {
     if (!isAdminConfigured(admin)) {
@@ -50,22 +53,26 @@ export function createAdminRouter(admin, cache) {
     next();
   });
 
-  const loginLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: 10,
-    standardHeaders: "draft-8",
-    legacyHeaders: false,
-    handler: (req, res) => {
-      res.status(429).json({ error: "Too many login attempts. Try again in 15 minutes." });
-    },
-  });
+  // 10 wrong tries per address. Right ones do not count: a two-step login takes two requests.
+  const passwordLimiter = () =>
+    rateLimit({
+      windowMs: 15 * 60 * 1000,
+      limit: 10,
+      skipSuccessfulRequests: true,
+      standardHeaders: "draft-8",
+      legacyHeaders: false,
+      handler: (req, res) => {
+        res.status(429).json({ error: "Too many login attempts. Try again in 15 minutes." });
+      },
+    });
 
-  // POST /api/admin/login  { username, password } → { token, username }
-  router.post("/login", loginLimiter, async (req, res) => {
+  // POST /api/admin/login  { username, password, code? } → { token, username }, or { needsCode: true }
+  router.post("/login", passwordLimiter(), async (req, res) => {
     const body = req.body ?? {};
     const username = parseText(body.username, "username");
     const password = parseText(body.password, "password");
-    res.json({ token: await login(admin, { username, password }), username });
+    const code = body.code ? parseText(body.code, "code") : null;
+    res.json(await login(admin, twoStep, { username, password, code }));
   });
 
   // Everything below needs a token.
@@ -78,6 +85,26 @@ export function createAdminRouter(admin, cache) {
 
   router.get("/me", (req, res) => {
     res.json({ username: req.admin.sub });
+  });
+
+  // Two-step login settings (/admin/security).
+  router.get("/two-step", async (req, res) => {
+    res.json(await twoStep.status());
+  });
+  const twoStepLimiter = passwordLimiter();
+  // { password } → { secret, link } for the phone app
+  router.post("/two-step/setup", twoStepLimiter, async (req, res) => {
+    res.json(await twoStep.setup(parseText(req.body?.password, "password")));
+  });
+  // { code } → { backupCodes }, shown only this once
+  router.post("/two-step/confirm", twoStepLimiter, async (req, res) => {
+    res.json(await twoStep.confirm(parseText(req.body?.code, "code")));
+  });
+  // { password, code }
+  router.post("/two-step/disable", twoStepLimiter, async (req, res) => {
+    const password = parseText(req.body?.password, "password");
+    await twoStep.disable(password, parseText(req.body?.code, "code"));
+    res.json(await twoStep.status());
   });
 
   router.get("/matches/:id", async (req, res) => {
