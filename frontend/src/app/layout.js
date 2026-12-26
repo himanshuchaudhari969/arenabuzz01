@@ -14,6 +14,8 @@ const DESCRIPTION = "Live scores, points tables and player stats for BGMI and Fr
 // Defaults for every page. A page's own title becomes "<title> · ArenaBuzz".
 export const metadata = {
   metadataBase: new URL(SITE_URL),
+  // Tells Google each page's one real address ("./" = the page itself, without ?tab=...).
+  alternates: { canonical: "./" },
   title: { default: "ArenaBuzz · BGMI and Free Fire live scores", template: "%s · ArenaBuzz" },
   description: DESCRIPTION,
   applicationName: "ArenaBuzz",

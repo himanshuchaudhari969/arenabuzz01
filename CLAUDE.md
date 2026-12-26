@@ -18,7 +18,7 @@ Home, Live match, Match result (finished match), Overall points table, Schedule 
 - White cards, 12px radius, 1px border `#E1E6E3`.
 
 ## Tech stack
-- **Frontend:** Next.js (App Router) + Tailwind CSS → deploy on **Vercel**
+- **Frontend:** Next.js (App Router) + Tailwind CSS → deploy on **Vercel**, live at https://arenabuzz.in
 - **Backend:** Node.js + Express + Socket.io → deploy on **Render** (Vercel does not keep Socket.io connections open)
 - **Database:** MongoDB Atlas (free tier) with Mongoose
 - **Auth:** admin-only login (JWT). Viewers do not need accounts.
@@ -37,7 +37,7 @@ Secrets go in `.env` files, never committed. Add `.env.example` files with place
 
 ### Header (every page)
 1. Top bar: logo, search box, Login.
-2. **Game switch: BGMI | FF MAX** (owner's choice). Only the header says "FF MAX"; pages, titles and URLs keep Free Fire. It sits above the menu. Each game has its own data.
+2. **Game switch: BGMI | FF MAX** (owner's choice). Only the header says "FF MAX"; pages and URLs keep Free Fire, and Google titles of the menu pages say "Free Fire MAX". It sits above the menu. Each game has its own data.
 3. Menu (per game): Live Scores, Schedule, Tournaments, News, Videos.
    - Players are **not** in the menu (owner's choice): the search box in the top bar finds them by name or team, and forgives small typos.
    - Points Table and Teams are **not** in the menu. The overall table opens from a match's "Overall table" tab. Teams open from the "Squads" tab.

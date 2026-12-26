@@ -4,7 +4,7 @@
 
 Live scores, points tables and player stats for **BGMI** and **Free Fire** esports tournaments, in the style of Cricbuzz.
 
-**Live site:** https://arenabuzz.vercel.app · **API:** https://arenabuzz01.onrender.com/api/health
+**Live site:** https://arenabuzz.in · **API:** https://arenabuzz01.onrender.com/api/health
 
 > The API runs on Render's free plan and sleeps after 15 minutes without visitors. The first page can take up to a minute to load; after that it is fast. All teams and players are sample data.
 
@@ -176,7 +176,7 @@ Live data is entered by one admin at `/admin`.
 - Every page has its own title and description, e.g. "ArenaBuzz Pro Series points table · ArenaBuzz".
 - `/robots.txt` lets search engines read every public page but not `/admin`.
 - `/sitemap.xml` lists the main pages of both games, every tournament and every team. It is built on each request, so new tournaments appear without a deploy.
-- When the site gets its own domain, set `NEXT_PUBLIC_SITE_URL` on Vercel to it.
+- Every page names its own address on https://arenabuzz.in as the real one (canonical). To move to another domain, set `NEXT_PUBLIC_SITE_URL` on Vercel and `CLIENT_ORIGIN` on Render.
 
 ## Deployment
 

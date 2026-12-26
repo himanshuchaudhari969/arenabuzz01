@@ -2,17 +2,17 @@ import { apiGet } from "./api";
 import { gameBySlug } from "./games";
 
 // The site's public address, used for the sitemap, robots.txt and share links.
-// Set NEXT_PUBLIC_SITE_URL on Vercel when the site moves to its own domain.
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://arenabuzz.vercel.app").replace(/\/+$/, "");
+// NEXT_PUBLIC_SITE_URL can replace it, e.g. if the site moves to another domain.
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://arenabuzz.in").replace(/\/+$/, "");
 
 // Page title and description for a page of one game, e.g. ("Schedule", "…") on /bgmi/schedule.
-// The root layout adds " · ArenaBuzz" to every title.
+// The root layout adds " · ArenaBuzz" to every title. `searchName` is the name people search for.
 export async function gameMetadata(params, title, description) {
   const game = gameBySlug((await params).game);
   if (!game) return {};
   return {
-    title: `${game.name} ${title}`,
-    description: description.replaceAll("{game}", game.name),
+    title: `${game.searchName} ${title}`,
+    description: description.replaceAll("{game}", game.searchName),
   };
 }
 
