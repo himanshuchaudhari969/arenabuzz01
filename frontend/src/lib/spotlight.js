@@ -1,13 +1,12 @@
-// Star players shown on the home page's "Next tournament" banner, by tournament name.
-// Pick players from different teams. A photo needs a transparent background.
+// The wide picture on the home page's "Next tournament" banner, by tournament name: star players of different
+// teams as a cut-out collage. It needs a transparent background and nothing below the players.
 const SPOTLIGHT = {
-  "BGIS 2027": [
-    { name: "Goblin", team: "SouL", photo: "/images/players/soul-goblin.webp" },
-    { name: "Spower", team: "GodLike", photo: "/images/players/godl-spower.webp" },
-    { name: "Jonathan", team: "TAG", photo: "/images/spotlight/tag-jonathan.webp" },
-    { name: "AK", team: "Orangutan", photo: "/images/players/og-ak.webp" },
-    { name: "Shadow7", team: "RNTX", photo: "/images/players/rntx-shadow7.webp" },
-  ],
+  "BGIS 2027": {
+    src: "/images/spotlight/bgis-2027.webp",
+    width: 1259,
+    height: 472,
+    alt: "Goblin, Spower, Jonathan, Aaru and Shadow7",
+  },
 };
 
-export const spotlightOf = (tournamentName) => SPOTLIGHT[tournamentName] ?? [];
+export const spotlightOf = (tournamentName) => SPOTLIGHT[tournamentName] ?? null;
