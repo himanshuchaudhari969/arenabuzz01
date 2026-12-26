@@ -39,7 +39,8 @@ function parseSource(value) {
   return value;
 }
 
-export function createAdminRouter(admin) {
+// cache = the memory of public answers (middleware/responseCache.js).
+export function createAdminRouter(admin, cache) {
   const router = Router();
 
   router.use((req, res, next) => {
@@ -69,6 +70,8 @@ export function createAdminRouter(admin) {
 
   // Everything below needs a token.
   router.use(requireAdmin(admin));
+  // After the login check, so a stranger's request cannot empty the memory and slow the site down.
+  router.use(cache.clearOnWrite);
 
   // Teams and players (the "Manage" section).
   router.use(createManageRouter());

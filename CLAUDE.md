@@ -36,7 +36,7 @@ Secrets go in `.env` files, never committed. Add `.env.example` files with place
 ## Site structure
 
 ### Header (every page)
-1. Top bar: logo, search box, Login.
+1. Top bar: ☰ menu (info pages), logo, search box. No link to the admin login anywhere on the site (owner's choice); it is at `/admin`.
 2. **Game switch: BGMI | FF MAX** (owner's choice). Only the header says "FF MAX"; pages and URLs keep Free Fire, and Google titles of the menu pages say "Free Fire MAX". It sits above the menu. Each game has its own data.
 3. Menu (per game): Live Scores, Schedule, Tournaments, News, Videos.
    - Players are **not** in the menu (owner's choice): the search box in the top bar finds them by name or team, and forgives small typos.

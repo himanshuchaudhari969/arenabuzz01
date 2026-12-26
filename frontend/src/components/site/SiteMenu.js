@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { INFO_PAGES } from "@/lib/infoPages";
 
-const LINKS = [{ href: "/admin/login", title: "Admin login" }, ...INFO_PAGES.map((p) => ({ href: `/info/${p.slug}`, title: p.title }))];
+const LINKS = INFO_PAGES.map((p) => ({ href: `/info/${p.slug}`, title: p.title }));
 
-// The ☰ button at the top left. Opens a small menu: Admin login and the site's info pages.
+// The ☰ button at the top left. Opens a small menu with the site's info pages.
+// The admin login is not linked anywhere on the site (owner's choice): open /admin by hand.
 // Closes on a link click, Escape, or a click outside.
 export default function SiteMenu() {
   const [open, setOpen] = useState(false);

@@ -11,7 +11,7 @@ export function createResponseCache({ ttlMs = 30 * 60_000, maxEntries = 500, now
     version++;
   }
 
-  // Use on the whole app: empties the memory when a write starts and again when it ends,
+  // Use on every route that can write, after its login check: empties the memory when a write starts and again when it ends,
   // so a GET answered in between is not kept either.
   function clearOnWrite(req, res, next) {
     if (req.method !== "GET" && req.method !== "HEAD" && req.method !== "OPTIONS") {

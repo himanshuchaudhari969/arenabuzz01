@@ -151,7 +151,7 @@ Open http://localhost:3000. It opens the BGMI home page.
 Live data is entered by one admin at `/admin`.
 
 1. Create the admin login once (in `backend/`): `npm run create-admin`. It asks for a username and password and saves them in `backend/.env` (the password only as a bcrypt hash). Restart the backend after it.
-2. Log in at `/admin/login` (or open the ☰ menu at the top left of any page and choose **Admin login**).
+2. Log in at `/admin`. No page links to it, so type the address or keep a bookmark.
 3. **Live control:** click the killer, then the victim. The killer gets +1 kill and the victim is eliminated.
    - `Z` = zone death, `U` or `Ctrl+Z` = undo the last action, `Esc` = cancel.
    - When a team is wiped, click **Mark 7th** (or whichever placement is shown).
@@ -174,7 +174,7 @@ Live data is entered by one admin at `/admin`.
 ## Search engines (SEO)
 
 - Every page has its own title and description, e.g. "ArenaBuzz Pro Series points table · ArenaBuzz".
-- `/robots.txt` lets search engines read every public page but not `/admin`.
+- `/robots.txt` lets search engines read every public page. The admin pages carry a "noindex" tag, so they are not listed.
 - `/sitemap.xml` lists the main pages of both games, every tournament and every team. It is built on each request, so new tournaments appear without a deploy.
 - Every page names its own address on https://arenabuzz.in as the real one (canonical). To move to another domain, set `NEXT_PUBLIC_SITE_URL` on Vercel and `CLIENT_ORIGIN` on Render.
 
