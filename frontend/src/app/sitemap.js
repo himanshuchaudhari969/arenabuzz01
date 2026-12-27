@@ -30,7 +30,8 @@ async function gameItems(game, page) {
     ]);
     return [
       ...tournaments.map((t) => page(`/${game.slug}/tournaments/${t._id}`, t.status === "completed" ? 0.5 : 0.9)),
-      ...teams.map((t) => page(`/${game.slug}/teams/${t._id}`, 0.4)),
+      // Archived teams are mostly old teams from players' histories, with an empty page.
+      ...teams.filter((t) => !t.archived).map((t) => page(`/${game.slug}/teams/${t._id}`, 0.4)),
     ];
   } catch {
     return [];

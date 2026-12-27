@@ -73,6 +73,15 @@ async function PlayerProfile({ game, id }) {
         </div>
       </section>
       <ProfileTabs tabs={tabs} />
+      {player.realName && (
+        <p className="mx-auto max-w-6xl px-4 pb-8 text-xs text-muted sm:px-6">
+          Biodata and team history:{" "}
+          <a href="https://liquipedia.net/pubgmobile/" target="_blank" rel="noopener noreferrer" className="underline">
+            Liquipedia
+          </a>{" "}
+          (CC BY-SA) and public reports. See a mistake? <Link href="/info/support" className="underline">Tell us</Link>.
+        </p>
+      )}
     </>
   );
 }
