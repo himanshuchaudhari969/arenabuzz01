@@ -1,6 +1,7 @@
 import { Match, MatchPlayerStat, Player, Tournament } from "../models/index.js";
 import { groupBy } from "../utils/groupBy.js";
 import { notFound } from "../utils/http.js";
+import { hideUnknownJoinDates } from "./manage/rosterRules.js";
 import { searchPlayers } from "./playerSearch.js";
 import { summarizePlayerStats } from "./playerStats.js";
 import { TEAM_FIELDS } from "./selects.js";
@@ -34,9 +35,10 @@ export async function getPlayer(playerId) {
     _id: { $in: allStats.map((s) => s.matchId) },
     status: "finished",
   })
-    .select("tournamentId startTime")
+    .select("tournamentId startTime mvpPlayerId")
     .lean();
   const matchById = new Map(finished.map((m) => [String(m._id), m]));
+  const mvpMatchIds = new Set(finished.filter((m) => m.mvpPlayerId?.equals(playerId)).map((m) => String(m._id)));
   const startOf = (stat) => matchById.get(String(stat.matchId)).startTime;
   const stats = allStats
     .filter((stat) => matchById.has(String(stat.matchId)))
@@ -58,7 +60,7 @@ export async function getPlayer(playerId) {
         tournament,
         stage: standings.stage,
         teamRank: teamRow?.rank ?? null,
-        ...summarizePlayerStats(rows),
+        ...summarizePlayerStats(rows, { mvpMatchIds }),
       };
     }),
   );
@@ -69,10 +71,11 @@ export async function getPlayer(playerId) {
     team, // null = free agent
     game,
     // A team that was deleted later has no page any more, so its entry is left out.
-    careerHistory: careerHistory
+    // from: null = the joining date is not known.
+    careerHistory: hideUnknownJoinDates(careerHistory, player.createdAt)
       .filter((entry) => entry.teamId)
       .map(({ teamId: careerTeam, ...entry }) => ({ ...entry, team: careerTeam })),
-    stats: summarizePlayerStats(stats),
+    stats: summarizePlayerStats(stats, { mvpMatchIds }),
     tournamentHistory,
   };
 }

@@ -3,6 +3,7 @@ import {
   createPlayer,
   deletePlayer,
   transferPlayer,
+  updateCareer,
   updatePlayer,
 } from "../services/manage/playerAdmin.js";
 import {
@@ -34,7 +35,7 @@ import {
 } from "../services/manage/tournamentAdmin.js";
 import { HttpError, parseGameCode, parseId } from "../utils/http.js";
 import { parseNewsInput, parseVideoInput } from "../utils/contentInput.js";
-import { parsePlayerInput, parseSquad, parseTeamInput } from "../utils/manageInput.js";
+import { parseCareer, parsePlayerInput, parseSquad, parseTeamInput } from "../utils/manageInput.js";
 import {
   parseMatchEdit,
   parseSchedule,
@@ -98,6 +99,12 @@ export function createManageRouter() {
     const body = req.body ?? {};
     if (!("teamId" in body)) throw new HttpError(400, "teamId is required (null to release)");
     res.json(await transferPlayer(playerId, parseId(body.teamId, "teamId", { required: false })));
+  });
+
+  // { career: [{ teamId, from, to }] } replaces the player's team history.
+  router.put("/players/:id/career", async (req, res) => {
+    const playerId = parseId(req.params.id);
+    res.json(await updateCareer(playerId, parseCareer(req.body?.career)));
   });
 
   router.delete("/players/:id", async (req, res) => {

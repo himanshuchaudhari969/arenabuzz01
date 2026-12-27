@@ -1,6 +1,6 @@
 import { isWebUrl } from "../models/fields.js";
 import { MAX_STARTERS, findDuplicateIgn } from "../services/manage/rosterRules.js";
-import { HttpError } from "./http.js";
+import { HttpError, parseId } from "./http.js";
 import { PLAYER_ROLES } from "./playerRoles.js";
 
 // Checks the admin's team and player forms before any database call.
@@ -58,6 +58,24 @@ export function pick(body, parsers, partial) {
   return result;
 }
 
+function pattern(regex, rule) {
+  return (value, name) => {
+    const text = optionalText(value, name);
+    if (text !== "" && !regex.test(text)) throw badRequest(`${name} must be ${rule}`);
+    return text;
+  };
+}
+
+const jersey = pattern(/^#?\d{1,3}$/, "a number of at most 3 digits");
+const inGameId = pattern(/^\d{5,15}$/, "5 to 15 digits");
+
+// A profile on another site, so a path on our own site is not enough.
+function socialLink(value, name) {
+  const text = optionalText(value, name, 300);
+  if (text !== "" && !/^https:\/\//i.test(text)) throw badRequest(`${name} must start with https://`);
+  return text;
+}
+
 function parseAchievements(value) {
   if (value === undefined || value === null) return [];
   if (!Array.isArray(value) || value.length > 30) throw badRequest("achievements must be a list");
@@ -109,9 +127,32 @@ export function parsePlayerInput(body, { partial }) {
       hometown: optionalText,
       device: optionalText,
       proDebut: parseOptionalDate,
+      nationality: (v, f) => optionalText(v, f, 40),
+      jersey: (v, f) => jersey(v, f).replace("#", ""),
+      inGameId,
+      instagram: socialLink,
+      youtube: socialLink,
     },
     partial,
   );
+}
+
+const MAX_CAREER = 20;
+
+// Team history from the admin panel: [{ teamId, from, to }], dates like 2026-05-01.
+// to null = the current team; only there `from` may be null (joining date not known).
+export function parseCareer(rows) {
+  if (!Array.isArray(rows) || rows.length > MAX_CAREER) {
+    throw badRequest(`career must be a list of at most ${MAX_CAREER} teams`);
+  }
+  return rows.map((row) => {
+    const teamId = parseId(row?.teamId, "teamId");
+    const from = parseOptionalDate(row.from, "joining date");
+    const to = parseOptionalDate(row.to, "leaving date");
+    if (to && !from) throw badRequest("An old team needs its joining date");
+    if (to && to <= from) throw badRequest("The leaving date must be after the joining date");
+    return { teamId, from, to };
+  });
 }
 
 // Players typed in the "new team" form: [{ ign, role }], up to 5, at most 4 starters.

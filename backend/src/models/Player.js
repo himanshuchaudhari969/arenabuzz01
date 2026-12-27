@@ -28,6 +28,11 @@ const playerSchema = new mongoose.Schema(
     hometown: { type: String, default: "" },
     device: { type: String, default: "" },
     proDebut: Date,
+    nationality: { type: String, default: "" },
+    jersey: { type: String, default: "" }, // digits only, shown as #16
+    inGameId: { type: String, default: "" }, // only when the player made it public
+    instagram: webUrl,
+    youtube: webUrl,
     careerHistory: [careerSchema],
   },
   { timestamps: true },

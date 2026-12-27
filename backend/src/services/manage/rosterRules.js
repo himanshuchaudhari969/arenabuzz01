@@ -41,6 +41,28 @@ export function setOpenRole(careerHistory, role) {
   return careerHistory.map((entry) => (entry.to == null ? { ...entry, role } : entry));
 }
 
+// A new player's first team starts at the moment the player is added to the site, which says nothing
+// about when they joined the team. Until the admin types the real date, that date is null.
+const isAddedMoment = (from, createdAt) => Math.abs(new Date(from) - new Date(createdAt)) < 60_000;
+
+export function hideUnknownJoinDates(careerHistory, createdAt) {
+  return careerHistory.map((entry) => (isAddedMoment(entry.from, createdAt) ? { ...entry, from: null } : entry));
+}
+
+// May the admin save this team history? Moving to another team is a transfer, not an edit here.
+export function checkCareer({ career, currentTeamId, now }) {
+  const isCurrent = (entry) => currentTeamId !== null && String(entry.teamId) === String(currentTeamId);
+  const open = career.filter((entry) => entry.to === null);
+  if (open.some((entry) => !isCurrent(entry)) || open.length > 1) {
+    return "Only the current team can be without a leaving date";
+  }
+  if (currentTeamId !== null && open.length === 0) {
+    return "The current team must stay in the list, without a leaving date";
+  }
+  if (career.some((entry) => entry.from > now || entry.to > now)) return "Dates cannot be in the future";
+  return null;
+}
+
 export function playerDeleteBlock({ ign, statCount, killCount }) {
   if (statCount > 0 || killCount > 0) {
     return `${ign} has match history, so it cannot be deleted. Release the player instead.`;

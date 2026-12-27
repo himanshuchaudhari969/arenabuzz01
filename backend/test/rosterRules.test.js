@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  checkCareer,
   checkStarterLimit,
+  hideUnknownJoinDates,
   findDuplicateIgn,
   ignKey,
   MAX_STARTERS,
@@ -95,4 +97,26 @@ test("a team in an unfinished tournament cannot be archived", () => {
     "Apex Kings is in Campus Cup, which is not finished. Remove it there first, or wait until it ends.",
   );
   assert.equal(teamArchiveBlock({ ...team, archived: true }), "Apex Kings is already archived");
+});
+
+test("team history: the open team must be the player's current team", () => {
+  const entry = (teamId, to = null) => ({ teamId, from: new Date("2025-01-01"), to });
+  const left = new Date("2026-01-01");
+  const now = new Date("2026-12-27");
+  const check = (career, currentTeamId) => checkCareer({ career, currentTeamId, now });
+  assert.equal(check([entry("a"), entry("b", left)], "a"), null);
+  assert.equal(check([entry("b", left)], null), null);
+  assert.equal(check([entry("b", left)], "a"), "The current team must stay in the list, without a leaving date");
+  assert.equal(check([entry("a"), entry("b")], "a"), "Only the current team can be without a leaving date");
+  assert.equal(check([entry("b")], null), "Only the current team can be without a leaving date");
+  assert.equal(check([entry("a"), entry("b", new Date("2027-05-01"))], "a"), "Dates cannot be in the future");
+});
+
+test("team history: a joining date that is only the day the player was added is not shown", () => {
+  const createdAt = new Date("2026-12-20T10:00:00.000Z");
+  const added = { teamId: "a", from: new Date("2026-12-20T10:00:00.005Z"), to: null };
+  const real = { teamId: "b", from: new Date("2024-03-01"), to: new Date("2025-03-01") };
+  const [first, second] = hideUnknownJoinDates([added, real], createdAt);
+  assert.equal(first.from, null);
+  assert.equal(second.from, real.from);
 });

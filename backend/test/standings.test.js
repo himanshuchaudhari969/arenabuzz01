@@ -91,20 +91,43 @@ test("a live match's winner gets no win until the match is finished", () => {
   assert.equal(charlie.matches, 0);
 });
 
-test("player summary: K/D and average damage", () => {
+test("player summary: totals, averages, MVPs and the best match", () => {
   const rows = [
-    { kills: 4, alive: false, damage: 500 },
-    { kills: 2, alive: true, damage: 300 },
-    { kills: 3, alive: false, damage: null },
+    { matchId: "m1", kills: 4, alive: false, damage: 500, knocks: 3 },
+    { matchId: "m2", kills: 2, alive: true, damage: 300, knocks: 6 },
+    { matchId: "m3", kills: 4, alive: false, damage: null, knocks: 5 },
   ];
-  assert.deepEqual(summarizePlayerStats(rows), {
+  assert.deepEqual(summarizePlayerStats(rows, { mvpMatchIds: new Set(["m1", "other"]) }), {
     matches: 3,
-    kills: 9,
+    kills: 10,
+    killsPerMatch: 3.33,
+    knocks: 14,
+    knocksPerMatch: 4.67,
     deaths: 2,
-    kd: 4.5,
+    deathsPerMatch: 0.67,
+    mvps: 1,
+    best: { kills: 4, knocks: 5 }, // most kills; the same kills → more knocks
+    kd: 5,
     avgDamage: 400,
   });
   assert.equal(summarizePlayerStats([{ kills: 3, alive: true, damage: null }]).kd, 3);
+});
+
+test("player summary: knocks count only the matches where they were entered", () => {
+  const entered = { kills: 1, alive: true, knocks: 4 };
+  const notEntered = { kills: 1, alive: true, knocks: null };
+  assert.equal(summarizePlayerStats([entered, notEntered]).knocksPerMatch, 4);
+  const none = summarizePlayerStats([notEntered]);
+  assert.equal(none.knocks, null);
+  assert.equal(none.knocksPerMatch, null);
+  assert.deepEqual(none.best, { kills: 1, knocks: null });
+});
+
+test("player summary without matches has no averages and no best match", () => {
+  const empty = summarizePlayerStats([]);
+  assert.equal(empty.matches, 0);
+  assert.equal(empty.killsPerMatch, null);
+  assert.equal(empty.best, null);
 });
 
 test("Champion Rush: the first win after reaching the points makes the champion, even with fewer points", () => {

@@ -3,6 +3,7 @@ import { HttpError, notFound } from "../../utils/http.js";
 import { findGameByCode } from "../gameService.js";
 import { assertIgnsFree } from "./lookups.js";
 import {
+  checkCareer,
   checkStarterLimit,
   playerDeleteBlock,
   setOpenRole,
@@ -87,6 +88,25 @@ export async function transferPlayer(playerId, teamId) {
     { teamId, careerHistory },
     { returnDocument: "after", runValidators: true },
   ).lean();
+}
+
+// Replaces the team history: old teams and the date of joining the current one.
+export async function updateCareer(playerId, career) {
+  const player = await findPlayer(playerId);
+  const block = checkCareer({ career, currentTeamId: player.teamId, now: new Date() });
+  if (block) throw new HttpError(400, block);
+  const teamIds = [...new Set(career.map((entry) => String(entry.teamId)))];
+  const found = await Team.countDocuments({ _id: { $in: teamIds }, gameId: player.gameId });
+  if (found !== teamIds.length) throw new HttpError(400, "A team in the list is not in this game");
+
+  // The form has no roles, so a team that was already in the list keeps its role.
+  const roleIn = (teamId) => player.careerHistory.find((entry) => entry.teamId.equals(teamId))?.role ?? "";
+  const careerHistory = career.map((entry) => ({
+    ...entry,
+    from: entry.from ?? player.createdAt, // still not known: see hideUnknownJoinDates
+    role: entry.to === null ? player.role : roleIn(entry.teamId),
+  }));
+  return Player.findByIdAndUpdate(playerId, { careerHistory }, { returnDocument: "after", runValidators: true }).lean();
 }
 
 // Only a player who never played a match can be deleted.
