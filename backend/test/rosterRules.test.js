@@ -120,3 +120,16 @@ test("team history: a joining date that is only the day the player was added is 
   assert.equal(first.from, null);
   assert.equal(second.from, real.from);
 });
+
+test("team history: a first team given in the admin panel a day later has no known joining date either", () => {
+  const createdAt = new Date("2026-12-19T13:24:00.000Z");
+  const given = { teamId: "a", from: new Date("2026-12-20T10:28:07.120Z"), to: null };
+  assert.equal(hideUnknownJoinDates([given], createdAt)[0].from, null);
+
+  // A date typed by the admin (midnight UTC) is real, and so is the day of a later transfer.
+  const typed = { ...given, from: new Date("2026-12-20T00:00:00.000Z") };
+  assert.equal(hideUnknownJoinDates([typed], createdAt)[0].from, typed.from);
+  const left = { ...given, to: new Date("2027-02-01T09:00:00.500Z") };
+  const next = { teamId: "b", from: new Date("2027-02-01T09:00:00.500Z"), to: null };
+  assert.deepEqual(hideUnknownJoinDates([left, next], createdAt).map((entry) => entry.from), [null, next.from]);
+});

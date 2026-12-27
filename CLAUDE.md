@@ -77,7 +77,7 @@ All matches of a tournament stage added together: Matches, Wins (medal icon), Fi
 - **Squads → Team profile:** roster, recent matches (link to results), achievements.
 - **Players → Player profile** (owner's sketch): photo, name and team on top; the **Overall** strip under it (matches, finishes, knocks, deaths, MVP, career best) is text, not a button; then three buttons that open on the same page: **Biodata**, **Career** (numbers per tournament), **Team history**.
   - No player data yet → the Overall strip is hidden and Career says "Player data coming soon". Never show zeros for missing data.
-  - A player's first joining date is the day they were added to the site, so it counts as unknown (only "Current" is shown) until the real date is typed in the admin panel (Team history on the player's page).
+  - The date of a player's first team is only the day it was set on the site, so it counts as unknown (only "Current" is shown) until the real date is typed in the admin panel (Team history on the player's page).
   - Do not copy player data from other score sites; use official or public sources.
 - **News, Videos:** card grids.
 

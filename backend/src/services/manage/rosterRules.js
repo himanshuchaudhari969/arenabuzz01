@@ -41,12 +41,17 @@ export function setOpenRole(careerHistory, role) {
   return careerHistory.map((entry) => (entry.to == null ? { ...entry, role } : entry));
 }
 
-// A new player's first team starts at the moment the player is added to the site, which says nothing
-// about when they joined the team. Until the admin types the real date, that date is null.
+// The site stamps the moment a team is given to a player. For a player's first team that says nothing about
+// when they really joined it, so that date is null until the admin types the real one.
+// A typed date has no time of day (midnight UTC), so it is always shown.
+const isStamped = (from) => new Date(from).getTime() % 86_400_000 !== 0;
 const isAddedMoment = (from, createdAt) => Math.abs(new Date(from) - new Date(createdAt)) < 60_000;
 
 export function hideUnknownJoinDates(careerHistory, createdAt) {
-  return careerHistory.map((entry) => (isAddedMoment(entry.from, createdAt) ? { ...entry, from: null } : entry));
+  const first = Math.min(...careerHistory.map((entry) => new Date(entry.from).getTime()));
+  const isUnknown = ({ from }) =>
+    isStamped(from) && (new Date(from).getTime() === first || isAddedMoment(from, createdAt));
+  return careerHistory.map((entry) => (isUnknown(entry) ? { ...entry, from: null } : entry));
 }
 
 // May the admin save this team history? Moving to another team is a transfer, not an edit here.
