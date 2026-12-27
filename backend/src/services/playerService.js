@@ -72,9 +72,10 @@ export async function getPlayer(playerId) {
     game,
     // A team that was deleted later has no page any more, so its entry is left out.
     // from: null = the joining date is not known.
-    careerHistory: hideUnknownJoinDates(careerHistory, player.createdAt)
-      .filter((entry) => entry.teamId)
-      .map(({ teamId: careerTeam, ...entry }) => ({ ...entry, team: careerTeam })),
+    careerHistory: hideUnknownJoinDates(
+      careerHistory.filter((entry) => entry.teamId),
+      player.createdAt,
+    ).map(({ teamId: careerTeam, ...entry }) => ({ ...entry, team: careerTeam })),
     stats: summarizePlayerStats(stats, { mvpMatchIds }),
     tournamentHistory,
   };
