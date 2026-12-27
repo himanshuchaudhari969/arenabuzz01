@@ -78,7 +78,7 @@ All matches of a tournament stage added together: Matches, Wins (medal icon), Fi
 - **Players → Player profile** (owner's sketch): photo, name and team on top; the **Overall** strip under it (matches, finishes, knocks, deaths, MVP, career best) is text, not a button; then three buttons that open on the same page: **Biodata**, **Career** (numbers per tournament), **Team history**.
   - No player data yet → the Overall strip is hidden and Career says "Player data coming soon". Never show zeros for missing data.
   - The date of a player's first team is only the day it was set on the site, so it counts as unknown (only "Current" is shown) until the real date is typed in the admin panel (Team history on the player's page).
-  - Do not copy player data from other score sites; use official or public sources. Biodata and team history come from Liquipedia (CC BY-SA), which is named under the profile. Old teams that no longer play are added as **archived** teams, so they show only in team histories.
+  - Do not copy player data from other score sites; use official or public sources. Biodata and team history come from Liquipedia (CC BY-SA), which is named under the profile. Never open its pages with a script or browser automation (its terms forbid that): use its API with an approved key. Old teams that no longer play are added as **archived** teams, so they show only in team histories.
 - **News, Videos:** card grids.
 
 ## Scoring rules
