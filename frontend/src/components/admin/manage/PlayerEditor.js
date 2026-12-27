@@ -4,12 +4,12 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAdminApi } from "@/lib/adminSession";
-import { formatDate } from "@/lib/format";
+import CareerEditor from "./CareerEditor";
 import FormField, { FormError, dangerButton, inputClass, primaryButton, secondaryButton } from "./FormField";
 import PlayerFields, { readPlayerFields } from "./PlayerFields";
 import useGameTeams from "./useGameTeams";
 
-// One player: profile, transfer / release, career list and Delete.
+// One player: profile, transfer / release, team history and Delete.
 export default function PlayerEditor() {
   const { id } = useParams();
   const router = useRouter();
@@ -56,6 +56,10 @@ export default function PlayerEditor() {
     run(() => request(`/admin/players/${id}`, { method: "PATCH", body }), "Saved.");
   }
 
+  function onSaveCareer(career) {
+    run(() => request(`/admin/players/${id}/career`, { method: "PUT", body: { career } }), "Team history saved.");
+  }
+
   function onTransfer() {
     const team = teams?.find((t) => t._id === moveTo);
     if (!team || !confirm(`Move ${player.ign} to ${team.name}?`)) return;
@@ -94,7 +98,6 @@ export default function PlayerEditor() {
     );
   }
 
-  const career = [...player.careerHistory].sort((a, b) => new Date(b.from) - new Date(a.from));
   const otherTeams = teams?.filter((t) => t._id !== player.team?._id) ?? [];
 
   return (
@@ -154,21 +157,14 @@ export default function PlayerEditor() {
         </div>
       </section>
 
-      <section className="rounded-card border border-line bg-white p-5">
-        <h2 className="mb-3 font-bold">Career</h2>
-        {career.length === 0 && <p className="text-sm text-muted">No teams yet.</p>}
-        <ul className="flex flex-col">
-          {career.map((entry, i) => (
-            <li key={i} className="flex flex-wrap items-center gap-x-4 border-t border-line-soft py-2 first:border-t-0">
-              <span className="flex-1 font-semibold">{entry.team.name}</span>
-              {entry.role && <span className="text-sm text-muted">{entry.role}</span>}
-              <span className="text-sm text-muted">
-                {formatDate(entry.from)} – {entry.to ? formatDate(entry.to) : "now"}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {/* key: starts again from the saved list only when that list has changed */}
+      <CareerEditor
+        key={JSON.stringify(player.careerHistory)}
+        player={player}
+        teams={teams}
+        busy={busy}
+        onSave={onSaveCareer}
+      />
 
       <section className="rounded-card border border-live/40 bg-white p-5">
         <h2 className="font-bold">Delete player</h2>

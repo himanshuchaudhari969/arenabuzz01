@@ -36,6 +36,21 @@ export default function PlayerFields({ game, player = {} }) {
       <FormField label="Pro debut">
         <input name="proDebut" type="date" defaultValue={dateInputValue(player.proDebut)} className={inputClass} />
       </FormField>
+      <FormField label="Nationality">
+        <input name="nationality" maxLength={40} defaultValue={player.nationality ?? ""} className={inputClass} />
+      </FormField>
+      <FormField label="Jersey number">
+        <input name="jersey" inputMode="numeric" maxLength={4} defaultValue={player.jersey ?? ""} className={inputClass} />
+      </FormField>
+      <FormField label="In-game ID" hint="Only if the player has made it public.">
+        <input name="inGameId" inputMode="numeric" maxLength={15} defaultValue={player.inGameId ?? ""} className={inputClass} />
+      </FormField>
+      <FormField label="Instagram link" hint="https://…">
+        <input name="instagram" type="url" defaultValue={player.instagram ?? ""} className={inputClass} />
+      </FormField>
+      <FormField label="YouTube link" hint="https://…">
+        <input name="youtube" type="url" defaultValue={player.youtube ?? ""} className={inputClass} />
+      </FormField>
     </section>
   );
 }
@@ -52,5 +67,10 @@ export function readPlayerFields(form) {
     hometown: text("hometown"),
     device: text("device"),
     proDebut: text("proDebut") || null,
+    nationality: text("nationality"),
+    jersey: text("jersey"),
+    inGameId: text("inGameId"),
+    instagram: text("instagram"),
+    youtube: text("youtube"),
   };
 }
