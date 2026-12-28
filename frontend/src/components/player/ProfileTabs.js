@@ -25,13 +25,13 @@ export default function ProfileTabs({ tabs }) {
           ))}
         </div>
       </div>
-      <div className="mx-auto max-w-6xl px-4 pt-4 pb-10 sm:px-6">
+      <div className="mx-auto max-w-6xl px-2 pt-4 pb-10 sm:px-6">
         {tabs.map(({ key, label, content }) => (
           <section
             key={key}
             aria-label={label}
             hidden={key !== open}
-            className="rounded-card border border-line bg-white px-5 py-4"
+            className="rounded-card border border-line bg-white px-3 py-4 sm:px-5"
           >
             {content}
           </section>
