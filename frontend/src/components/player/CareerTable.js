@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { formatAverage } from "@/lib/format";
 
-const average = (value) => (value === null ? "–" : value.toFixed(2));
+const average = (value) => (value === null ? "–" : formatAverage(value, 2));
 
 // The player's numbers per tournament. On phones the table scrolls sideways and the names stay in place.
 // The scroll box reaches the edges of the card, and the name column is only as wide as its names.

@@ -119,3 +119,9 @@ export function stageLabel(match) {
 export function siteName(url) {
   return url?.startsWith("http") ? new URL(url).hostname.replace(/^www\./, "") : "";
 }
+
+// An average with a fixed number of decimals, halves rounded up: (0.9548, 1) → "1.0", (0.475, 2) → "0.48"
+export function formatAverage(value, decimals) {
+  const factor = 10 ** decimals;
+  return (Math.round(value * factor) / factor).toFixed(decimals);
+}

@@ -100,11 +100,11 @@ test("player summary: totals, averages, MVPs and the best match", () => {
   assert.deepEqual(summarizePlayerStats(rows, { mvpMatchIds: new Set(["m1", "other"]) }), {
     matches: 3,
     kills: 10,
-    killsPerMatch: 3.33,
+    killsPerMatch: 10 / 3,
     knocks: 14,
-    knocksPerMatch: 4.67,
+    knocksPerMatch: 14 / 3,
     deaths: 2,
-    deathsPerMatch: 0.67,
+    deathsPerMatch: 2 / 3,
     mvps: 1,
     best: { kills: 4, knocks: 5 }, // most kills; the same kills → more knocks
     kd: 5,

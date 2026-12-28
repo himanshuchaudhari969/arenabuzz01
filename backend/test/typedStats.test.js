@@ -9,8 +9,8 @@ const typed = { tournaments: [first, second], bestKills: 9, bestKnocks: 9 };
 
 test("typed tournaments: averages and overall totals", () => {
   const row = summarizeTypedStats(first);
-  assert.equal(row.killsPerMatch, 1.22);
-  assert.equal(row.knocksPerMatch, 1.25);
+  assert.equal(row.killsPerMatch, 67 / 55);
+  assert.equal(row.knocksPerMatch, 69 / 55);
 
   const all = summarizeOverall([], typed);
   assert.deepEqual([all.matches, all.kills, all.knocks, all.deaths, all.mvps], [97, 115, 124, 85, 1]);

@@ -8,6 +8,7 @@ function bestMatch(rows) {
   return best ? { kills: best.kills, knocks: best.knocks ?? null } : null;
 }
 
+// Per-match averages are exact: the page rounds them, once, to the decimals it shows.
 // Pure summary of a player's MatchPlayerStat rows. Damage and knocks are entered after the match,
 // so their averages use only the matches that have them. mvpMatchIds: ids of the matches this player was MVP of.
 export function summarizePlayerStats(rows, { mvpMatchIds = new Set() } = {}) {
@@ -15,7 +16,7 @@ export function summarizePlayerStats(rows, { mvpMatchIds = new Set() } = {}) {
   const deaths = rows.filter((row) => !row.alive).length;
   const damageRows = rows.filter(entered("damage"));
   const knockRows = rows.filter(entered("knocks"));
-  const perMatch = (total, count) => (count > 0 ? round2(total / count) : null);
+  const perMatch = (total, count) => (count > 0 ? total / count : null);
 
   return {
     matches: rows.length,
@@ -37,11 +38,11 @@ export function summarizeTypedStats({ matches, kills, knocks = null, deaths, mvp
   return {
     matches,
     kills,
-    killsPerMatch: round2(kills / matches),
+    killsPerMatch: kills / matches,
     knocks,
-    knocksPerMatch: knocks === null ? null : round2(knocks / matches),
+    knocksPerMatch: knocks === null ? null : knocks / matches,
     deaths,
-    deathsPerMatch: round2(deaths / matches),
+    deathsPerMatch: deaths / matches,
     mvps,
     best: null,
     kd: deaths > 0 ? round2(kills / deaths) : kills,
@@ -67,11 +68,11 @@ export function summarizeOverall(rows, typedStats, { mvpMatchIds } = {}) {
     ...site,
     matches,
     kills,
-    killsPerMatch: round2(kills / matches),
+    killsPerMatch: kills / matches,
     knocks,
-    knocksPerMatch: knocks === null ? null : round2(knocks / knockMatches),
+    knocksPerMatch: knocks === null ? null : knocks / knockMatches,
     deaths,
-    deathsPerMatch: round2(deaths / matches),
+    deathsPerMatch: deaths / matches,
     mvps,
     best: bestMatch([site.best, typedBest].filter((best) => entered("kills")(best ?? {}))),
     kd: deaths > 0 ? round2(kills / deaths) : kills,
