@@ -162,6 +162,7 @@ Live data is entered by one admin at `/admin`.
 5. **Teams** (`/admin/teams`): add a team with up to 5 players in one form, edit its details and achievements, or delete a team that has no players, tournaments or match history.
    - **Archive** a team that no longer plays: its players become free agents, and it leaves the team pickers (transfers, new players, tournament teams). Its page shows "Archived"; past matches and tables stay. A team in an upcoming or ongoing tournament cannot be archived. **Restore** brings it back.
 6. **Players** (`/admin/players`): add a player to a team or as a free agent, edit the profile, **Transfer** to another team or **Release**. The player's career list updates by itself. A player with match history cannot be deleted; release them instead.
+   - **Career stats**: numbers of tournaments whose matches are not on the site (matches, finishes, knocks, deaths, MVP, career best). They are added to the player's Overall strip and Career table.
    - A team can have at most 4 starters; the 5th player must be a Substitute.
    - An IGN can be used only once per game.
    - Roster changes are blocked while the player's match is live.
@@ -233,6 +234,7 @@ All routes start with `/api`. `game` is `BGMI` or `FREE_FIRE`.
 | `POST /admin/teams` · `PATCH` / `DELETE /admin/teams/:id` | Add (with a quick squad), edit, delete a team |
 | `POST /admin/teams/:id/archive` · `/restore` | Archive (releases its players) or restore a team |
 | `POST /admin/players` · `PATCH` / `DELETE /admin/players/:id` | Add, edit, delete a player |
+| `PUT /admin/players/:id/typed-stats` | Career numbers of tournaments that are not on the site |
 | `POST /admin/players/:id/transfer` | `{ teamId }` moves the player, `{ teamId: null }` releases them |
 | `GET /admin/tournaments/:id` | Everything the tournament page needs (stages with team lists, matches, who played) |
 | `POST /admin/tournaments` · `PATCH` / `DELETE /admin/tournaments/:id` | Create, edit (details, points table, stages), delete a series (`{ confirmName }` once a match has started) |

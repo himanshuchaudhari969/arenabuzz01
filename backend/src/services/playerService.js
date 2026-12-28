@@ -3,7 +3,7 @@ import { groupBy } from "../utils/groupBy.js";
 import { notFound } from "../utils/http.js";
 import { hideUnknownJoinDates } from "./manage/rosterRules.js";
 import { searchPlayers } from "./playerSearch.js";
-import { summarizePlayerStats } from "./playerStats.js";
+import { summarizeOverall, summarizePlayerStats, summarizeTypedStats } from "./playerStats.js";
 import { TEAM_FIELDS } from "./selects.js";
 import { getStandings } from "./tournamentService.js";
 
@@ -65,6 +65,14 @@ export async function getPlayer(playerId) {
     }),
   );
 
+  // Tournaments typed in the admin panel have no page on the site: _id null, only a name.
+  const typedHistory = (player.typedStats?.tournaments ?? []).map((row) => ({
+    tournament: { _id: null, name: row.name },
+    stage: null,
+    teamRank: null,
+    ...summarizeTypedStats(row),
+  }));
+
   const { teamId: team, gameId: game, careerHistory, ...bio } = player;
   return {
     ...bio,
@@ -76,7 +84,7 @@ export async function getPlayer(playerId) {
       careerHistory.filter((entry) => entry.teamId),
       player.createdAt,
     ).map(({ teamId: careerTeam, ...entry }) => ({ ...entry, team: careerTeam })),
-    stats: summarizePlayerStats(stats, { mvpMatchIds }),
-    tournamentHistory,
+    stats: summarizeOverall(stats, player.typedStats, { mvpMatchIds }),
+    tournamentHistory: [...tournamentHistory, ...typedHistory],
   };
 }

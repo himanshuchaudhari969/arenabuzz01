@@ -23,11 +23,15 @@ export default function CareerTable({ game, history }) {
           </thead>
           <tbody>
             {history.map((row) => (
-              <tr key={row.tournament._id} className="border-t border-line-soft text-right">
+              <tr key={row.tournament._id ?? row.tournament.name} className="border-t border-line-soft text-right">
                 <th className="sticky left-0 bg-white py-3 pr-2 text-left font-semibold">
-                  <Link href={`/${game.slug}/tournaments/${row.tournament._id}`} className="hover:text-brand">
-                    {row.tournament.name}
-                  </Link>
+                  {row.tournament._id ? (
+                    <Link href={`/${game.slug}/tournaments/${row.tournament._id}`} className="hover:text-brand">
+                      {row.tournament.name}
+                    </Link>
+                  ) : (
+                    row.tournament.name // typed in the admin panel, so it has no page
+                  )}
                 </th>
                 <td className="px-1.5">{row.matches}</td>
                 <td className="px-1.5 font-bold text-brand">{row.kills}</td>

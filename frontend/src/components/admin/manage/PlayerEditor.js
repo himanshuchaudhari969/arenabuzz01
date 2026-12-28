@@ -7,9 +7,10 @@ import { useAdminApi } from "@/lib/adminSession";
 import CareerEditor from "./CareerEditor";
 import FormField, { FormError, dangerButton, inputClass, primaryButton, secondaryButton } from "./FormField";
 import PlayerFields, { readPlayerFields } from "./PlayerFields";
+import TypedStatsEditor from "./TypedStatsEditor";
 import useGameTeams from "./useGameTeams";
 
-// One player: profile, transfer / release, team history and Delete.
+// One player: profile, transfer / release, career stats, team history and Delete.
 export default function PlayerEditor() {
   const { id } = useParams();
   const router = useRouter();
@@ -58,6 +59,10 @@ export default function PlayerEditor() {
 
   function onSaveCareer(career) {
     run(() => request(`/admin/players/${id}/career`, { method: "PUT", body: { career } }), "Team history saved.");
+  }
+
+  function onSaveTypedStats(body) {
+    run(() => request(`/admin/players/${id}/typed-stats`, { method: "PUT", body }), "Career stats saved.");
   }
 
   function onTransfer() {
@@ -156,6 +161,13 @@ export default function PlayerEditor() {
           )}
         </div>
       </section>
+
+      <TypedStatsEditor
+        key={`stats-${JSON.stringify(player.typedStats)}`}
+        saved={player.typedStats}
+        busy={busy}
+        onSave={onSaveTypedStats}
+      />
 
       {/* key: starts again from the saved list only when that list has changed */}
       <CareerEditor

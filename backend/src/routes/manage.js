@@ -3,6 +3,7 @@ import {
   createPlayer,
   deletePlayer,
   transferPlayer,
+  updateTypedStats,
   updateCareer,
   updatePlayer,
 } from "../services/manage/playerAdmin.js";
@@ -35,7 +36,7 @@ import {
 } from "../services/manage/tournamentAdmin.js";
 import { HttpError, parseGameCode, parseId } from "../utils/http.js";
 import { parseNewsInput, parseVideoInput } from "../utils/contentInput.js";
-import { parseCareer, parsePlayerInput, parseSquad, parseTeamInput } from "../utils/manageInput.js";
+import { parseCareer, parsePlayerInput, parseSquad, parseTeamInput, parseTypedStats } from "../utils/manageInput.js";
 import {
   parseMatchEdit,
   parseSchedule,
@@ -105,6 +106,12 @@ export function createManageRouter() {
   router.put("/players/:id/career", async (req, res) => {
     const playerId = parseId(req.params.id);
     res.json(await updateCareer(playerId, parseCareer(req.body?.career)));
+  });
+
+  // { tournaments: [...], bestKills, bestKnocks } replaces the player's typed career numbers.
+  router.put("/players/:id/typed-stats", async (req, res) => {
+    const playerId = parseId(req.params.id);
+    res.json(await updateTypedStats(playerId, parseTypedStats(req.body)));
   });
 
   router.delete("/players/:id", async (req, res) => {

@@ -96,7 +96,7 @@ Use IDs everywhere, not names.
 - `Game` (BGMI, FREE_FIRE)
 - `Tournament` (gameId, name, stages (each with optional days), pointsTable, status)
 - `Team` (gameId, name, shortName, logo)
-- `Player` (teamId, ign, realName, role, bio fields, careerHistory[])
+- `Player` (teamId, ign, realName, role, bio fields, careerHistory[], typedStats: career numbers of tournaments that are not on the site)
 - `Match` (tournamentId, stageId, dayId, number, map, status: upcoming | live | finished, startTime, zonePhase, mvpPlayerId)
 - `MatchTeamStat` (matchId, teamId, placement, finishPts, positionPts, totalPts)
 - `MatchPlayerStat` (matchId, playerId, teamId, kills, damage, knocks, alive, status: alive | knocked | down | out, recalls, recalled)
