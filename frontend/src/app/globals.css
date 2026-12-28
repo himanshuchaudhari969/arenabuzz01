@@ -39,7 +39,10 @@
   --color-gold-pale: #fff8e3; /* champion box background */
   --color-champion: #b97c00; /* golden "Champion" text on white */
   --color-gold-text: #8a6100; /* small golden numbers on white (MVP column) */
-  --color-series: #2a72c9; /* winning team in the home page match strip; "Champion" on tournament cards */
+  --color-series: #2a72c9; /* "Champion" on tournament cards */
+  --color-series-dark: #1f5fae; /* winning team on the grey match cards */
+  --color-match-card: #e6e9e8; /* grey match cards on the home page: live, upcoming and result */
+  --color-match-line: #d0d6d3; /* their border */
   --radius-card: 12px;
   --font-sans: var(--font-inter);
 }

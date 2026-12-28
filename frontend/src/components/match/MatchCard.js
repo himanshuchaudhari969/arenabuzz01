@@ -4,20 +4,21 @@ import TeamLogo from "@/components/ui/TeamLogo";
 import { formatDateTime, stageLabel } from "@/lib/format";
 import WinnerBadge from "./WinnerBadge";
 
-// A card in the match strip. LIVE and result cards open the match; upcoming cards open the schedule.
+// A grey card in the match strip (owner's choice), the same for LIVE, upcoming and result.
+// LIVE and result cards open the match; upcoming cards open the schedule.
 export default function MatchCard({ match, game }) {
   const isLive = match.status === "live";
   const isFinished = match.status === "finished";
   const href = match.status === "upcoming" ? `/${game.slug}/schedule` : `/${game.slug}/matches/${match._id}`;
 
   let status = { text: formatDateTime(match.startTime), className: "font-bold text-muted" };
-  if (isLive) status = { text: <LiveBadge />, className: "font-bold" };
+  if (isLive) status = { text: <LiveBadge className="text-live-dark!" />, className: "font-bold" };
   if (isFinished) status = { text: "Result →", className: "font-semibold text-ink-soft" };
 
   return (
     <Link
       href={href}
-      className="block rounded-[10px] border border-field-line bg-white px-3.5 py-3 text-ink hover:border-brand"
+      className="block rounded-[10px] border border-match-line bg-match-card px-3.5 py-3 text-ink hover:border-brand"
     >
       <div className="mb-2 flex justify-between gap-2 text-xs text-muted">
         {/* Dark green tournament name, blue winner: only in this strip (owner's choice). */}
@@ -44,11 +45,11 @@ export default function MatchCard({ match, game }) {
         <p className="py-0.5 text-[13px] text-muted">Teams will show when the match starts.</p>
       )}
 
-      <div className="mt-2 flex min-h-5 items-center gap-1.5 text-xs font-semibold text-brand">
+      <div className="mt-2 flex min-h-5 items-center gap-1.5 text-xs font-semibold text-brand-dark">
         {isLive && `${match.teamsAlive} teams alive`}
         {isFinished && match.winner && (
           <>
-            <span className="text-series">{match.winner.team.name}</span>
+            <span className="text-series-dark">{match.winner.team.name}</span>
             <WinnerBadge game={game} className="h-5 w-5" />
           </>
         )}
