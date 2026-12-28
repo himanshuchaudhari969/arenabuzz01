@@ -109,6 +109,12 @@ export async function updateCareer(playerId, career) {
   return Player.findByIdAndUpdate(playerId, { careerHistory }, { returnDocument: "after", runValidators: true }).lean();
 }
 
+// Replaces the typed career numbers (see parseTypedStats).
+export async function updateTypedStats(playerId, typedStats) {
+  await findPlayer(playerId);
+  return Player.findByIdAndUpdate(playerId, { typedStats }, { returnDocument: "after", runValidators: true }).lean();
+}
+
 // Only a player who never played a match can be deleted.
 export async function deletePlayer(playerId) {
   const player = await findPlayer(playerId);

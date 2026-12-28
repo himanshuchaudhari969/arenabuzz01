@@ -12,6 +12,19 @@ const careerSchema = new mongoose.Schema(
   { _id: false },
 );
 
+// Numbers of a tournament whose matches are not on the site, typed in the admin panel.
+const typedTournamentSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true },
+    matches: { type: Number, required: true, min: 1 },
+    kills: { type: Number, required: true, min: 0 },
+    knocks: { type: Number, default: null, min: 0 }, // null = not known
+    deaths: { type: Number, required: true, min: 0 },
+    mvps: { type: Number, default: 0, min: 0 },
+  },
+  { _id: false },
+);
+
 const playerSchema = new mongoose.Schema(
   {
     gameId: requiredRef("Game"),
@@ -34,6 +47,12 @@ const playerSchema = new mongoose.Schema(
     instagram: webUrl,
     youtube: webUrl,
     careerHistory: [careerSchema],
+    typedStats: {
+      tournaments: [typedTournamentSchema],
+      // The best single match of these tournaments. bestKills null = not known.
+      bestKills: { type: Number, default: null, min: 0 },
+      bestKnocks: { type: Number, default: null, min: 0 },
+    },
   },
   { timestamps: true },
 );

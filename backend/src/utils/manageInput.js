@@ -155,6 +155,46 @@ export function parseCareer(rows) {
   });
 }
 
+const MAX_TYPED_TOURNAMENTS = 50;
+const MAX_COUNT = 100000;
+
+function count(value, name, { min = 0, required = true } = {}) {
+  if (!required && (value === undefined || value === null || value === "")) return null;
+  if (!Number.isInteger(value) || value < min || value > MAX_COUNT) {
+    throw badRequest(`${name} must be a whole number of at least ${min}`);
+  }
+  return value;
+}
+
+// Career numbers from the admin panel, for tournaments whose matches are not on the site:
+// { tournaments: [{ name, matches, kills, knocks?, deaths, mvps? }], bestKills?, bestKnocks? }.
+export function parseTypedStats(body) {
+  const rows = body?.tournaments;
+  if (!Array.isArray(rows) || rows.length > MAX_TYPED_TOURNAMENTS) {
+    throw badRequest(`tournaments must be a list of at most ${MAX_TYPED_TOURNAMENTS} rows`);
+  }
+  const tournaments = rows.map((row) => {
+    const parsed = {
+      name: requiredText(row?.name, "Tournament name", 80),
+      matches: count(row.matches, "Matches", { min: 1 }),
+      kills: count(row.kills, "Finishes"),
+      knocks: count(row.knocks, "Knocks", { required: false }),
+      deaths: count(row.deaths, "Deaths"),
+      mvps: count(row.mvps, "MVP", { required: false }) ?? 0,
+    };
+    if (parsed.mvps > parsed.matches) throw badRequest("MVP cannot be more than matches");
+    return parsed;
+  });
+  const names = tournaments.map((row) => row.name.toLowerCase());
+  if (new Set(names).size !== names.length) throw badRequest("A tournament is in the list twice");
+
+  const bestKills = count(body.bestKills, "Career best finishes", { required: false });
+  const bestKnocks = count(body.bestKnocks, "Career best knocks", { required: false });
+  if (bestKills === null && bestKnocks !== null) throw badRequest("Career best needs its finishes");
+  if (tournaments.length === 0 && bestKills !== null) throw badRequest("Career best needs a tournament");
+  return { tournaments, bestKills, bestKnocks };
+}
+
 // Players typed in the "new team" form: [{ ign, role }], up to 5, at most 4 starters.
 export function parseSquad(rows) {
   if (rows === undefined || rows === null) return [];
