@@ -25,6 +25,7 @@
   --color-live-soft: #fde8e7; /* knocked badge background */
   --color-live-pale: #fdecea; /* admin warning chip */
   --color-live-dark: #b42318; /* knocked badge text */
+  --color-night: #101512; /* black behind the winner on the match result page */
   --color-night-card: #26302b; /* dark cards on dark headers */
   --color-night-hover: #2e3933; /* dark card on hover */
   --color-night-chip: #3a4640; /* avatar on dark */
@@ -58,6 +59,18 @@ body {
     radial-gradient(ellipse 34% 58% at 50% 78%, rgb(255 255 255 / 0.95), transparent),
     repeating-conic-gradient(from -4deg at 50% 100%, rgb(255 255 255 / 0.75) 0 6deg, transparent 6deg 15deg);
   mask-image: radial-gradient(ellipse 50% 100% at 50% 100%, #000 35%, transparent);
+}
+
+/* Golden rays and a glow behind the winner's logo on the match result page. */
+@utility gold-rays {
+  background:
+    radial-gradient(ellipse 230px 200px at 50% 130px, rgb(245 196 81 / 0.34), transparent),
+    repeating-conic-gradient(from -4deg at 50% 130px, rgb(245 196 81 / 0.15) 0 7deg, transparent 7deg 15deg);
+  mask-image: radial-gradient(ellipse 70% 480px at 50% 140px, #000 25%, transparent);
+}
+
+@utility gold-glow {
+  box-shadow: 0 0 34px rgb(245 196 81 / 0.5);
 }
 
 /* A photo with no visible edges: all four sides melt into the card behind it. */

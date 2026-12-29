@@ -62,8 +62,9 @@ Secrets go in `.env` files, never committed. Add `.env.example` files with place
 - Sidebar: kill feed, match MVP so far.
 
 ### Match result page (finished match)
-- Winner card with the winning **team's logo** (owner's choice), not the medal. Above the winner's name: "WWCD by" (BGMI) or "Booyah by" (Free Fire), owner's choice. Do not show "WWCD" anywhere else.
-- In place of zone/teams-alive stats: **Match MVP with photo**, kills, damage, knocks.
+- Header (`ResultHeader.js`, owner's choice): golden rays on black. In the middle the winning **team's logo** (not the medal), "WWCD by" (BGMI) or "Booyah by" (Free Fire), the team name, round photos of its players, and total / finishes / position points in three boxes. Do not show "WWCD" anywhere else.
+  - The photos are the players of that match; a match without player data shows the team's current squad.
+- Under it, when set: **Match MVP with photo**, kills, damage, knocks.
 - That match's final points table: `#`, Team, Placement, Finish, Position, Total. Winner row gets our own gold **medal with "1"** (both games); its label is "Chicken dinner" (BGMI) or "Booyah!" (Free Fire).
 - Tabs: Match points | Overall table | Squads.
 

@@ -7,12 +7,12 @@ import LiveClock from "@/components/match/LiveClock";
 import LiveUpdates from "@/components/match/LiveUpdates";
 import MatchPointsTable from "@/components/match/MatchPointsTable";
 import MatchTabs, { matchTabFrom } from "@/components/match/MatchTabs";
+import ResultHeader from "@/components/match/ResultHeader";
 import DayTabs from "@/components/tournament/DayTabs";
 import OverallTableCard from "@/components/tournament/OverallTableCard";
 import SquadsGrid from "@/components/tournament/SquadsGrid";
 import Avatar from "@/components/ui/Avatar";
 import { PageSkeleton } from "@/components/ui/Skeleton";
-import TeamLogo from "@/components/ui/TeamLogo";
 import { apiGet } from "@/lib/api";
 import { gameOrNotFound, getOrNotFound } from "@/lib/data";
 import { formatDateTime, ordinal, stageLabel } from "@/lib/format";
@@ -145,69 +145,11 @@ function LiveMatch({ match, feed, game, tab, dayId }) {
 }
 
 function MatchResult({ match, game, tab, dayId }) {
-  const winner = match.table.find((row) => row.placement === 1);
-  const mvp = match.mvp;
   const positionRule = match.pointsTable.map((points, index) => `${ordinal(index + 1)} ${points}`).join(" · ");
 
   return (
     <>
-      <section className="bg-ink text-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-stretch gap-6 px-4 py-6 sm:px-6">
-          <div className="flex-[1_1_420px]">
-            <span className="inline-block rounded-full bg-night-card px-2.5 py-1 text-xs font-extrabold tracking-wider text-night-mint">
-              RESULT
-            </span>
-            <p className="mt-2.5 text-[13px] font-semibold text-night-muted">{titleLine(game, match)}</p>
-            <h1 className="mt-1 mb-4 text-3xl font-extrabold">
-              Match {match.number} · {match.map}
-            </h1>
-            {winner && (
-              <div className="flex items-center gap-4 rounded-card bg-brand px-5 py-4">
-                <TeamLogo team={winner.team} size={64} onDark />
-                <div>
-                  <p className="text-xs font-bold tracking-wider text-night-mint-light uppercase">{game.winner.by}</p>
-                  <p className="text-2xl font-extrabold">
-                    <Link href={`/${game.slug}/teams/${winner.team._id}`} className="text-white hover:underline">
-                      {winner.team.name}
-                    </Link>
-                  </p>
-                  <p className="text-sm text-night-mint-light">
-                    {winner.totalPts} pts · {winner.finishPts} finishes · {winner.positionPts} position pts
-                  </p>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {mvp && (
-            <Link
-              href={`/${game.slug}/players/${mvp.player._id}`}
-              className="flex flex-[1_1_380px] items-center gap-5 rounded-card bg-night-card px-5 py-4 text-white hover:bg-night-hover"
-            >
-              <Avatar name={mvp.player.ign} photo={mvp.player.photo} size={128} dark rounded="rounded-xl" />
-              <div>
-                <p className="text-xs font-extrabold tracking-wider text-gold">MATCH MVP</p>
-                <p className="my-0.5 text-[26px] font-extrabold">{mvp.player.ign}</p>
-                <p className="mb-2.5 text-sm text-night-muted">
-                  {mvp.team?.name} · {mvp.player.role}
-                </p>
-                <dl className="flex flex-wrap gap-5">
-                  {[
-                    ["Kills", mvp.kills],
-                    ["Damage", mvp.damage],
-                    ["Knocks", mvp.knocks],
-                  ].map(([label, value]) => (
-                    <div key={label} className="flex flex-col-reverse">
-                      <dt className="text-xs text-night-muted">{label}</dt>
-                      <dd className="text-xl font-extrabold">{value ?? "—"}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            </Link>
-          )}
-        </div>
-      </section>
+      <ResultHeader match={match} game={game} />
       <MatchTabs game={game} match={match} active={tab} />
       {tab !== "points" ? (
         <TournamentTab match={match} game={game} tab={tab} dayId={dayId} />
