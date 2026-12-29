@@ -43,7 +43,7 @@ Secrets go in `.env` files, never committed. Add `.env.example` files with place
    - Points Table and Teams are **not** in the menu. The overall table opens from a match's "Overall table" tab. Teams open from the "Squads" tab.
 
 ### Home (Live Scores)
-- Match strip cards for the selected game: LIVE / upcoming / result. All three are grey (`bg-match-card`, owner's choice).
+- Match strip cards for the selected game: LIVE / upcoming / result. LIVE and upcoming cards are white, result cards are grey (`bg-match-card`, owner's choice).
   - LIVE card → Live match page. Result card → Match result page. Upcoming card → Schedule.
 - "Next tournament" banner at the top (until that tournament has matches). With a picture in `frontend/src/lib/spotlight.js` it is big: details left, star players of different teams right, on phones too, on golden light rays. No player names on it (owner's choice). The owner has permission for these photos.
 - Featured live match: top 5 teams of **this match only**.
