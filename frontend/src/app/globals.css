@@ -61,12 +61,12 @@ body {
   mask-image: radial-gradient(ellipse 50% 100% at 50% 100%, #000 35%, transparent);
 }
 
-/* Golden rays and a glow behind the winner's logo on the match result page. */
+/* Golden rays and a glow behind the winner's logo on the match result page. --rays-y: the middle of the logo. */
 @utility gold-rays {
   background:
-    radial-gradient(ellipse 230px 200px at 50% 130px, rgb(245 196 81 / 0.34), transparent),
-    repeating-conic-gradient(from -4deg at 50% 130px, rgb(245 196 81 / 0.15) 0 7deg, transparent 7deg 15deg);
-  mask-image: radial-gradient(ellipse 70% 480px at 50% 140px, #000 25%, transparent);
+    radial-gradient(ellipse 230px 200px at 50% var(--rays-y), rgb(245 196 81 / 0.34), transparent),
+    repeating-conic-gradient(from -4deg at 50% var(--rays-y), rgb(245 196 81 / 0.15) 0 7deg, transparent 7deg 15deg);
+  mask-image: radial-gradient(ellipse 70% 480px at 50% var(--rays-y), #000 25%, transparent);
 }
 
 @utility gold-glow {
