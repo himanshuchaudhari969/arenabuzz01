@@ -55,6 +55,12 @@ export function parsePlayerRankingBase(body) {
   return { rows: parsed, restart };
 }
 
+// Checks { name, playerId, same }: is this player on the site the one in the ranking?
+export function parseRankingAnswer({ name, playerId, same }) {
+  if (typeof same !== "boolean") throw new HttpError(400, "same must be true or false");
+  return { name: parseText(name, "name"), playerId: parseId(playerId, "playerId"), same };
+}
+
 function parseDecimal(value, name) {
   if (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > 200) {
     throw new HttpError(400, `${name} must be a number from 0 to 200`);

@@ -7,6 +7,7 @@ import { useAdminApi } from "@/lib/adminSession";
 import CareerEditor from "./CareerEditor";
 import FormField, { FormError, dangerButton, inputClass, primaryButton, secondaryButton } from "./FormField";
 import PlayerFields, { readPlayerFields } from "./PlayerFields";
+import RankingQuestions from "./RankingQuestions";
 import TypedStatsEditor from "./TypedStatsEditor";
 import useGameTeams from "./useGameTeams";
 
@@ -125,6 +126,8 @@ export default function PlayerEditor() {
 
       <FormError message={error} />
       {notice && <p role="status" className="text-sm font-medium text-brand">{notice}</p>}
+
+      <RankingQuestions key={player.ign} game={player.game.code} playerIds={[player._id]} />
 
       {/* key: a reload after a change refills the inputs with the saved values */}
       <form key={version} onSubmit={onSave} className="flex flex-col gap-5">

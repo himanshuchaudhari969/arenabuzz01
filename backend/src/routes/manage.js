@@ -34,12 +34,17 @@ import {
   setTournamentTeams,
   updateTournament,
 } from "../services/manage/tournamentAdmin.js";
-import { getPlayerRankingBase, savePlayerRankingBase } from "../services/playerRankingService.js";
+import {
+  answerRankingQuestion,
+  getPlayerRankingBase,
+  getRankingQuestions,
+  savePlayerRankingBase,
+} from "../services/playerRankingService.js";
 import { getRankingBase, RANKING_LISTS, saveRankingBase } from "../services/rankingService.js";
 import { HttpError, parseEnum, parseGameCode, parseId } from "../utils/http.js";
 import { parseNewsInput, parseVideoInput } from "../utils/contentInput.js";
 import { parseCareer, parsePlayerInput, parseSquad, parseTeamInput, parseTypedStats } from "../utils/manageInput.js";
-import { parsePlayerRankingBase, parseRankingBase } from "../utils/rankingInput.js";
+import { parsePlayerRankingBase, parseRankingAnswer, parseRankingBase } from "../utils/rankingInput.js";
 import {
   parseMatchEdit,
   parseSchedule,
@@ -204,6 +209,17 @@ export function createManageRouter() {
     const game = parseGameCode(req.body?.game);
     const list = parseEnum(req.body.list, RANKING_LISTS, "list", { required: true });
     res.json(await savePlayerRankingBase(game, list, parsePlayerRankingBase(req.body)));
+  });
+
+  // Players on the site who may be in the player ranking, and the admin's answer: { game, list, name, playerId, same }
+  router.get("/ranking-questions", async (req, res) => {
+    res.json({ questions: await getRankingQuestions(parseGameCode(req.query.game)) });
+  });
+
+  router.post("/ranking-questions", async (req, res) => {
+    const game = parseGameCode(req.body?.game);
+    const list = parseEnum(req.body.list, RANKING_LISTS, "list", { required: true });
+    res.json(await answerRankingQuestion(game, { list, ...parseRankingAnswer(req.body) }));
   });
 
   // News and videos: { game, tournamentId?, ...fields }. Same four routes for both.

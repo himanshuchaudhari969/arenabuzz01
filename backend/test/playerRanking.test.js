@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { buildPlayerRanking, matchContribution } from "../src/services/playerRanking.js";
-import { parsePlayerRankingBase } from "../src/utils/rankingInput.js";
+import { parsePlayerRankingBase, parseRankingAnswer } from "../src/utils/rankingInput.js";
 
 const base = (name, playerId, score, extra = {}) => ({ name, playerId, matches: 38, finishes: 56, kd: 1.6, mvps: 0, score, ...extra });
 
@@ -65,4 +65,11 @@ test("the admin's rows are checked", () => {
   assert.throws(() => parsePlayerRankingBase({ rows: [{ ...row, mvps: 39 }] }), /Shubh: MVP/);
   assert.throws(() => parsePlayerRankingBase({ rows: [{ ...row, kd: "1.6" }] }), /Shubh: K\/D/);
   assert.throws(() => parsePlayerRankingBase({}), /rows must be a list/);
+});
+
+test("the answer to a ranking question is checked", () => {
+  const answer = { name: "Harsh", playerId: "a".repeat(24), same: true };
+  assert.deepEqual(parseRankingAnswer(answer), answer);
+  assert.throws(() => parseRankingAnswer({ ...answer, same: "yes" }), /same must be true or false/);
+  assert.throws(() => parseRankingAnswer({ ...answer, playerId: "x" }), /playerId is not a valid id/);
 });

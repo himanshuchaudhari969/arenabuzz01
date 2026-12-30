@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAdminApi } from "@/lib/adminSession";
+import RankingQuestions from "./RankingQuestions";
 import FormField, { FormError, dangerButton, dateInputValue, inputClass, primaryButton, secondaryButton } from "./FormField";
 
 const emptyAchievement = () => ({ place: "", event: "", date: "" });
@@ -124,6 +125,8 @@ export default function TeamEditor() {
           {team.archived && <span className="ml-2 text-base font-semibold text-muted">· Archived</span>}
         </h1>
       </div>
+
+      <RankingQuestions game={team.game.code} playerIds={team.players.map((p) => p._id)} />
 
       <form onSubmit={onSave} className="flex flex-col gap-5">
         <section className="grid gap-4 rounded-card border border-line bg-white p-5 sm:grid-cols-2">

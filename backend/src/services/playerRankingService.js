@@ -3,7 +3,8 @@ import { HttpError } from "../utils/http.js";
 import { findGameByCode } from "./gameService.js";
 import { buildPlayerRanking } from "./playerRanking.js";
 import { isIndian } from "./ranking.js";
-import { countedTournaments } from "./rankingService.js";
+import { rankingQuestions } from "./rankingNames.js";
+import { countedTournaments, RANKING_LISTS } from "./rankingService.js";
 import { PLAYER_FIELDS } from "./selects.js";
 
 // The player rankings have the same lists as the team rankings: "india" and "global".
@@ -67,7 +68,7 @@ export async function getPlayerRankingBase(gameCode, list) {
   const { startsAt, rows } = await findBase(game, list);
   const players = await Player.find({ _id: { $in: playerIdsOf(rows) } }).select("ign").lean();
   const ignOf = new Map(players.map((p) => [String(p._id), p.ign]));
-  return { startsAt, rows: rows.map(({ playerId, ...row }) => ({ ...row, ign: ignOf.get(String(playerId)) ?? "" })) };
+  return { startsAt, rows: rows.map(({ playerId, notPlayerIds, ...row }) => ({ ...row, ign: ignOf.get(String(playerId)) ?? "" })) };
 }
 
 // Replaces the starting numbers of one list. Matches count from the first save on, or from now with restart.
@@ -80,9 +81,14 @@ export async function savePlayerRankingBase(gameCode, list, { rows, restart }) {
   if (unknown) throw new HttpError(400, `${unknown} is not a ${game.name} player on the site`);
 
   const saved = await findBase(game, list);
+  const refusedOf = new Map(saved.rows.map((row) => [row.name, row.notPlayerIds]));
   const base = {
     startsAt: saved.startsAt && !restart ? saved.startsAt : new Date(),
-    rows: rows.map(({ ign, ...row }) => ({ ...row, playerId: idOf.get(ign) ?? null })),
+    rows: rows.map(({ ign, ...row }) => ({
+      ...row,
+      playerId: idOf.get(ign) ?? null,
+      notPlayerIds: refusedOf.get(row.name),
+    })),
   };
   await RankingBase.updateOne(
     { gameId: game._id },
@@ -90,4 +96,41 @@ export async function savePlayerRankingBase(gameCode, list, { rows, restart }) {
     { upsert: true, runValidators: true },
   );
   return getPlayerRankingBase(gameCode, list);
+}
+
+// "Is this player the one in the ranking?" for every pair of names that fits, in both lists of a game.
+export async function getRankingQuestions(gameCode) {
+  const game = await findGameByCode(gameCode);
+  const [doc, players] = await Promise.all([
+    RankingBase.findOne({ gameId: game._id }).select("players").lean(),
+    Player.find({ gameId: game._id }).select("ign teamId").sort({ ign: 1 }).populate("teamId", "name").lean(),
+  ]);
+  return RANKING_LISTS.flatMap((list) =>
+    rankingQuestions(doc?.players?.[list]?.rows ?? [], players).map(({ player, ...row }) => ({
+      list,
+      ...row,
+      player: { _id: player._id, ign: player.ign, team: player.teamId?.name ?? null },
+    })),
+  );
+}
+
+// The admin's answer. Yes: the player's matches since the ranking started count for that row, earlier ones
+// on the site too. No: the pair is not asked about again.
+export async function answerRankingQuestion(gameCode, { list, name, playerId, same }) {
+  const game = await findGameByCode(gameCode);
+  const { rows } = await findBase(game, list);
+  const players = await Player.find({ gameId: game._id }).select("ign").lean();
+  const question = rankingQuestions(rows, players).find((q) => q.name === name && q.player._id.equals(playerId));
+  if (!question) throw new HttpError(409, "This question was already answered. Load the page again.");
+
+  const known = new Set(players.map((p) => String(p._id)));
+  const index = rows.findIndex((row) => row.name === name && !(row.playerId && known.has(String(row.playerId))));
+  const row = `players.${list}.rows.${index}`;
+  // The name in the filter: nothing is written if the list was saved again in the meantime.
+  const { matchedCount } = await RankingBase.updateOne(
+    { gameId: game._id, [`${row}.name`]: name },
+    same ? { $set: { [`${row}.playerId`]: playerId } } : { $addToSet: { [`${row}.notPlayerIds`]: playerId } },
+  );
+  if (matchedCount === 0) throw new HttpError(409, "The ranking was changed just now. Load the page again.");
+  return { saved: true };
 }

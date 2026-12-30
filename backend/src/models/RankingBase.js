@@ -24,6 +24,8 @@ const playerRowSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
     playerId: optionalRef("Player"),
+    // Players with a similar name that the admin said are someone else, so they are not asked about again.
+    notPlayerIds: { type: [mongoose.Schema.Types.ObjectId], default: undefined },
     matches: { ...count, min: 1, required: true },
     finishes: count,
     kd: { type: Number, min: 0, required: true },
