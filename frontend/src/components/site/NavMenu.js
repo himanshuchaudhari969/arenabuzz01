@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useDismiss } from "@/lib/useDismiss";
 
 const ICONS = {
@@ -12,45 +12,48 @@ const MENU_WIDTH = 184;
 
 // A menu item that opens a small list of pages, e.g. Rankings: Teams / Players.
 // The menu row scrolls sideways on phones and would cut the list off, so the list is placed on the
-// screen itself (fixed), under its button. Closes on a click, Escape, a click outside, or scrolling.
+// screen itself (fixed), and follows its button when something scrolls.
 export default function NavMenu({ section, game, isActive }) {
   const [place, setPlace] = useState(null); // { top, left } while open
   const close = useCallback(() => setPlace(null), []);
-  const box = useDismiss(place !== null, close);
+
+  const button = useRef(null);
+  const isOpen = place !== null;
+  const box = useDismiss(isOpen, close);
+
+  const putUnderButton = useCallback(() => {
+    const at = button.current.getBoundingClientRect();
+    const left = Math.max(8, Math.min(at.left, document.documentElement.clientWidth - MENU_WIDTH - 8));
+    setPlace({ top: at.bottom, left });
+  }, []);
 
   useEffect(() => {
-    if (!place) return;
-    window.addEventListener("scroll", close, { capture: true, passive: true });
-    window.addEventListener("resize", close);
+    if (!isOpen) return;
+    window.addEventListener("scroll", putUnderButton, { capture: true, passive: true });
+    window.addEventListener("resize", putUnderButton);
     return () => {
-      window.removeEventListener("scroll", close, { capture: true });
-      window.removeEventListener("resize", close);
+      window.removeEventListener("scroll", putUnderButton, { capture: true });
+      window.removeEventListener("resize", putUnderButton);
     };
-  }, [place, close]);
-
-  function toggle(event) {
-    if (place) return close();
-    const button = event.currentTarget.getBoundingClientRect();
-    const left = Math.max(8, Math.min(button.left, document.documentElement.clientWidth - MENU_WIDTH - 8));
-    setPlace({ top: button.bottom, left });
-  }
+  }, [isOpen, putUnderButton]);
 
   return (
     <div ref={box} className="shrink-0">
       <button
+        ref={button}
         type="button"
-        onClick={toggle}
-        aria-expanded={place !== null}
+        onClick={isOpen ? close : putUnderButton}
+        aria-expanded={isOpen}
         className={`flex items-center gap-1.5 border-b-[3px] pt-3.5 pb-[11px] text-white ${
-          isActive || place ? "border-white" : "border-transparent hover:border-white/50"
+          isActive || isOpen ? "border-white" : "border-transparent hover:border-white/50"
         }`}
       >
         {section.label}
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className={`stroke-current ${place ? "rotate-180" : ""}`} aria-hidden="true">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className={`stroke-current ${isOpen ? "rotate-180" : ""}`} aria-hidden="true">
           <path d="M5 9l7 7 7-7" />
         </svg>
       </button>
-      {place && (
+      {isOpen && (
         <div
           style={{ ...place, width: MENU_WIDTH }}
           className="fixed z-50 overflow-hidden rounded-b-lg border-t-2 border-brand bg-night py-1 shadow-lg"

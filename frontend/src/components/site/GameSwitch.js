@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { GAMES, sectionsOf } from "@/lib/games";
+import { GAMES, MENU_PATHS } from "@/lib/games";
 
 // Switching game keeps the menu section (e.g. Schedule). Pages of one match,
 // team or player go to the other game's home, because their ids belong to one game.
-// So does a section the other game does not have.
 export function GameSwitch({ current }) {
   const pathname = usePathname();
   const rest = pathname.slice(`/${current}`.length);
@@ -16,7 +15,7 @@ export function GameSwitch({ current }) {
 export function GameSwitchLinks({ current, section }) {
   return GAMES.map((game) => {
     const isCurrent = game.slug === current;
-    const path = sectionsOf(game.slug).find((s) => s.path && s.path === section)?.path ?? "";
+    const path = MENU_PATHS.includes(section) ? section : "";
     return (
       <Link
         key={game.slug}

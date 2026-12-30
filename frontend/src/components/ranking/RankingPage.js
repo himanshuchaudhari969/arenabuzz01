@@ -1,15 +1,10 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import PillTabs from "@/components/ui/PillTabs";
 import { apiGet } from "@/lib/api";
 import { gameOrNotFound } from "@/lib/data";
-import { hasRankings } from "@/lib/games";
+import { rankingLists } from "@/lib/rankings";
 import RankingTable from "./RankingTable";
-
-const LISTS = [
-  { key: "india", path: "/rankings", label: "BGMI Ranking", title: "BGMI team rankings" },
-  { key: "global", path: "/rankings/global", label: "PUBG Global Ranking", title: "PUBG global team rankings" },
-];
+import RankingTabs from "./RankingTabs";
 
 // The team rankings: "india" has Indian teams only, "global" has the whole world.
 export default function RankingPage({ params, list }) {
@@ -25,15 +20,15 @@ export default function RankingPage({ params, list }) {
 }
 
 async function Rankings({ game, list }) {
-  if (!hasRankings(game)) notFound();
+  const current = rankingLists(game).find((l) => l.key === list);
+  if (!current) notFound();
   const { rows, minMatches } = await apiGet(`/rankings?game=${game.code}&list=${list}`);
-  const tabs = LISTS.map(({ key, path, label }) => ({ href: `/${game.slug}${path}`, label, active: key === list }));
 
   return (
     <>
       {/* Not shown (owner's choice: the tabs say it already); kept for Google and screen readers. */}
-      <h1 className="sr-only">{LISTS.find((l) => l.key === list).title}</h1>
-      <PillTabs tabs={tabs} label="Ranking" />
+      <h1 className="sr-only">{current.name} team rankings</h1>
+      <RankingTabs game={game} list={list} path="/rankings" />
       {rows.length === 0 ? (
         <p className="text-muted">Rankings coming soon.</p>
       ) : (

@@ -13,6 +13,8 @@ const number = "pl-2.5 text-right sm:pl-6";
 // opens its points per stage. showFlags: for the world ranking. Fits a phone without scrolling.
 export default function RankingTable({ rows, game, showFlags = false }) {
   const [openId, setOpenId] = useState(null);
+  // No arrows at all: no empty column for them either.
+  const hasStages = rows.some((row) => row.stages.length > 0);
 
   return (
     <section className="overflow-x-auto rounded-card border border-line bg-white px-2.5 py-2 sm:px-6">
@@ -31,9 +33,11 @@ export default function RankingTable({ rows, game, showFlags = false }) {
               <ShortLabel short="Pts" full="Points" />
             </th>
             <th className={`${number} font-semibold`}>Score</th>
-            <th className="w-9">
-              <span className="sr-only">Stages</span>
-            </th>
+            {hasStages && (
+              <th className="w-9">
+                <span className="sr-only">Stages</span>
+              </th>
+            )}
           </tr>
         </thead>
         <tbody>
@@ -59,21 +63,23 @@ export default function RankingTable({ rows, game, showFlags = false }) {
                   <td className={number}>{row.wins}</td>
                   <td className={number}>{row.points}</td>
                   <td className={`${number} text-[15px] font-extrabold sm:text-base`}>{row.score.toFixed(2)}</td>
-                  <td className="text-right">
-                    {row.stages.length > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => setOpenId(open ? null : row.team._id)}
-                        aria-expanded={open}
-                        aria-label={`${row.team.name}: points per stage`}
-                        className="inline-flex h-9 w-8 items-center justify-center text-muted hover:text-ink"
-                      >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" strokeWidth="2.5" className={`stroke-current ${open ? "rotate-180" : ""}`} aria-hidden="true">
-                          <path d="M5 9l7 7 7-7" />
-                        </svg>
-                      </button>
-                    )}
-                  </td>
+                  {hasStages && (
+                    <td className="text-right">
+                      {row.stages.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setOpenId(open ? null : row.team._id)}
+                          aria-expanded={open}
+                          aria-label={`${row.team.name}: points per stage`}
+                          className="inline-flex h-9 w-8 items-center justify-center text-muted hover:text-ink"
+                        >
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" strokeWidth="2.5" className={`stroke-current ${open ? "rotate-180" : ""}`} aria-hidden="true">
+                            <path d="M5 9l7 7 7-7" />
+                          </svg>
+                        </button>
+                      )}
+                    </td>
+                  )}
                 </tr>
                 {open && (
                   <tr className="bg-row-detail">

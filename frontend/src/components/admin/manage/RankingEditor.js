@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { useAdminApi } from "@/lib/adminSession";
 import { FormError, inputClass, primaryButton } from "./FormField";
 
-const GAME = "BGMI"; // the only game with a ranking page so far (lib/games.js)
 const COLUMNS = [
   { field: "matches", label: "Matches", min: 1, step: 1 },
   { field: "points", label: "Points", min: 0, step: 1 },
@@ -15,11 +14,12 @@ const COLUMNS = [
 const isFilled = (row) => COLUMNS.some(({ field }) => (row?.[field] ?? "") !== "");
 
 const LISTS = [
-  { key: "india", label: "BGMI ranking", note: "Indian teams only." },
-  { key: "global", label: "PUBG Global ranking", note: "Teams of the whole world, Indian teams too. Only tournaments with \"Count in PUBG Global Ranking\" on are added." },
+  { game: "BGMI", key: "india", label: "BGMI ranking", note: "Indian teams only." },
+  { game: "BGMI", key: "global", label: "PUBG Global ranking", note: "Teams of the whole world, Indian teams too. Only tournaments with \"Count in PUBG Global Ranking\" on are added." },
+  { game: "FREE_FIRE", key: "india", label: "Free Fire ranking", note: "Indian teams only." },
 ];
 
-// The two team rankings, one form each. A new key loads the other list's numbers.
+// The team rankings, one form each. A new key loads the other list's numbers.
 export default function RankingEditor() {
   const [list, setList] = useState(LISTS[0]);
   return (
@@ -28,7 +28,7 @@ export default function RankingEditor() {
       <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Ranking">
         {LISTS.map((l) => (
           <button
-            key={l.key}
+            key={l.label}
             type="button"
             onClick={() => setList(l)}
             aria-pressed={l === list}
@@ -40,7 +40,7 @@ export default function RankingEditor() {
           </button>
         ))}
       </div>
-      <RankingForm key={list.key} list={list} />
+      <RankingForm key={list.label} list={list} />
     </div>
   );
 }
@@ -60,10 +60,10 @@ function RankingForm({ list }) {
   useEffect(() => {
     if (!token) return;
     let cancelled = false;
-    Promise.all([request(`/teams?game=${GAME}`), request(`/admin/ranking-base?game=${GAME}&list=${list.key}`)]).then(
-      ([list, base]) => {
+    Promise.all([request(`/teams?game=${list.game}`), request(`/admin/ranking-base?game=${list.game}&list=${list.key}`)]).then(
+      ([{ teams: allTeams }, base]) => {
         if (cancelled) return;
-        setTeams(list.teams);
+        setTeams(allTeams);
         setStartsAt(base.startsAt);
         setValues(
           Object.fromEntries(
@@ -79,7 +79,7 @@ function RankingForm({ list }) {
     return () => {
       cancelled = true;
     };
-  }, [token, request, list.key]);
+  }, [token, request, list]);
 
   const change = (teamId, field, value) =>
     setValues((all) => ({ ...all, [teamId]: { ...all[teamId], [field]: value } }));
@@ -98,7 +98,7 @@ function RankingForm({ list }) {
         teamId: team._id,
         ...Object.fromEntries(COLUMNS.map(({ field }) => [field, Number(values[team._id][field])])),
       }));
-      const saved = await request("/admin/ranking-base", { method: "PUT", body: { game: GAME, list: list.key, rows, restart } });
+      const saved = await request("/admin/ranking-base", { method: "PUT", body: { game: list.game, list: list.key, rows, restart } });
       setStartsAt(saved.startsAt);
       setRestart(false);
       setMessage(`Saved: ${saved.rows.length} teams.`);
