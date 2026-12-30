@@ -22,7 +22,7 @@ export async function getPlayerRanking(gameCode, list) {
 
   const played = await playedSince(game._id, startsAt, list);
   const playerIds = [...playerIdsOf(rows), ...played.map((row) => row.playerId)];
-  const players = await Player.find({ _id: { $in: playerIds } }).select(PLAYER_FIELDS).lean();
+  const players = await Player.find({ _id: { $in: playerIds } }).select(`${PLAYER_FIELDS} nationality`).lean();
 
   // The Indian list adds only players of Indian teams, unless they are in its starting numbers.
   const typed = new Set(playerIdsOf(rows).map(String));

@@ -50,7 +50,7 @@ export function buildPlayerRanking({ baseRows, players, played }) {
     const id = String(row.playerId);
     playedBy.set(id, [...(playedBy.get(id) ?? []), row]);
   }
-  const profile = (player) => player && { _id: player._id, photo: player.photo ?? "" };
+  const profile = (player) => player && { _id: player._id, photo: player.photo ?? "", nationality: player.nationality ?? "" };
 
   const typed = baseRows.map(({ name, playerId, matches, finishes, kd, mvps, score }) => {
     const player = (playerId && playerById.get(String(playerId))) || null;

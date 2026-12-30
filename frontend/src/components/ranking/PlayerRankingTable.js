@@ -1,12 +1,14 @@
 import Link from "next/link";
 import Avatar from "@/components/ui/Avatar";
 import ShortLabel from "@/components/ui/ShortLabel";
+import TeamFlag from "@/components/ui/TeamFlag";
 
 const number = "pl-1.5 text-right sm:pl-6";
 
 // Player ranking of one game (from GET /rankings/players). No teams here: players change them often
 // (owner's choice). Only players with a profile on the site are links. Fits a phone without scrolling.
-export default function PlayerRankingTable({ rows, game }) {
+// showFlags: the flag of the player's own country before the photo, not the team's (world ranking only).
+export default function PlayerRankingTable({ rows, game, showFlags }) {
   return (
     <section className="overflow-x-auto rounded-card border border-line bg-white px-2.5 py-2 sm:px-6">
       <table className="w-full border-collapse text-[13px] sm:text-sm">
@@ -30,7 +32,7 @@ export default function PlayerRankingTable({ rows, game }) {
             <tr key={row.rank} className="border-t border-line-soft">
               <td className="py-2.5 text-sm font-medium sm:text-[15px]">{row.rank}</td>
               <td>
-                <PlayerName row={row} game={game} />
+                <PlayerName row={row} game={game} showFlag={showFlags} />
               </td>
               <td className={number}>{row.matches}</td>
               <td className={number}>{row.finishes}</td>
@@ -45,10 +47,11 @@ export default function PlayerRankingTable({ rows, game }) {
   );
 }
 
-function PlayerName({ row, game }) {
-  const className = "flex items-center gap-2 font-semibold sm:gap-3";
+function PlayerName({ row, game, showFlag }) {
+  const className = "flex items-center gap-1.5 font-semibold sm:gap-3";
   const content = (
     <>
+      {showFlag && <TeamFlag team={{ country: row.player?.nationality }} />}
       <Avatar name={row.name} photo={row.player?.photo} size={32} />
       {row.name}
     </>

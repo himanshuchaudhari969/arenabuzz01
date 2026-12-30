@@ -26,3 +26,11 @@ test("no flag for an empty or unknown country", () => {
   assert.equal(flagPath("Atlantis"), null);
   assert.equal(flagPath("constructor"), null);
 });
+
+test("a player's nationality has a flag that exists", () => {
+  for (const nationality of ["Brazilian", "Turkish", "Indonesian", "Pakistani", "Uzbek", "Vietnamese", "French", "Chinese", "South Korean", "Iraqi", "American", "Thai", "Indian", "Algerian", "Saudi", "Syrian", "Nepalese", "Mongolian", "Ukrainian", "Serbian", "Filipino"]) {
+    const path = flagPath(nationality);
+    assert.ok(path && existsSync(new URL(`../public${path}`, import.meta.url)), nationality);
+  }
+  assert.equal(flagPath("Brazilian"), flagPath("Brazil"));
+});
