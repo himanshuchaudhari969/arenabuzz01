@@ -13,13 +13,21 @@ const baseRowSchema = new mongoose.Schema(
   { _id: false },
 );
 
-// The starting numbers of a game's team ranking, one document per game.
-// Matches that start on or after startsAt are added to them automatically.
+// The world ranking's own starting numbers (an Indian team can be in both rankings).
+const globalSchema = new mongoose.Schema(
+  { startsAt: { type: Date, required: true }, rows: { type: [baseRowSchema], default: [] } },
+  { _id: false },
+);
+
+// The starting numbers of a game's team rankings, one document per game: the Indian ranking in
+// startsAt and rows, the world ranking in global. Either can be missing until the admin saves it.
+// Matches that start on or after startsAt are added automatically.
 const rankingBaseSchema = new mongoose.Schema(
   {
     gameId: { ...requiredRef("Game"), unique: true },
-    startsAt: { type: Date, required: true },
+    startsAt: { type: Date, default: null },
     rows: { type: [baseRowSchema], default: [] },
+    global: { type: globalSchema, default: null },
   },
   { timestamps: true },
 );

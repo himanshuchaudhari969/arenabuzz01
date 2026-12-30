@@ -34,8 +34,8 @@ import {
   setTournamentTeams,
   updateTournament,
 } from "../services/manage/tournamentAdmin.js";
-import { getRankingBase, saveRankingBase } from "../services/rankingService.js";
-import { HttpError, parseGameCode, parseId } from "../utils/http.js";
+import { getRankingBase, RANKING_LISTS, saveRankingBase } from "../services/rankingService.js";
+import { HttpError, parseEnum, parseGameCode, parseId } from "../utils/http.js";
 import { parseNewsInput, parseVideoInput } from "../utils/contentInput.js";
 import { parseCareer, parsePlayerInput, parseSquad, parseTeamInput, parseTypedStats } from "../utils/manageInput.js";
 import { parseRankingBase } from "../utils/rankingInput.js";
@@ -180,14 +180,16 @@ export function createManageRouter() {
     res.json(await deleteScheduledMatch(parseId(req.params.id)));
   });
 
-  // Starting numbers of the team ranking: { game, rows: [{ teamId, matches, wins, points, score }], restart? }
+  // Starting numbers of a team ranking: { game, list: "india" | "global", rows: [{ teamId, matches, wins, points, score }], restart? }
   router.get("/ranking-base", async (req, res) => {
-    res.json(await getRankingBase(parseGameCode(req.query.game)));
+    const list = parseEnum(req.query.list, RANKING_LISTS, "list", { required: true });
+    res.json(await getRankingBase(parseGameCode(req.query.game), list));
   });
 
   router.put("/ranking-base", async (req, res) => {
     const game = parseGameCode(req.body?.game);
-    res.json(await saveRankingBase(game, parseRankingBase(req.body)));
+    const list = parseEnum(req.body.list, RANKING_LISTS, "list", { required: true });
+    res.json(await saveRankingBase(game, list, parseRankingBase(req.body)));
   });
 
   // News and videos: { game, tournamentId?, ...fields }. Same four routes for both.

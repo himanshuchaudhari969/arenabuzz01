@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildRanking, stageContribution, stageWeight } from "../src/services/ranking.js";
+import { buildRanking, isIndian, stageContribution, stageWeight } from "../src/services/ranking.js";
 import { sumByStage } from "../src/services/rankingService.js";
 import { parseRankingBase } from "../src/utils/rankingInput.js";
 
@@ -66,6 +66,12 @@ test("a team with too few matches comes last, without a rank", () => {
 test("a stage without any match played does not put a team on the list", () => {
   const played = [{ teamId: "a", stage: "Finals", matches: 0, points: 0, wins: 0 }];
   assert.deepEqual(buildRanking({ teams: [team("a")], baseRows: [], played }), []);
+});
+
+test("only teams from India belong to the Indian ranking", () => {
+  assert.ok(isIndian({ country: " india" }));
+  assert.ok(!isIndian({ country: "Brazil" }));
+  assert.ok(!isIndian({}));
 });
 
 test("match rows add up per team and stage; no result adds no match", () => {

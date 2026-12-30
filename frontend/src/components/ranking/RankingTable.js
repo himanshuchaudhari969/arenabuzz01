@@ -4,13 +4,14 @@ import Link from "next/link";
 import { Fragment, useState } from "react";
 import WinnerBadge from "@/components/match/WinnerBadge";
 import ShortLabel from "@/components/ui/ShortLabel";
+import TeamFlag from "@/components/ui/TeamFlag";
 import TeamLogo from "@/components/ui/TeamLogo";
 
 const number = "pl-2.5 text-right sm:pl-6";
 
 // Team ranking of one game (from GET /rankings). A team with matches on the site has an arrow that
-// opens its points per stage. Fits a phone without scrolling.
-export default function RankingTable({ rows, game }) {
+// opens its points per stage. showFlags: for the world ranking. Fits a phone without scrolling.
+export default function RankingTable({ rows, game, showFlags = false }) {
   const [openId, setOpenId] = useState(null);
 
   return (
@@ -49,6 +50,7 @@ export default function RankingTable({ rows, game }) {
                       href={`/${game.slug}/teams/${row.team._id}`}
                       className="flex items-center gap-2 font-semibold hover:text-brand sm:gap-3"
                     >
+                      {showFlags && <TeamFlag team={row.team} />}
                       <TeamLogo team={row.team} size={32} />
                       {row.team.name}
                     </Link>

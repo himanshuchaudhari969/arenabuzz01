@@ -18,6 +18,9 @@ export function stageWeight(name) {
 
 export const stageContribution = ({ weight, points, wins }) => weight * (points + WIN_BONUS * wins);
 
+// The Indian ranking adds only Indian teams' matches; the world ranking adds everyone's.
+export const isIndian = (team) => (team.country ?? "").trim().toLowerCase() === "india";
+
 const round = (value, digits) => Number(value.toFixed(digits));
 
 /**

@@ -1,18 +1,30 @@
 import { Match, MatchTeamStat, RankingBase, Team, Tournament } from "../models/index.js";
 import { HttpError } from "../utils/http.js";
 import { findGameByCode } from "./gameService.js";
-import { buildRanking, MIN_MATCHES } from "./ranking.js";
+import { buildRanking, isIndian, MIN_MATCHES } from "./ranking.js";
 import { TEAM_FIELDS } from "./selects.js";
 
-// The team ranking of one game. Empty until the admin has saved the starting numbers.
-export async function getRanking(gameCode) {
+// "india": Indian teams only. "global": teams of the whole world, Indian ones too.
+export const RANKING_LISTS = ["india", "global"];
+
+// { startsAt, rows } of one list, or null when the admin has not saved it yet.
+async function findBase(game, list) {
+  const doc = await RankingBase.findOne({ gameId: game._id }).lean();
+  const base = list === "global" ? doc?.global : doc;
+  return base?.startsAt ? { startsAt: base.startsAt, rows: base.rows } : null;
+}
+
+// One team ranking of a game. Empty until the admin has saved its starting numbers.
+export async function getRanking(gameCode, list) {
   const game = await findGameByCode(gameCode);
-  const base = await RankingBase.findOne({ gameId: game._id }).lean();
+  const base = await findBase(game, list);
   if (!base) return { minMatches: MIN_MATCHES, startsAt: null, rows: [] };
 
   const played = await playedSince(game._id, base.startsAt);
   const teamIds = [...base.rows, ...played].map((row) => row.teamId);
-  const teams = await Team.find({ _id: { $in: teamIds } }).select(TEAM_FIELDS).lean();
+  const found = await Team.find({ _id: { $in: teamIds } }).select(TEAM_FIELDS).lean();
+  const typed = new Set(base.rows.map((row) => String(row.teamId)));
+  const teams = list === "global" ? found : found.filter((t) => isIndian(t) || typed.has(String(t._id)));
   return {
     minMatches: MIN_MATCHES,
     startsAt: base.startsAt,
@@ -52,24 +64,24 @@ export function sumByStage(stats, stageOf) {
 }
 
 // The starting numbers, for the admin form.
-export async function getRankingBase(gameCode) {
+export async function getRankingBase(gameCode, list) {
   const game = await findGameByCode(gameCode);
-  const base = await RankingBase.findOne({ gameId: game._id }).lean();
-  return { startsAt: base?.startsAt ?? null, rows: base?.rows ?? [] };
+  return (await findBase(game, list)) ?? { startsAt: null, rows: [] };
 }
 
-// Replaces the starting numbers. The ranking counts the site's matches from the first save on;
+// Replaces the starting numbers of one list. The ranking counts the site's matches from the first save on;
 // restart: count them from now instead (for numbers that already include the matches so far).
-export async function saveRankingBase(gameCode, { rows, restart }) {
+export async function saveRankingBase(gameCode, list, { rows, restart }) {
   const game = await findGameByCode(gameCode);
   const known = await Team.countDocuments({ gameId: game._id, _id: { $in: rows.map((r) => r.teamId) } });
   if (known !== rows.length) throw new HttpError(400, `A team in the list is not a ${game.name} team`);
 
-  const now = new Date();
+  const saved = await findBase(game, list);
+  const base = { rows, startsAt: saved && !restart ? saved.startsAt : new Date() };
   await RankingBase.updateOne(
     { gameId: game._id },
-    restart ? { $set: { rows, startsAt: now } } : { $set: { rows }, $setOnInsert: { startsAt: now } },
+    { $set: list === "global" ? { global: base } : base },
     { upsert: true, runValidators: true },
   );
-  return getRankingBase(gameCode);
+  return getRankingBase(gameCode, list);
 }

@@ -52,7 +52,7 @@ export async function deleteTeam(teamId) {
     Player.countDocuments({ teamId }),
     Tournament.countDocuments({ teamIds: teamId }),
     MatchTeamStat.countDocuments({ teamId }),
-    RankingBase.exists({ "rows.teamId": teamId }),
+    RankingBase.exists({ $or: [{ "rows.teamId": teamId }, { "global.rows.teamId": teamId }] }),
   ]);
   const block = teamDeleteBlock({ name: team.name, playerCount, tournamentCount, statCount, inRanking });
   if (block) throw new HttpError(409, block);

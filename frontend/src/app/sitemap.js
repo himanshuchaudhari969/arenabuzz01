@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { apiGet } from "@/lib/api";
-import { GAMES, sectionsOf } from "@/lib/games";
+import { GAMES, hasRankings, sectionsOf } from "@/lib/games";
 import { SITE_PAGES } from "@/lib/infoPages";
 import { SITE_URL } from "@/lib/seo";
 
@@ -15,6 +15,7 @@ export default async function sitemap() {
     entries.push(page(`/${game.slug}`, 1));
     for (const section of sectionsOf(game.slug).filter((s) => s.path)) entries.push(page(`/${game.slug}${section.path}`, 0.8));
     entries.push(page(`/${game.slug}/tournaments/archive`, 0.5));
+    if (hasRankings(game)) entries.push(page(`/${game.slug}/rankings/global`, 0.8));
     entries.push(...(await gameItems(game, page)));
   }
   entries.push(...SITE_PAGES.map((p) => page(`/info/${p.slug}`, 0.3)));

@@ -14,8 +14,39 @@ const COLUMNS = [
 
 const isFilled = (row) => COLUMNS.some(({ field }) => (row?.[field] ?? "") !== "");
 
-// Starting numbers of the team ranking. The site adds every match finished on it after the first save.
+const LISTS = [
+  { key: "india", label: "BGMI ranking", note: "Indian teams only." },
+  { key: "global", label: "PUBG Global ranking", note: "Teams of the whole world, Indian teams too." },
+];
+
+// The two team rankings, one form each. A new key loads the other list's numbers.
 export default function RankingEditor() {
+  const [list, setList] = useState(LISTS[0]);
+  return (
+    <div className="mx-auto max-w-4xl px-4 py-6">
+      <h1 className="text-2xl font-bold">Rankings</h1>
+      <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Ranking">
+        {LISTS.map((l) => (
+          <button
+            key={l.key}
+            type="button"
+            onClick={() => setList(l)}
+            aria-pressed={l === list}
+            className={`h-11 rounded-lg border px-4 text-sm font-bold ${
+              l === list ? "border-ink bg-ink text-white" : "border-line bg-white"
+            }`}
+          >
+            {l.label}
+          </button>
+        ))}
+      </div>
+      <RankingForm key={list.key} list={list} />
+    </div>
+  );
+}
+
+// Starting numbers of one ranking. The site adds every match finished on it after the first save.
+function RankingForm({ list }) {
   const { token, request } = useAdminApi();
   const [teams, setTeams] = useState(null);
   const [startsAt, setStartsAt] = useState(null);
@@ -29,7 +60,7 @@ export default function RankingEditor() {
   useEffect(() => {
     if (!token) return;
     let cancelled = false;
-    Promise.all([request(`/teams?game=${GAME}`), request(`/admin/ranking-base?game=${GAME}`)]).then(
+    Promise.all([request(`/teams?game=${GAME}`), request(`/admin/ranking-base?game=${GAME}&list=${list.key}`)]).then(
       ([list, base]) => {
         if (cancelled) return;
         setTeams(list.teams);
@@ -48,7 +79,7 @@ export default function RankingEditor() {
     return () => {
       cancelled = true;
     };
-  }, [token, request]);
+  }, [token, request, list.key]);
 
   const change = (teamId, field, value) =>
     setValues((all) => ({ ...all, [teamId]: { ...all[teamId], [field]: value } }));
@@ -67,7 +98,7 @@ export default function RankingEditor() {
         teamId: team._id,
         ...Object.fromEntries(COLUMNS.map(({ field }) => [field, Number(values[team._id][field])])),
       }));
-      const saved = await request("/admin/ranking-base", { method: "PUT", body: { game: GAME, rows, restart } });
+      const saved = await request("/admin/ranking-base", { method: "PUT", body: { game: GAME, list: list.key, rows, restart } });
       setStartsAt(saved.startsAt);
       setRestart(false);
       setMessage(`Saved: ${saved.rows.length} teams.`);
@@ -80,10 +111,9 @@ export default function RankingEditor() {
 
   const query = search.trim().toLowerCase();
   return (
-    <form onSubmit={onSubmit} className="mx-auto max-w-4xl px-4 py-6">
-      <h1 className="text-2xl font-bold">BGMI rankings</h1>
-      <p className="mt-1 text-sm text-muted">
-        Starting numbers of each team. Matches finished on ArenaBuzz are added by themselves
+    <form onSubmit={onSubmit}>
+      <p className="mt-3 text-sm text-muted">
+        {list.note} Starting numbers of each team. Matches finished on ArenaBuzz are added by themselves
         {startsAt ? ` since ${new Date(startsAt).toLocaleString("en-IN")}` : " after the first save"}. Leave a team empty
         to keep it out.
       </p>

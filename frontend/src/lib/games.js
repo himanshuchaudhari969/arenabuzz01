@@ -37,3 +37,5 @@ export const SECTIONS = [
 ];
 
 export const sectionsOf = (slug) => SECTIONS.filter((section) => !section.games || section.games.includes(slug));
+
+export const hasRankings = (game) => sectionsOf(game.slug).some((section) => section.path === "/rankings");
