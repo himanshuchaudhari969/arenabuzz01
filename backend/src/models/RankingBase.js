@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { count, requiredRef } from "./fields.js";
+import { count, optionalRef, requiredRef } from "./fields.js";
 
 // One team's numbers when the ranking started: matches that are not on the site.
 const baseRowSchema = new mongoose.Schema(
@@ -19,8 +19,28 @@ const globalSchema = new mongoose.Schema(
   { _id: false },
 );
 
+// One player's numbers when the ranking started. A player without a profile on the site has playerId null.
+const playerRowSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true },
+    playerId: optionalRef("Player"),
+    matches: { ...count, min: 1, required: true },
+    finishes: count,
+    kd: { type: Number, min: 0, required: true },
+    mvps: count,
+    score: { type: Number, min: 0, required: true },
+  },
+  { _id: false },
+);
+
+const playerListSchema = new mongoose.Schema(
+  { startsAt: { type: Date, required: true }, rows: { type: [playerRowSchema], default: [] } },
+  { _id: false },
+);
+
 // The starting numbers of a game's team rankings, one document per game: the Indian ranking in
-// startsAt and rows, the world ranking in global. Either can be missing until the admin saves it.
+// startsAt and rows, the world ranking in global. The player rankings are in players.
+// Each can be missing until the admin saves it.
 // Matches that start on or after startsAt are added automatically.
 const rankingBaseSchema = new mongoose.Schema(
   {
@@ -28,6 +48,7 @@ const rankingBaseSchema = new mongoose.Schema(
     startsAt: { type: Date, default: null },
     rows: { type: [baseRowSchema], default: [] },
     global: { type: globalSchema, default: null },
+    players: { india: playerListSchema, global: playerListSchema },
   },
   { timestamps: true },
 );

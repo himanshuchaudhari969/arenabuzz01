@@ -51,6 +51,8 @@ const badRequests = [
   ["/api/players", GAME_ERROR],
   ["/api/rankings", GAME_ERROR],
   ["/api/rankings?game=BGMI&list=asia", "list must be one of: india, global"],
+  ["/api/rankings/players", GAME_ERROR],
+  ["/api/rankings/players?game=BGMI&list=asia", "list must be one of: india, global"],
   [`/api/players?game=BGMI&search=${"a".repeat(51)}`, "search must be text of at most 50 characters"],
   ["/api/news", GAME_ERROR],
   ["/api/news?game=BGMI&limit=51", "limit must be a whole number from 1 to 50"],

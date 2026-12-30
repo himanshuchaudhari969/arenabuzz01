@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useAdminApi } from "@/lib/adminSession";
+import PlayerRankingForm from "./PlayerRankingForm";
 import { FormError, inputClass, primaryButton } from "./FormField";
 
 const COLUMNS = [
@@ -19,9 +20,13 @@ const LISTS = [
   { game: "FREE_FIRE", key: "india", label: "Free Fire ranking", note: "Indian teams only." },
 ];
 
-// The team rankings, one form each. A new key loads the other list's numbers.
+const KINDS = ["Teams", "Players"];
+const choice = (on) => `h-11 rounded-lg border px-4 text-sm font-bold ${on ? "border-ink bg-ink text-white" : "border-line bg-white"}`;
+
+// The rankings, one form each, for teams and for players. A new key loads the other list's numbers.
 export default function RankingEditor() {
   const [list, setList] = useState(LISTS[0]);
+  const [kind, setKind] = useState(KINDS[0]);
   return (
     <div className="mx-auto max-w-4xl px-4 py-6">
       <h1 className="text-2xl font-bold">Rankings</h1>
@@ -32,15 +37,20 @@ export default function RankingEditor() {
             type="button"
             onClick={() => setList(l)}
             aria-pressed={l === list}
-            className={`h-11 rounded-lg border px-4 text-sm font-bold ${
-              l === list ? "border-ink bg-ink text-white" : "border-line bg-white"
-            }`}
+            className={choice(l === list)}
           >
             {l.label}
           </button>
         ))}
       </div>
-      <RankingForm key={list.label} list={list} />
+      <div className="mt-2 flex gap-2" role="group" aria-label="Teams or players">
+        {KINDS.map((k) => (
+          <button key={k} type="button" onClick={() => setKind(k)} aria-pressed={k === kind} className={choice(k === kind)}>
+            {k}
+          </button>
+        ))}
+      </div>
+      {kind === "Teams" ? <RankingForm key={list.label} list={list} /> : <PlayerRankingForm key={list.label} list={list} />}
     </div>
   );
 }
