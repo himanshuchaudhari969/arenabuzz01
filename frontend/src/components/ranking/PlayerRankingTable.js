@@ -2,7 +2,7 @@ import Link from "next/link";
 import Avatar from "@/components/ui/Avatar";
 import ShortLabel from "@/components/ui/ShortLabel";
 
-const number = "pl-2.5 text-right sm:pl-6";
+const number = "pl-1.5 text-right sm:pl-6";
 
 // Player ranking of one game (from GET /rankings/players). No teams here: players change them often
 // (owner's choice). Only players with a profile on the site are links. Fits a phone without scrolling.

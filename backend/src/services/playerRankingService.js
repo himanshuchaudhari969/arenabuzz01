@@ -1,7 +1,8 @@
-import { Match, MatchPlayerStat, Player, RankingBase, Tournament } from "../models/index.js";
+import { Match, MatchPlayerStat, Player, RankingBase, Team, Tournament } from "../models/index.js";
 import { HttpError } from "../utils/http.js";
 import { findGameByCode } from "./gameService.js";
 import { buildPlayerRanking } from "./playerRanking.js";
+import { isIndian } from "./ranking.js";
 import { countedTournaments } from "./rankingService.js";
 import { PLAYER_FIELDS } from "./selects.js";
 
@@ -18,30 +19,46 @@ export async function getPlayerRanking(gameCode, list) {
   const { startsAt, rows } = await findBase(game, list);
   if (rows.length === 0) return { startsAt, rows: [] };
 
-  const playerIds = playerIdsOf(rows);
-  const [players, played] = await Promise.all([
-    Player.find({ _id: { $in: playerIds } }).select(PLAYER_FIELDS).lean(),
-    playedSince(game._id, startsAt, list, playerIds),
-  ]);
-  return { startsAt, rows: buildPlayerRanking({ baseRows: rows, players, played }) };
+  const played = await playedSince(game._id, startsAt, list);
+  const playerIds = [...playerIdsOf(rows), ...played.map((row) => row.playerId)];
+  const players = await Player.find({ _id: { $in: playerIds } }).select(PLAYER_FIELDS).lean();
+
+  // The Indian list adds only players of Indian teams, unless they are in its starting numbers.
+  const typed = new Set(playerIdsOf(rows).map(String));
+  const counted = list === "global" ? played : played.filter((row) => row.indian || typed.has(String(row.playerId)));
+  return { startsAt, rows: buildPlayerRanking({ baseRows: rows, players, played: counted }) };
 }
 
-// Finished matches of these players since the ranking started. A match entered with the "Final result"
+// Every player's finished matches since the ranking started. A match entered with the "Final result"
 // form has no player numbers, so it is not in here.
-async function playedSince(gameId, startsAt, list, playerIds) {
-  const tournaments = await Tournament.find(countedTournaments(gameId, list)).select("_id").lean();
+async function playedSince(gameId, startsAt, list) {
+  const tournaments = await Tournament.find(countedTournaments(gameId, list)).select("stages").lean();
+  const stageNames = new Map(tournaments.flatMap((t) => t.stages.map((s) => [String(s._id), s.name])));
   const matches = await Match.find({
     tournamentId: { $in: tournaments.map((t) => t._id) },
     status: "finished",
     startTime: { $gte: startsAt },
   })
-    .select("mvpPlayerId")
+    .select("stageId mvpPlayerId")
     .lean();
-  const mvpOf = new Map(matches.map((m) => [String(m._id), String(m.mvpPlayerId)]));
-  const stats = await MatchPlayerStat.find({ matchId: { $in: matches.map((m) => m._id) }, playerId: { $in: playerIds } })
-    .select("matchId playerId kills alive")
+  const matchById = new Map(matches.map((m) => [String(m._id), m]));
+  const stats = await MatchPlayerStat.find({ matchId: { $in: matches.map((m) => m._id) } })
+    .select("matchId playerId teamId kills alive")
     .lean();
-  return stats.map((stat) => ({ ...stat, mvp: mvpOf.get(String(stat.matchId)) === String(stat.playerId) }));
+  const teams = await Team.find({ _id: { $in: stats.map((stat) => stat.teamId) } }).select("country").lean();
+  const indianTeams = new Set(teams.filter(isIndian).map((team) => String(team._id)));
+
+  return stats.map((stat) => {
+    const match = matchById.get(String(stat.matchId));
+    return {
+      playerId: stat.playerId,
+      kills: stat.kills,
+      alive: stat.alive,
+      stage: stageNames.get(String(match.stageId)) ?? "",
+      mvp: String(match.mvpPlayerId) === String(stat.playerId),
+      indian: indianTeams.has(String(stat.teamId)),
+    };
+  });
 }
 
 // The starting numbers, for the admin form. `ign`: the linked player's name on the site, or "".

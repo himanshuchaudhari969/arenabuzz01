@@ -54,8 +54,8 @@ export default function PlayerRankingForm({ list }) {
     <form onSubmit={onSubmit} className="mt-3 flex flex-col gap-4">
       <p className="text-sm text-muted">
         One player per line, best first. Matches run live on ArenaBuzz are added by themselves
-        {startsAt ? ` since ${new Date(startsAt).toLocaleString("en-IN")}` : " after the first save"} for players with an
-        IGN at the end of their line. The score stays as typed.
+        {startsAt ? ` since ${new Date(startsAt).toLocaleString("en-IN")}` : " after the first save"}. A player with
+        an IGN at the end of their line keeps these numbers; other players join as new after 10 matches.
       </p>
       {text === null && !error && <p className="text-muted">Loading…</p>}
       {text !== null && (

@@ -30,7 +30,14 @@ async function PlayerRanking({ game, list }) {
       {rows.length === 0 ? (
         <p className="text-muted">Player rankings coming soon.</p>
       ) : (
-        <PlayerRankingTable rows={rows} game={game} />
+        <>
+          <PlayerRankingTable rows={rows} game={game} />
+          <section className="mt-5 rounded-card border border-line bg-white px-5 py-4 text-[13px] text-muted sm:px-6">
+            <h2 className="mb-2 text-sm font-bold text-ink">How the ranking works</h2>
+            <p>Score = weighted finishes per match. Being match MVP counts as 10 more finishes.</p>
+            <p className="mt-1">Finals count ×1.6, Semi Finals and other stages ×1, Qualifiers ×0.4.</p>
+          </section>
+        </>
       )}
     </>
   );
