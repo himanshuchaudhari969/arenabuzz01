@@ -46,7 +46,7 @@ export default function RankingTable({ rows, game, showFlags = false }) {
             return (
               <Fragment key={row.team._id}>
                 <tr className={`border-t border-line-soft ${open ? "bg-row-active" : ""}`}>
-                  <td className="py-2.5 text-base font-extrabold sm:text-lg">
+                  <td className="py-2.5 text-sm font-medium sm:text-[15px]">
                     {row.rank ?? <span className="text-xs font-semibold text-muted" title="Too few matches">–</span>}
                   </td>
                   <td>
