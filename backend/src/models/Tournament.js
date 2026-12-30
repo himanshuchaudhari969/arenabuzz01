@@ -38,6 +38,9 @@ const tournamentSchema = new mongoose.Schema(
     championPhoto: webUrl, // photo of the winning team, for the home page banner and the tournament's card
     // wide: melts into the card. poster: a tall picture that fills the card up to its corners.
     championPhotoType: { type: String, enum: ["wide", "poster"], default: "wide" },
+    // Do its matches count in the world team ranking? Only for major international events
+    // (PMGC, PMWC, PMGO, BMIC). The Indian ranking counts every tournament.
+    globalRanking: { type: Boolean, default: false },
     // Position points by placement: index 0 = 1st place. Missing places get 0.
     pointsTable: {
       type: [{ type: Number, min: 0 }],

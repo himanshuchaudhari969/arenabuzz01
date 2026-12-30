@@ -76,6 +76,14 @@ test("stage days are optional and checked", () => {
   rejects(() => withDays("Day 1"), "days must be a list of at most 14 days");
 });
 
+test("global ranking is off unless turned on", () => {
+  const parse = (globalRanking) => parseTournamentInput({ globalRanking }, { partial: true });
+  assert.equal(parseTournamentInput(valid, { partial: false }).globalRanking, false);
+  assert.equal(parse(true).globalRanking, true);
+  assert.deepEqual(parse(undefined), {});
+  rejects(() => parse("on"), "globalRanking must be true or false");
+});
+
 test("the champion photo is an optional link", () => {
   const photo = (championPhoto) => parseTournamentInput({ championPhoto }, { partial: true }).championPhoto;
   assert.equal(photo(" /images/champions/pmgc-2026.webp "), "/images/champions/pmgc-2026.webp");

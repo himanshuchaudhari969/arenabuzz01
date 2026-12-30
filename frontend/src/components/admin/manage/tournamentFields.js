@@ -130,6 +130,21 @@ function DayRows({ stageName, days, onChange }) {
   );
 }
 
+// Whether the tournament's matches count in the PUBG Global Ranking. BGMI only: Free Fire has no ranking.
+export function GlobalRankingField({ defaultChecked = false }) {
+  return (
+    <label className="flex items-start gap-3 text-sm sm:col-span-2">
+      <input name="globalRanking" type="checkbox" defaultChecked={defaultChecked} className="mt-0.5 h-5 w-5 accent-brand" />
+      <span>
+        <span className="block font-semibold">Count in PUBG Global Ranking</span>
+        <span className="block text-xs text-muted">
+          Only for major international events: PMGC, PMWC, PMGO, BMIC. The BGMI ranking counts every tournament.
+        </span>
+      </span>
+    </label>
+  );
+}
+
 export function StatusBadge({ status }) {
   const style = {
     upcoming: "bg-line-soft text-muted",

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useAdminApi } from "@/lib/adminSession";
 import FormField, { FormError, dateInputValue, inputClass, primaryButton } from "./FormField";
-import { StageRows, parsePoints, stageRow, stagesForApi } from "./tournamentFields";
+import { GlobalRankingField, StageRows, parsePoints, stageRow, stagesForApi } from "./tournamentFields";
 
 // Details section: name, dates, prize pool, champion photo, points table (locked after a match starts), stages.
 export default function TournamentDetails({ data, reload }) {
@@ -24,6 +24,7 @@ export default function TournamentDetails({ data, reload }) {
       prizePool: form.get("prizePool"),
       championPhoto: form.get("championPhoto"),
       championPhotoType: form.get("championPhotoType"),
+      globalRanking: form.get("globalRanking") === "on",
       stages: stagesForApi(stages),
     };
     if (!pointsTableLocked) body.pointsTable = parsePoints(form.get("pointsTable"));
@@ -90,6 +91,7 @@ export default function TournamentDetails({ data, reload }) {
             />
           </FormField>
         </div>
+        {tournament.game.code === "BGMI" && <GlobalRankingField defaultChecked={tournament.globalRanking ?? false} />}
       </section>
       <section className="rounded-card border border-line bg-white p-5">
         <h2 className="font-bold">Stages</h2>

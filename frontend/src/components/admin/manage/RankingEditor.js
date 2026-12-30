@@ -16,7 +16,7 @@ const isFilled = (row) => COLUMNS.some(({ field }) => (row?.[field] ?? "") !== "
 
 const LISTS = [
   { key: "india", label: "BGMI ranking", note: "Indian teams only." },
-  { key: "global", label: "PUBG Global ranking", note: "Teams of the whole world, Indian teams too. Only tournaments with a foreign team count." },
+  { key: "global", label: "PUBG Global ranking", note: "Teams of the whole world, Indian teams too. Only tournaments with \"Count in PUBG Global Ranking\" on are added." },
 ];
 
 // The two team rankings, one form each. A new key loads the other list's numbers.

@@ -1,7 +1,7 @@
 import { Match, MatchTeamStat, RankingBase, Team, Tournament } from "../models/index.js";
 import { HttpError } from "../utils/http.js";
 import { findGameByCode } from "./gameService.js";
-import { buildRanking, isIndian, isInternational, MIN_MATCHES } from "./ranking.js";
+import { buildRanking, isIndian, MIN_MATCHES } from "./ranking.js";
 import { TEAM_FIELDS } from "./selects.js";
 
 // "india": Indian teams only. "global": teams of the whole world, Indian ones too.
@@ -32,19 +32,13 @@ export async function getRanking(gameCode, list) {
   };
 }
 
-// Tournaments whose matches count for a list. The world ranking takes only international ones:
-// points from an India-only event (e.g. BGIS) say nothing about a team's place in the world.
-async function countedTournaments(gameId, list) {
-  const tournaments = await Tournament.find({ gameId }).select("stages teamIds").lean();
-  if (list !== "global") return tournaments;
-  const teams = await Team.find({ gameId }).select("country").lean();
-  const foreignIds = new Set(teams.filter((t) => t.country && !isIndian(t)).map((t) => String(t._id)));
-  return tournaments.filter((t) => isInternational(t, foreignIds));
-}
+// Tournaments whose matches count for a list. The world ranking takes only those the admin has
+// turned on: points from an India-only event (e.g. BGIS) say nothing about a team's place in the world.
+export const countedTournaments = (gameId, list) => (list === "global" ? { gameId, globalRanking: true } : { gameId });
 
 // Points of the finished matches on the site since the ranking started, per team and stage name.
 async function playedSince(gameId, startsAt, list) {
-  const tournaments = await countedTournaments(gameId, list);
+  const tournaments = await Tournament.find(countedTournaments(gameId, list)).select("stages").lean();
   const stageNames = new Map(tournaments.flatMap((t) => t.stages.map((s) => [String(s._id), s.name])));
   const matches = await Match.find({
     tournamentId: { $in: tournaments.map((t) => t._id) },
