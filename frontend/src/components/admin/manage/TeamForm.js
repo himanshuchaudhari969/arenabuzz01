@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useAdminApi } from "@/lib/adminSession";
 import { DEFAULT_ROLES, PLAYER_ROLES } from "./roles";
 import AdminGameSwitch from "./AdminGameSwitch";
+import SimilarPlayers, { findSimilar } from "./SimilarPlayers";
 import FormField, { FormError, inputClass, primaryButton, secondaryButton } from "./FormField";
 
 const SQUAD_ROWS = 5;
@@ -17,6 +18,7 @@ export default function TeamForm() {
   const [game, setGame] = useState(params.get("game") === "FREE_FIRE" ? "FREE_FIRE" : "BGMI");
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [similar, setSimilar] = useState(null); // { igns, players }: asked about before saving
 
   async function onSubmit(event) {
     event.preventDefault();
@@ -28,6 +30,13 @@ export default function TeamForm() {
     setBusy(true);
     setError(null);
     try {
+      const igns = players.map((p) => p.ign).join(",");
+      const known = igns && similar?.igns !== igns ? await findSimilar(request, game, [igns]) : [];
+      if (known.length > 0) {
+        setSimilar({ igns, players: known });
+        setBusy(false);
+        return;
+      }
       const team = await request("/admin/teams", {
         method: "POST",
         body: {
@@ -88,10 +97,16 @@ export default function TeamForm() {
         </div>
       </section>
 
+      {similar && (
+        <SimilarPlayers
+          players={similar.players}
+          note="If one of them is in this squad, leave that row empty, save the team, then move the player with Transfer on their page. If they are other players, press the save button again."
+        />
+      )}
       <FormError message={error} />
       <div className="flex gap-3">
         <button type="submit" disabled={busy} className={primaryButton}>
-          {busy ? "Saving…" : "Save team"}
+          {busy ? "Saving…" : similar ? "New players: save" : "Save team"}
         </button>
         <button type="button" onClick={() => router.push("/admin/teams")} className={secondaryButton}>
           Cancel

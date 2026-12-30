@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   createPlayer,
   deletePlayer,
+  findSimilarPlayers,
   transferPlayer,
   updateTypedStats,
   updateCareer,
@@ -41,7 +42,7 @@ import {
   savePlayerRankingBase,
 } from "../services/playerRankingService.js";
 import { getRankingBase, RANKING_LISTS, saveRankingBase } from "../services/rankingService.js";
-import { HttpError, parseEnum, parseGameCode, parseId } from "../utils/http.js";
+import { HttpError, parseEnum, parseGameCode, parseId, parseText } from "../utils/http.js";
 import { parseNewsInput, parseVideoInput } from "../utils/contentInput.js";
 import { parseCareer, parsePlayerInput, parseSquad, parseTeamInput, parseTypedStats } from "../utils/manageInput.js";
 import { parsePlayerRankingBase, parseRankingAnswer, parseRankingBase } from "../utils/rankingInput.js";
@@ -86,6 +87,12 @@ export function createManageRouter() {
 
   router.post("/teams/:id/restore", async (req, res) => {
     res.json(await restoreTeam(parseId(req.params.id)));
+  });
+
+  // Players on the site with a name like one of these: ?game=BGMI&igns=Areeb,Lobster
+  router.get("/similar-players", async (req, res) => {
+    const igns = parseText(req.query.igns, "igns").split(",").map((ign) => ign.trim()).filter(Boolean);
+    res.json({ players: await findSimilarPlayers(parseGameCode(req.query.game), igns) });
   });
 
   // { game, teamId? (none = free agent), ign, role, realName?, photo?, dateOfBirth?, ... }

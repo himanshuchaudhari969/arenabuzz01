@@ -63,7 +63,7 @@ async function PlayerProfile({ game, id }) {
                     <TeamFlag team={team} inline />
                   </span>
                 ) : (
-                  "Free agent"
+                  "No current team"
                 )}
               </p>
               <h1 className="mt-1 text-[26px] leading-tight font-extrabold break-words sm:text-[36px]">{player.ign}</h1>

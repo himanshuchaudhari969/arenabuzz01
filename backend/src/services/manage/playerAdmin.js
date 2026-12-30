@@ -2,6 +2,7 @@ import { Game, KillEvent, Match, MatchPlayerStat, Player, Team } from "../../mod
 import { HttpError, notFound } from "../../utils/http.js";
 import { findGameByCode } from "../gameService.js";
 import { assertIgnsFree } from "./lookups.js";
+import { mayBeSamePlayer } from "../rankingNames.js";
 import {
   checkCareer,
   checkStarterLimit,
@@ -38,6 +39,16 @@ async function assertNotInLiveMatch(player) {
   if (await Match.exists({ _id: { $in: matchIds }, status: "live" })) {
     throw conflict(`${player.ign} is playing a live match. Try again after it finishes.`);
   }
+}
+
+// Players already on the site whose name fits one of these IGNs, with or without a team tag. The admin is
+// asked about them first: a second profile would split one player's matches in two.
+export async function findSimilarPlayers(gameCode, igns) {
+  const game = await findGameByCode(gameCode);
+  const players = await Player.find({ gameId: game._id }).select("ign teamId").sort({ ign: 1 }).populate("teamId", "name").lean();
+  return players
+    .filter((player) => igns.some((ign) => mayBeSamePlayer(ign, player.ign)))
+    .map((player) => ({ _id: player._id, ign: player.ign, team: player.teamId?.name ?? null }));
 }
 
 // teamId null = a free agent.

@@ -9,7 +9,7 @@ export default function Biodata({ player }) {
     ["Hometown", player.hometown],
     ["Role", player.role],
     ["Game", player.game.name],
-    ["Current team", player.team?.name ?? "Free agent"],
+    ["Current team", player.team?.name ?? "No current team"],
     ["Jersey", player.jersey && `#${player.jersey}`],
     ["Years active", player.proDebut && `${formatYear(player.proDebut)} – present`],
     ["Device", player.device],
