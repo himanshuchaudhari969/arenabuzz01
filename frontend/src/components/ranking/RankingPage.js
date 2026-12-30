@@ -31,7 +31,8 @@ async function Rankings({ game, list }) {
 
   return (
     <>
-      <h1 className="mb-4 text-xl font-extrabold sm:text-2xl">{LISTS.find((l) => l.key === list).title}</h1>
+      {/* Not shown (owner's choice: the tabs say it already); kept for Google and screen readers. */}
+      <h1 className="sr-only">{LISTS.find((l) => l.key === list).title}</h1>
       <PillTabs tabs={tabs} label="Ranking" />
       {rows.length === 0 ? (
         <p className="text-muted">Rankings coming soon.</p>
