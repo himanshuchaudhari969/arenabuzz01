@@ -21,6 +21,10 @@ export const stageContribution = ({ weight, points, wins }) => weight * (points 
 // The Indian ranking adds only Indian teams' matches; the world ranking adds everyone's.
 export const isIndian = (team) => (team.country ?? "").trim().toLowerCase() === "india";
 
+// An international tournament has at least one team from outside India. foreignIds: Set of team ids.
+export const isInternational = (tournament, foreignIds) =>
+  tournament.teamIds.some((id) => foreignIds.has(String(id)));
+
 const round = (value, digits) => Number(value.toFixed(digits));
 
 /**

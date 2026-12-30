@@ -42,6 +42,7 @@ async function Rankings({ game, list }) {
             <h2 className="mb-2 text-sm font-bold text-ink">How the ranking works</h2>
             <p>Score = weighted points per match. Each match win adds 5 bonus points.</p>
             <p className="mt-1">Finals count ×1.6, Semi Finals and other stages ×1, Qualifiers ×0.4.</p>
+            {list === "global" && <p className="mt-1">Only international tournaments count here.</p>}
             <p className="mt-1">A team needs {minMatches} matches to get a rank.</p>
           </section>
         </>

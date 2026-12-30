@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildRanking, isIndian, stageContribution, stageWeight } from "../src/services/ranking.js";
+import { buildRanking, isIndian, isInternational, stageContribution, stageWeight } from "../src/services/ranking.js";
 import { sumByStage } from "../src/services/rankingService.js";
 import { parseRankingBase } from "../src/utils/rankingInput.js";
 
@@ -72,6 +72,13 @@ test("only teams from India belong to the Indian ranking", () => {
   assert.ok(isIndian({ country: " india" }));
   assert.ok(!isIndian({ country: "Brazil" }));
   assert.ok(!isIndian({}));
+});
+
+test("a tournament is international with at least one foreign team", () => {
+  const foreign = new Set(["dplus"]);
+  assert.ok(isInternational({ teamIds: ["soul", "dplus"] }, foreign));
+  assert.ok(!isInternational({ teamIds: ["soul", "godlike"] }, foreign));
+  assert.ok(!isInternational({ teamIds: [] }, foreign));
 });
 
 test("match rows add up per team and stage; no result adds no match", () => {
