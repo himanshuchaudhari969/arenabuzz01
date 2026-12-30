@@ -1,0 +1,27 @@
+import mongoose from "mongoose";
+import { count, requiredRef } from "./fields.js";
+
+// One team's numbers when the ranking started: matches that are not on the site.
+const baseRowSchema = new mongoose.Schema(
+  {
+    teamId: requiredRef("Team"),
+    matches: { ...count, min: 1, required: true },
+    wins: count,
+    points: count,
+    score: { type: Number, min: 0, required: true }, // weighted points per match, see services/ranking.js
+  },
+  { _id: false },
+);
+
+// The starting numbers of a game's team ranking, one document per game.
+// Matches that start on or after startsAt are added to them automatically.
+const rankingBaseSchema = new mongoose.Schema(
+  {
+    gameId: { ...requiredRef("Game"), unique: true },
+    startsAt: { type: Date, required: true },
+    rows: { type: [baseRowSchema], default: [] },
+  },
+  { timestamps: true },
+);
+
+export default mongoose.model("RankingBase", rankingBaseSchema);

@@ -49,6 +49,7 @@ const badRequests = [
   ["/api/tournaments/64b000000000000000000000/standings?stageId=x", "stageId is not a valid id"],
   ["/api/teams", GAME_ERROR],
   ["/api/players", GAME_ERROR],
+  ["/api/rankings", GAME_ERROR],
   [`/api/players?game=BGMI&search=${"a".repeat(51)}`, "search must be text of at most 50 characters"],
   ["/api/news", GAME_ERROR],
   ["/api/news?game=BGMI&limit=51", "limit must be a whole number from 1 to 50"],

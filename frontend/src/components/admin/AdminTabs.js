@@ -9,6 +9,7 @@ const TABS = [
   { label: "Tournaments", href: "/admin/tournaments", match: (path) => path.startsWith("/admin/tournaments") },
   { label: "Teams", href: "/admin/teams", match: (path) => path.startsWith("/admin/teams") },
   { label: "Players", href: "/admin/players", match: (path) => path.startsWith("/admin/players") },
+  { label: "Rankings", href: "/admin/rankings", match: (path) => path.startsWith("/admin/rankings") },
   { label: "News & Videos", href: "/admin/content", match: (path) => path.startsWith("/admin/content") },
   { label: "Security", href: "/admin/security", match: (path) => path.startsWith("/admin/security") },
 ];

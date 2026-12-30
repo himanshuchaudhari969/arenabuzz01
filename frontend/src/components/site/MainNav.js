@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { SECTIONS } from "@/lib/games";
+import { sectionsOf } from "@/lib/games";
 
 // Which menu item a page belongs to. Match pages count as Live Scores.
 function activeSection(pathname, game) {
   const rest = pathname.slice(`/${game}`.length);
-  const section = SECTIONS.find((s) => s.path && (rest === s.path || rest.startsWith(`${s.path}/`)));
+  const section = sectionsOf(game).find((s) => s.path && (rest === s.path || rest.startsWith(`${s.path}/`)));
   if (section) return section.label;
   if (rest === "" || rest.startsWith("/matches/")) return "Live Scores";
   return null;
@@ -18,7 +18,7 @@ export function MainNav({ game }) {
 }
 
 export function MainNavLinks({ game, active }) {
-  return SECTIONS.map((section) => {
+  return sectionsOf(game).map((section) => {
     const isActive = section.label === active;
     return (
       <Link

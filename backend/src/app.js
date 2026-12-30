@@ -9,6 +9,7 @@ import gamesRouter from "./routes/games.js";
 import healthRouter from "./routes/health.js";
 import matchesRouter from "./routes/matches.js";
 import playersRouter from "./routes/players.js";
+import rankingsRouter from "./routes/rankings.js";
 import teamsRouter from "./routes/teams.js";
 import tournamentsRouter from "./routes/tournaments.js";
 import { twoStepStore as databaseTwoStepStore } from "./services/twoStepStore.js";
@@ -38,6 +39,7 @@ export function createApp({
   app.use("/api/tournaments", readPublic, tournamentsRouter);
   app.use("/api/teams", readPublic, teamsRouter);
   app.use("/api/players", readPublic, playersRouter);
+  app.use("/api/rankings", readPublic, rankingsRouter);
   app.use("/api/news", readPublic, newsRouter);
   app.use("/api/videos", readPublic, videosRouter);
   app.use("/api/admin", createAdminRouter(admin, cache, twoStepStore));

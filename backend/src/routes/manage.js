@@ -34,9 +34,11 @@ import {
   setTournamentTeams,
   updateTournament,
 } from "../services/manage/tournamentAdmin.js";
+import { getRankingBase, saveRankingBase } from "../services/rankingService.js";
 import { HttpError, parseGameCode, parseId } from "../utils/http.js";
 import { parseNewsInput, parseVideoInput } from "../utils/contentInput.js";
 import { parseCareer, parsePlayerInput, parseSquad, parseTeamInput, parseTypedStats } from "../utils/manageInput.js";
+import { parseRankingBase } from "../utils/rankingInput.js";
 import {
   parseMatchEdit,
   parseSchedule,
@@ -176,6 +178,16 @@ export function createManageRouter() {
 
   router.delete("/matches/:id", async (req, res) => {
     res.json(await deleteScheduledMatch(parseId(req.params.id)));
+  });
+
+  // Starting numbers of the team ranking: { game, rows: [{ teamId, matches, wins, points, score }], restart? }
+  router.get("/ranking-base", async (req, res) => {
+    res.json(await getRankingBase(parseGameCode(req.query.game)));
+  });
+
+  router.put("/ranking-base", async (req, res) => {
+    const game = parseGameCode(req.body?.game);
+    res.json(await saveRankingBase(game, parseRankingBase(req.body)));
   });
 
   // News and videos: { game, tournamentId?, ...fields }. Same four routes for both.

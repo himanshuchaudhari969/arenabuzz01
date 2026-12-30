@@ -26,10 +26,14 @@ export const gameBySlug = (slug) => GAMES.find((game) => game.slug === slug) ?? 
 
 // Menu items. `path` comes after the game, e.g. /bgmi/schedule.
 // Players has no menu item: the search box at the top finds them.
+// `games`: only these games have the page (none = both).
 export const SECTIONS = [
   { label: "Live Scores", path: "" },
   { label: "Schedule", path: "/schedule" },
   { label: "Tournaments", path: "/tournaments" },
+  { label: "Rankings", path: "/rankings", games: ["bgmi"] },
   { label: "News", path: "/news" },
   { label: "Videos", path: "/videos" },
 ];
+
+export const sectionsOf = (slug) => SECTIONS.filter((section) => !section.games || section.games.includes(slug));

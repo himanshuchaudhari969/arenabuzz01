@@ -75,10 +75,11 @@ export function playerDeleteBlock({ ign, statCount, killCount }) {
   return null;
 }
 
-export function teamDeleteBlock({ name, playerCount, tournamentCount, statCount }) {
+export function teamDeleteBlock({ name, playerCount, tournamentCount, statCount, inRanking = false }) {
   if (playerCount > 0) return `${name} still has players. Move or release them first.`;
   if (tournamentCount > 0) return `${name} is in a tournament, so it cannot be deleted.`;
   if (statCount > 0) return `${name} has match history, so it cannot be deleted.`;
+  if (inRanking) return `${name} is in the team ranking, so it cannot be deleted.`;
   return null;
 }
 

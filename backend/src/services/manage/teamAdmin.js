@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { Game, MatchTeamStat, Player, Team, Tournament } from "../../models/index.js";
+import { Game, MatchTeamStat, Player, RankingBase, Team, Tournament } from "../../models/index.js";
 import { HttpError, notFound } from "../../utils/http.js";
 import { findGameByCode } from "../gameService.js";
 import { assertIgnsFree, assertTeamNameFree } from "./lookups.js";
@@ -48,12 +48,13 @@ export async function updateTeam(teamId, changes) {
 // Only a team with no players, no tournament and no match history can go.
 export async function deleteTeam(teamId) {
   const team = await findTeam(teamId);
-  const [playerCount, tournamentCount, statCount] = await Promise.all([
+  const [playerCount, tournamentCount, statCount, inRanking] = await Promise.all([
     Player.countDocuments({ teamId }),
     Tournament.countDocuments({ teamIds: teamId }),
     MatchTeamStat.countDocuments({ teamId }),
+    RankingBase.exists({ "rows.teamId": teamId }),
   ]);
-  const block = teamDeleteBlock({ name: team.name, playerCount, tournamentCount, statCount });
+  const block = teamDeleteBlock({ name: team.name, playerCount, tournamentCount, statCount, inRanking });
   if (block) throw new HttpError(409, block);
   await Team.deleteOne({ _id: teamId });
   return { deleted: true };
