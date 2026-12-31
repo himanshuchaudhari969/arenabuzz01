@@ -20,6 +20,9 @@ const typedTotalsSchema = new mongoose.Schema(
     wins: count,
     top5: count,
     avgPlacement: { type: Number, min: 1, required: true },
+    // Matches that top5 and avgPlacement cover, when a tournament with wrong data was left out of `matches`:
+    // both are known only for all tournaments together. null = the same as `matches`.
+    placedMatches: { type: Number, default: null, min: 1 },
   },
   { _id: false },
 );

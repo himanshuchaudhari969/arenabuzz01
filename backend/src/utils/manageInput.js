@@ -196,7 +196,7 @@ export function parseTypedStats(body) {
 }
 
 // Team numbers from the admin panel, for matches that are not on the site:
-// { totals: { until, matches, points, finishes, wins, top5, avgPlacement } | null,
+// { totals: { until, matches, points, finishes, wins, top5, avgPlacement, placedMatches? } | null,
 //   played: [{ name, stages?, matches, points, finishes, knocks?, wins }] (only together with totals),
 //   tournaments: [{ name, stage?, placement?, teamCount?, prizePool?, prizeWon? }] }.
 export function parseTeamStats(body) {
@@ -252,12 +252,16 @@ function parseTeamTotals(row) {
     wins: count(row.wins, "Wins"),
     top5: count(row.top5, "Top 5"),
     avgPlacement: row.avgPlacement,
+    placedMatches: count(row.placedMatches, "Matches of Top 5", { min: 1, required: false }),
   };
   if (typeof totals.avgPlacement !== "number" || !(totals.avgPlacement >= 1 && totals.avgPlacement <= 100)) {
     throw badRequest("Average placement must be a number from 1 to 100");
   }
   if (totals.wins > totals.top5) throw badRequest("Wins cannot be more than Top 5");
-  if (totals.top5 > totals.matches) throw badRequest("Top 5 cannot be more than matches");
+  if (totals.placedMatches !== null && totals.placedMatches < totals.matches) {
+    throw badRequest("Matches of Top 5 cannot be less than matches");
+  }
+  if (totals.top5 > (totals.placedMatches ?? totals.matches)) throw badRequest("Top 5 cannot be more than matches");
   return totals;
 }
 

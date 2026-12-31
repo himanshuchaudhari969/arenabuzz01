@@ -18,7 +18,8 @@ const notInTotals = (rows, typed) =>
 
 /**
  * rows:  the team's finished matches on the site, [{ placement, finishPts, totalPts, startTime }]
- * typed: totals typed in the admin panel, { until, matches, points, finishes, wins, top5, avgPlacement }, or null
+ * typed: totals typed in the admin panel, { until, matches, points, finishes, wins, top5, avgPlacement, placedMatches? },
+ *        or null. placedMatches: the matches that top5 and avgPlacement cover (see models/Team.js).
  * Returns null when the team has no matches.
  */
 export function summarizeTeam(rows, typed) {
@@ -28,6 +29,8 @@ export function summarizeTeam(rows, typed) {
 
   const matches = base.matches + played.length;
   if (matches === 0) return null;
+  const basePlaced = base.placedMatches ?? base.matches;
+  const placedMatches = basePlaced + played.length;
   const points = base.points + sum(counted, "totalPts");
   const finishes = base.finishes + sum(counted, "finishPts");
   return {
@@ -38,7 +41,8 @@ export function summarizeTeam(rows, typed) {
     finishesPerMatch: finishes / matches,
     wins: base.wins + played.filter((row) => row.placement === 1).length,
     top5: base.top5 + played.filter((row) => row.placement <= 5).length,
-    avgPlacement: (base.avgPlacement * base.matches + sum(played, "placement")) / matches,
+    avgPlacement: (base.avgPlacement * basePlaced + sum(played, "placement")) / placedMatches,
+    placedMatches,
   };
 }
 

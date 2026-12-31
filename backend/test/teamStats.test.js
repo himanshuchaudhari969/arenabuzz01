@@ -25,6 +25,16 @@ test("typed totals: only matches after their day are added", () => {
   assert.equal(stats.avgPlacement, 82 / 11);
 });
 
+test("top 5 and average can cover more matches than the totals", () => {
+  const rows = [match("2026-12-22T10:00:00Z", 2, 4, 10)];
+  const stats = summarizeTeam(rows, { ...totals, matches: 8, placedMatches: 10 });
+  assert.deepEqual([stats.matches, stats.placedMatches, stats.top5, stats.avgPlacement], [9, 11, 5, 82 / 11]);
+  const input = (placedMatches) => parseTeamStats({ totals: { ...totals, placedMatches }, tournaments: [] }).totals;
+  assert.equal(input(12).placedMatches, 12);
+  assert.equal(input(undefined).placedMatches, null);
+  assert.throws(() => input(9), { message: "Matches of Top 5 cannot be less than matches" });
+});
+
 test("typed results add the prize to a tournament on the site, and the others as rows", () => {
   const site = [{ tournament: { _id: "t1", name: "PMGC 2026" }, stage: "Grand Finals", placement: 12, teamCount: 16, prizePool: "$3,000,000", ongoing: false }];
   const old = { name: "PMWC", stage: "Grand Finals", placement: 4, teamCount: 16, prizePool: "", prizeWon: "" };
