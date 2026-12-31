@@ -198,7 +198,7 @@ export function parseTypedStats(body) {
 // Team numbers from the admin panel, for matches that are not on the site:
 // { totals: { until, matches, points, finishes, wins, top5, avgPlacement, placedMatches? } | null,
 //   played: [{ name, stages?, matches, points, finishes, knocks?, wins }] (only together with totals),
-//   tournaments: [{ name, stage?, placement?, teamCount?, prizePool?, prizeWon? }] }.
+//   tournaments: [{ name, playedAs?, stage?, placement?, teamCount?, prizePool?, prizeWon? }] }.
 export function parseTeamStats(body) {
   const totals = body?.totals ? parseTeamTotals(body.totals) : null;
   const played = parseTournamentRows(body?.played ?? [], "played", (row) => {
@@ -219,6 +219,7 @@ export function parseTeamStats(body) {
   const tournaments = parseTournamentRows(body?.tournaments, "tournaments", (row) => {
     const parsed = {
       name: requiredText(row?.name, "Tournament name", 80),
+      playedAs: optionalText(row.playedAs, "Name then", 60),
       stage: optionalText(row.stage, "Stage", 60),
       placement: count(row.placement, "Placement", { min: 1, required: false }),
       teamCount: count(row.teamCount, "Teams", { min: 1, required: false }),

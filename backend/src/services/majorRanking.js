@@ -3,10 +3,11 @@
 // Pure calculation; services/rankingService.js collects the finals.
 
 // The majors of each game. BMIC is not one of them (owner's choice): foreign teams play in it too. A game without majors has the match ranking of services/ranking.js.
+// In the order they are played in a year.
 export const MAJORS = { BGMI: ["BGIS", "BMPS", "BMSD"] };
 
 // The results before this year are not complete on the site, so there is no ranking for them.
-const FIRST_YEAR = 2026;
+const FIRST_YEAR = 2025;
 
 // 1st place first, 16th place last.
 const PLACE_POINTS = [35, 29, 24, 20, 17, 14, 12, 10, 8, 7, 6, 5, 4, 3, 2, 1];
@@ -29,11 +30,23 @@ function compare(a, b) {
   return 0;
 }
 
+const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+// The team as it was called then, with the _id of today's team, so the link opens the page with the latest name
+// (owner's choice). An old name that is an (archived) team on the site also gets that team's logo.
+function teamAs(team, playedAs, teams) {
+  if (!playedAs || sameName(playedAs, team.name)) return team;
+  const old = teams.find(({ name }) => sameName(name, playedAs));
+  const shortName = old?.shortName ?? playedAs.replace(/[^a-z0-9]/gi, "").slice(0, 4).toUpperCase();
+  return { ...team, name: playedAs, shortName, logo: old?.logo ?? "", nameNow: team.name };
+}
+
 /**
  * teams:  team documents; a final of a team that is not in the list is left out
- * finals: [{ teamId, series, year, placement }], at most one per team, series and year
+ * finals: [{ teamId, series, year, placement, playedAs? }], at most one per team, series and year
  * Returns [{ year, rows }], the newest year first. A year appears with its first finished major, so on
- * 1 January the last year's ranking stays. Teams without points are not listed.
+ * 1 January the last year's ranking stays. Teams without points are not listed. A team has the name of its last
+ * final of that year; a result under another name has that name as `playedAs`.
  */
 export function buildMajorRankings({ teams, finals, majors }) {
   const years = [...new Set(finals.map((final) => final.year))].sort((a, b) => b - a);
@@ -42,12 +55,20 @@ export function buildMajorRankings({ teams, finals, majors }) {
       const rows = teams
         .map((team) => {
           const own = finals.filter((final) => final.year === year && String(final.teamId) === String(team._id));
-          const results = majors.map((series) => {
-            const placement = own.find((final) => final.series === series)?.placement ?? null; // null: not in the final
-            return { series, placement, points: placement ? placePoints(placement) : 0 };
+          const inOrder = majors.map((series) => own.find((final) => final.series === series));
+          const shown = teamAs(team, inOrder.findLast(Boolean)?.playedAs, teams);
+          const results = majors.map((series, i) => {
+            const placement = inOrder[i]?.placement ?? null; // null: not in the final
+            const name = inOrder[i]?.playedAs || team.name;
+            return {
+              series,
+              placement,
+              points: placement ? placePoints(placement) : 0,
+              ...(placement && !sameName(name, shown.name) && { playedAs: name }),
+            };
           });
           return {
-            team,
+            team: shown,
             rankScore: results.reduce((total, result) => total + result.points, 0),
             results,
             places: own.map((final) => final.placement).sort((a, b) => a - b),

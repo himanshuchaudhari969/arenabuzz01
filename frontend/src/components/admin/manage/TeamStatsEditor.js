@@ -28,8 +28,9 @@ const RESULTS = [
   { field: "teamCount", label: "Out of (teams)", number: true, min: 1 },
   { field: "prizePool", label: "Prize pool" },
   { field: "prizeWon", label: "Prize won" },
+  { field: "playedAs", label: "Name then", maxLength: 60 },
 ];
-const EMPTY_RESULT = { stage: "Grand Finals", placement: "", teamCount: "16", prizePool: "", prizeWon: "" };
+const EMPTY_RESULT = { stage: "Grand Finals", placement: "", teamCount: "16", prizePool: "", prizeWon: "", playedAs: "" };
 
 const toText = (value) => (value === null || value === undefined ? "" : String(value));
 const toNumber = (text) => (text === "" ? null : Number(text));
@@ -101,6 +102,7 @@ export default function TeamStatsEditor({ saved, busy, onSave }) {
       <p className="mb-3 text-sm text-muted">
         Tournaments on ArenaBuzz are listed by themselves. Add one here only if it is not on the site, or, with exactly
         the same name, to fill in the prize won. A 1st place in a final also shows under Achievements.
+        “Name then” is only for a team that had another name in that tournament.
       </p>
       <TournamentRows rows={results} setRows={setResults} columns={RESULTS} empty={EMPTY_RESULT} />
 

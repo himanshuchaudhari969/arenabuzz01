@@ -80,7 +80,7 @@ test("typed team stats input is checked", () => {
   const row = { name: " PMWC ", stage: "Grand Finals", placement: 4, teamCount: 16, prizePool: "$3,000,000", prizeWon: "" };
   const parsed = parseTeamStats({ totals, tournaments: [row] });
   assert.equal(parsed.totals.until.toISOString(), "2026-12-20T00:00:00.000Z");
-  assert.deepEqual(parsed.tournaments, [{ ...row, name: "PMWC" }]);
+  assert.deepEqual(parsed.tournaments, [{ ...row, name: "PMWC", playedAs: "" }]);
   assert.equal(parseTeamStats({ tournaments: [] }).totals, null);
   const played = { name: "BGMS 2026", stages: "", matches: 100, points: 933, finishes: 476, knocks: null, wins: 5 };
   assert.deepEqual(parseTeamStats({ totals, played: [played], tournaments: [] }).played, [played]);

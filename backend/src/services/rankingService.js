@@ -68,17 +68,22 @@ async function getMajorRanking(game, majors) {
 // Grand final places typed on the teams' admin pages (majors that were not on the site).
 export const typedFinals = (teams, majors) =>
   teams.flatMap((team) =>
-    (team.typedStats?.tournaments ?? []).flatMap(({ name, stage, placement }) => {
+    (team.typedStats?.tournaments ?? []).flatMap(({ name, playedAs, stage, placement }) => {
       const major = parseMajor(name, majors);
-      return major && placement && isFinalStage(stage) ? [{ ...major, teamId: team._id, placement }] : [];
+      return major && placement && isFinalStage(stage) ? [{ ...major, teamId: team._id, placement, ...(playedAs && { playedAs }) }] : [];
     }),
   );
 
-// A major that was played on the site counts from there only, so nothing is counted twice.
+// A major that was played on the site counts from there only, so nothing is counted twice. The typed row still
+// gives the name the team played it under.
 export function mergeFinals(onSite, typed) {
   const keyOf = ({ series, year }) => `${series} ${year}`;
   const played = new Set(onSite.map(keyOf));
-  return [...onSite, ...typed.filter((final) => !played.has(keyOf(final)))];
+  const named = onSite.map((final) => {
+    const same = typed.find((t) => keyOf(t) === keyOf(final) && String(t.teamId) === String(final.teamId));
+    return same?.playedAs ? { ...final, playedAs: same.playedAs } : final;
+  });
+  return [...named, ...typed.filter((final) => !played.has(keyOf(final)))];
 }
 
 // Tournaments whose matches count for a list. The world ranking takes only those the admin has

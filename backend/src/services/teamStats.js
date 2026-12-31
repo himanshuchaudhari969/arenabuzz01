@@ -81,14 +81,15 @@ const addKnocks = (parts) => (parts.includes(null) ? null : parts.reduce((total,
 
 /**
  * site:  results of tournaments on the site, [{ tournament, stage, placement, teamCount, prizePool, ongoing }]
- * typed: rows from the admin panel, [{ name, stage, placement, teamCount, prizePool, prizeWon }]
- * A typed row with the name of a tournament on the site only adds what the site does not know (the prize won).
+ * typed: rows from the admin panel, [{ name, playedAs, stage, placement, teamCount, prizePool, prizeWon }]
+ * A typed row with the name of a tournament on the site only adds what the site does not know (the prize won
+ * and the name the team played under).
  */
 export function mergeResults(site, typed = []) {
   const typedOf = (name) => typed.find((row) => sameName(row.name, name));
   const onSite = site.map((row) => {
     const extra = typedOf(row.tournament.name);
-    return { ...row, prizePool: row.prizePool || extra?.prizePool || "", prizeWon: extra?.prizeWon ?? "" };
+    return { ...row, prizePool: row.prizePool || extra?.prizePool || "", prizeWon: extra?.prizeWon ?? "", playedAs: extra?.playedAs ?? "" };
   });
   const others = typed
     .filter((row) => !site.some(({ tournament }) => sameName(tournament.name, row.name)))

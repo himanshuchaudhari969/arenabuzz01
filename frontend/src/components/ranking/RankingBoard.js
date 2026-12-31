@@ -7,7 +7,7 @@ import PlayerRankingTable from "./PlayerRankingTable";
 import RankingTable from "./RankingTable";
 import RankingTabs from "./RankingTabs";
 
-const TEAMS = { path: "/rankings", label: "Search team", namesOf: (row) => [row.team.name, row.team.shortName] };
+const TEAMS = { path: "/rankings", label: "Search team", namesOf: (row) => [row.team.name, row.team.shortName, row.team.nameNow] };
 const KINDS = {
   teams: { ...TEAMS, Table: RankingTable },
   majors: { ...TEAMS, Table: MajorRankingTable },

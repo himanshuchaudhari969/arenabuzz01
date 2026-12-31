@@ -31,6 +31,7 @@ const typedTotalsSchema = new mongoose.Schema(
 const typedResultSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
+    playedAs: { type: String, default: "", trim: true }, // the team's name back then, "" = the same as now
     stage: { type: String, default: "" },
     placement: { type: Number, default: null, min: 1 }, // null = not known
     teamCount: { type: Number, default: null, min: 1 },

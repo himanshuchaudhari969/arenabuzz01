@@ -16,7 +16,7 @@ test("points of a place in the grand final", () => {
 test("only the majors count, by year", () => {
   assert.deepEqual(parseMajor("BGIS 2026", majors), { series: "BGIS", year: 2026 });
   assert.deepEqual(parseMajor(" bmsd 2027 ", majors), { series: "BMSD", year: 2027 });
-  for (const name of ["BGMS 2026", "CEGC 2026", "BMIC 2026", "PMGC 2026", "BGIS", "BGIS 2025", "iQOO"]) assert.equal(parseMajor(name, majors), null, name);
+  for (const name of ["BGMS 2026", "CEGC 2026", "BMIC 2026", "PMGC 2026", "BGIS", "BGIS 2024", "iQOO"]) assert.equal(parseMajor(name, majors), null, name);
 });
 
 test("1st, 13th and 1st are 74 points", () => {
@@ -56,4 +56,25 @@ test("typed places count only from grand finals, and never twice", () => {
   const typed = typedFinals([team, { _id: "B" }], majors);
   assert.deepEqual(typed, [final("A", "BGIS 2026", 1)]);
   assert.deepEqual(mergeFinals([final("A", "BGIS 2026", 2)], typed), [final("A", "BGIS 2026", 2)]);
+});
+
+test("a team has its name of that year, and the link stays on today's team", () => {
+  const known = [{ _id: "G", name: "Gladiators", shortName: "GDR", logo: "g.png" }, { _id: "R", name: "Gods Reign", shortName: "GR", logo: "r.png" }];
+  const finals = [
+    { ...final("G", "BMPS 2025", 9), playedAs: "Gods Reign" }, { ...final("G", "BMSD 2025", 5), playedAs: "Gods Reign" },
+    { ...final("G", "BGIS 2026", 3), playedAs: "Old Name" }, final("G", "BMSD 2026", 2),
+  ];
+  const [now, before] = buildMajorRankings({ teams: known, finals, majors });
+  assert.deepEqual(before.rows[0].team, { _id: "G", name: "Gods Reign", shortName: "GR", logo: "r.png", nameNow: "Gladiators" });
+  assert.ok(before.rows[0].results.every((result) => !("playedAs" in result)));
+  assert.equal(now.rows[0].team.name, "Gladiators");
+  assert.deepEqual(now.rows[0].results.map((result) => result.playedAs), ["Old Name", undefined, undefined]);
+
+  const [{ rows }] = buildMajorRankings({ teams: known, finals: [{ ...final("G", "BGIS 2025", 1), playedAs: "Two x Names" }], majors });
+  assert.deepEqual([rows[0].team.shortName, rows[0].team.logo], ["TWOX", ""]);
+});
+
+test("a typed row names the team of a major played on the site", () => {
+  const typed = [{ ...final("A", "BGIS 2026", 4), playedAs: "Old A" }];
+  assert.deepEqual(mergeFinals([final("A", "BGIS 2026", 2)], typed), [{ ...final("A", "BGIS 2026", 2), playedAs: "Old A" }]);
 });

@@ -28,6 +28,7 @@ export default function TeamResults({ game, results }) {
                   row.tournament.name // typed in the admin panel, so it has no page
                 )}
               </span>
+              {row.playedAs && <span className="block text-xs font-normal text-muted">as {row.playedAs}</span>}
               {row.ongoing && <span className="block text-xs font-medium text-brand">Ongoing</span>}
             </th>
             <td className="px-2 text-ink-soft">{row.stage || "–"}</td>
