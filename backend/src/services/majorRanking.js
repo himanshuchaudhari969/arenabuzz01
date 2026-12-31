@@ -41,12 +41,12 @@ function compare(a, b) {
 const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 // The team as it was called then, with the _id of today's team, so the link opens the page with the latest name
-// (owner's choice). An old name that is an (archived) team on the site also gets that team's logo.
+// (owner's choice). An old name that is an (archived) team on the site gets that team's logo, any other keeps today's.
 function teamAs(team, playedAs, teams) {
   if (!playedAs || sameName(playedAs, team.name)) return team;
   const old = teams.find(({ name }) => sameName(name, playedAs));
   const shortName = old?.shortName ?? playedAs.replace(/[^a-z0-9]/gi, "").slice(0, 4).toUpperCase();
-  return { ...team, name: playedAs, shortName, logo: old?.logo ?? "", nameNow: team.name };
+  return { ...team, name: playedAs, shortName, logo: old ? old.logo : team.logo, nameNow: team.name };
 }
 
 /**

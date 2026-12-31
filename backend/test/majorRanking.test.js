@@ -71,7 +71,7 @@ test("a team has its name of that year, and the link stays on today's team", () 
   assert.deepEqual(now.rows[0].results.map((result) => result.playedAs), ["Old Name", undefined]);
 
   const [{ rows }] = buildMajorRankings({ teams: known, finals: [{ ...final("G", "BGIS 2025", 1), playedAs: "Two x Names" }], majors });
-  assert.deepEqual([rows[0].team.shortName, rows[0].team.logo], ["TWOX", ""]);
+  assert.deepEqual([rows[0].team.shortName, rows[0].team.logo], ["TWOX", "g.png"]);
 });
 
 test("a typed row names the team of a major played on the site", () => {
