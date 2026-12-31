@@ -1,11 +1,11 @@
-import { Match, MatchTeamStat, Player, Team, Tournament } from "../models/index.js";
+import { Match, MatchPlayerStat, MatchTeamStat, Player, Team, Tournament } from "../models/index.js";
 import { groupBy } from "../utils/groupBy.js";
 import { notFound } from "../utils/http.js";
 import { hideUnknownJoinDates } from "./manage/rosterRules.js";
 import { matchSummary } from "./matchService.js";
 import { getRanking, RANKING_LISTS } from "./rankingService.js";
 import { PLAYER_FIELDS, TEAM_FIELDS } from "./selects.js";
-import { mergeResults, summarizeTeam, teamTitles } from "./teamStats.js";
+import { mergeResults, playedTournaments, summarizeTeam, teamTitles } from "./teamStats.js";
 import { getStandings } from "./tournamentService.js";
 
 const RECENT_MATCHES = 5;
@@ -35,9 +35,10 @@ export async function getTeam(teamId) {
   const team = await Team.findById(teamId).populate("gameId", "code name").lean();
   if (!team) throw notFound("Team");
 
-  const [squad, teamStats, ranks] = await Promise.all([
+  const [squad, teamStats, playerStats, ranks] = await Promise.all([
     Player.find({ teamId }).select(`${PLAYER_FIELDS} careerHistory createdAt`).lean(),
     MatchTeamStat.find({ teamId }).lean(),
+    MatchPlayerStat.find({ teamId }).select("matchId knocks").lean(),
     findRanks(team),
   ]);
   const matches = await Match.find({ _id: { $in: teamStats.map((s) => s.matchId) }, status: "finished" })
@@ -59,7 +60,18 @@ export async function getTeam(teamId) {
       totalPts: stat.totalPts,
     };
   });
-  const played = matches.map((match) => ({ ...statOf.get(String(match._id)), startTime: match.startTime }));
+  const playersOf = groupBy(playerStats, (s) => s.matchId);
+  const played = matches.map((match) => {
+    const { _id, name, stages } = tournaments.find((t) => t._id.equals(match.tournamentId));
+    return {
+      ...statOf.get(String(match._id)),
+      startTime: match.startTime,
+      tournament: { _id, name },
+      stage: stages.find((s) => s._id.equals(match.stageId))?.name ?? "",
+      // A match entered as a final result has no player numbers.
+      knocks: playersOf.get(String(match._id))?.reduce((total, s) => total + (s.knocks ?? 0), 0) ?? null,
+    };
+  });
   const siteResults = await Promise.all(tournaments.map((t) => tournamentResult(t, matches, team._id)));
   const results = mergeResults(siteResults, team.typedStats?.tournaments);
 
@@ -69,6 +81,7 @@ export async function getTeam(teamId) {
     game: gameId,
     ranks,
     stats: summarizeTeam(played, team.typedStats?.totals),
+    played: playedTournaments(played, team.typedStats?.played, team.typedStats?.totals),
     results,
     titles: teamTitles(team.achievements, results),
     players: squad.map((player) => withJoinDate(player, team._id)),

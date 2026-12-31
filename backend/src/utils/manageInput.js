@@ -197,13 +197,26 @@ export function parseTypedStats(body) {
 
 // Team numbers from the admin panel, for matches that are not on the site:
 // { totals: { until, matches, points, finishes, wins, top5, avgPlacement } | null,
+//   played: [{ name, stages?, matches, points, finishes, knocks?, wins }] (only together with totals),
 //   tournaments: [{ name, stage?, placement?, teamCount?, prizePool?, prizeWon? }] }.
 export function parseTeamStats(body) {
-  const rows = body?.tournaments;
-  if (!Array.isArray(rows) || rows.length > MAX_TYPED_TOURNAMENTS) {
-    throw badRequest(`tournaments must be a list of at most ${MAX_TYPED_TOURNAMENTS} rows`);
-  }
-  const tournaments = rows.map((row) => {
+  const totals = body?.totals ? parseTeamTotals(body.totals) : null;
+  const played = parseTournamentRows(body?.played ?? [], "played", (row) => {
+    const parsed = {
+      name: requiredText(row?.name, "Tournament name", 80),
+      stages: optionalText(row.stages, "Stages", 200),
+      matches: count(row.matches, "Matches", { min: 1 }),
+      points: count(row.points, "Points"),
+      finishes: count(row.finishes, "Finishes"),
+      knocks: count(row.knocks, "Knocks", { required: false }),
+      wins: count(row.wins, "Wins"),
+    };
+    if (parsed.wins > parsed.matches) throw badRequest("Wins cannot be more than matches");
+    return parsed;
+  });
+  // Without the day of the totals, matches on the site would be counted twice.
+  if (played.length > 0 && !totals) throw badRequest("Fill in the overall stats too");
+  const tournaments = parseTournamentRows(body?.tournaments, "tournaments", (row) => {
     const parsed = {
       name: requiredText(row?.name, "Tournament name", 80),
       stage: optionalText(row.stage, "Stage", 60),
@@ -217,9 +230,17 @@ export function parseTeamStats(body) {
     }
     return parsed;
   });
-  const names = tournaments.map((row) => row.name.toLowerCase());
+  return { totals, played, tournaments };
+}
+
+function parseTournamentRows(rows, field, parseRow) {
+  if (!Array.isArray(rows) || rows.length > MAX_TYPED_TOURNAMENTS) {
+    throw badRequest(`${field} must be a list of at most ${MAX_TYPED_TOURNAMENTS} rows`);
+  }
+  const parsed = rows.map(parseRow);
+  const names = parsed.map((row) => row.name.toLowerCase());
   if (new Set(names).size !== names.length) throw badRequest("A tournament is in the list twice");
-  return { totals: body.totals ? parseTeamTotals(body.totals) : null, tournaments };
+  return parsed;
 }
 
 function parseTeamTotals(row) {

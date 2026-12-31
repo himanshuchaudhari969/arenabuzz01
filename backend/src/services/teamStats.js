@@ -1,4 +1,5 @@
 // Pure calculation of the numbers on a team's profile.
+import { groupBy } from "../utils/groupBy.js";
 
 const DAY = 86_400_000;
 const INDIA_OFFSET = 5.5 * 3_600_000;
@@ -11,13 +12,17 @@ export const isFinalStage = (name) => /\bfinals?\b/i.test(name) && !/semi|quarte
 // The typed totals include every match up to the end of this day (India time), so only later ones are added.
 export const countsAfter = (until) => new Date(new Date(until).getTime() + DAY - INDIA_OFFSET);
 
+// The matches on the site that the typed totals do not include yet.
+const notInTotals = (rows, typed) =>
+  typed ? rows.filter((row) => new Date(row.startTime) >= countsAfter(typed.until)) : rows;
+
 /**
  * rows:  the team's finished matches on the site, [{ placement, finishPts, totalPts, startTime }]
  * typed: totals typed in the admin panel, { until, matches, points, finishes, wins, top5, avgPlacement }, or null
  * Returns null when the team has no matches.
  */
 export function summarizeTeam(rows, typed) {
-  const counted = typed ? rows.filter((row) => new Date(row.startTime) >= countsAfter(typed.until)) : rows;
+  const counted = notInTotals(rows, typed);
   const played = counted.filter((row) => row.placement !== null); // null: the team did not play this match
   const base = typed ?? { matches: 0, points: 0, finishes: 0, wins: 0, top5: 0, avgPlacement: 0 };
 
@@ -36,6 +41,39 @@ export function summarizeTeam(rows, typed) {
     avgPlacement: (base.avgPlacement * base.matches + sum(played, "placement")) / matches,
   };
 }
+
+/**
+ * The team's numbers per tournament.
+ * rows:  as in summarizeTeam, each also with { tournament: { _id, name }, stage, knocks (null = not known) }
+ * typed: rows from the admin panel, [{ name, stages, matches, points, finishes, knocks, wins }]; like the totals,
+ *        they include every match up to the day of the totals. The same tournament played on after it adds up.
+ */
+export function playedTournaments(rows, typed = [], totals = null) {
+  const played = notInTotals(rows, totals).filter((row) => row.placement !== null);
+  const onSite = [...groupBy(played, (row) => row.tournament._id).values()].map((matches) => ({
+    tournament: matches[0].tournament,
+    stages: [...new Set(matches.map((row) => row.stage))].join(", "),
+    matches: matches.length,
+    points: sum(matches, "totalPts"),
+    finishes: sum(matches, "finishPts"),
+    knocks: addKnocks(matches.map((row) => row.knocks)),
+    wins: matches.filter((row) => row.placement === 1).length,
+  }));
+  const merged = onSite.map((row) => {
+    const before = typed.find(({ name }) => sameName(name, row.tournament.name));
+    if (!before) return row;
+    const stages = [...new Set([...before.stages.split(", "), ...row.stages.split(", ")])].filter(Boolean).join(", ");
+    const added = Object.fromEntries(["matches", "points", "finishes", "wins"].map((f) => [f, before[f] + row[f]]));
+    return { ...row, ...added, stages, knocks: addKnocks([before.knocks, row.knocks]) };
+  });
+  const others = typed
+    .filter(({ name }) => !onSite.some(({ tournament }) => sameName(tournament.name, name)))
+    .map(({ name, ...row }) => ({ tournament: { _id: null, name }, ...row }));
+  return [...merged, ...others];
+}
+
+// Knocks are known only when every part is.
+const addKnocks = (parts) => (parts.includes(null) ? null : parts.reduce((total, knocks) => total + knocks, 0));
 
 /**
  * site:  results of tournaments on the site, [{ tournament, stage, placement, teamCount, prizePool, ongoing }]

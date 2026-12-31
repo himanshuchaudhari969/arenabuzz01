@@ -37,6 +37,20 @@ const typedResultSchema = new mongoose.Schema(
   { _id: false },
 );
 
+// The team's numbers in one tournament up to the day of the totals (see playedTournaments in services/teamStats.js).
+const typedPlayedSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true },
+    stages: { type: String, default: "" }, // e.g. "Grand Finals, Semi Finals"
+    matches: { ...count, min: 1, required: true },
+    points: count,
+    finishes: count,
+    knocks: { type: Number, default: null, min: 0 }, // null = not known
+    wins: count,
+  },
+  { _id: false },
+);
+
 const teamSchema = new mongoose.Schema(
   {
     gameId: requiredRef("Game"),
@@ -48,6 +62,7 @@ const teamSchema = new mongoose.Schema(
     achievements: [achievementSchema],
     typedStats: {
       totals: { type: typedTotalsSchema, default: null },
+      played: [typedPlayedSchema],
       tournaments: [typedResultSchema],
     },
     // An archived team no longer plays: it is hidden from the admin's team pickers,
