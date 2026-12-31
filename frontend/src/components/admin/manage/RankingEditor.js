@@ -15,7 +15,7 @@ const COLUMNS = [
 const isFilled = (row) => COLUMNS.some(({ field }) => (row?.[field] ?? "") !== "");
 
 const LISTS = [
-  { game: "BGMI", key: "india", label: "BGMI ranking", note: "Indian teams only." },
+  { game: "BGMI", key: "india", label: "BGMI ranking", byMajors: true },
   { game: "BGMI", key: "global", label: "PUBG Global ranking", note: "Teams of the whole world, Indian teams too. Only tournaments with \"Count in PUBG Global Ranking\" on are added." },
   { game: "FREE_FIRE", key: "india", label: "Free Fire ranking", note: "Indian teams only." },
 ];
@@ -50,8 +50,20 @@ export default function RankingEditor() {
           </button>
         ))}
       </div>
-      {kind === "Teams" ? <RankingForm key={list.label} list={list} /> : <PlayerRankingForm key={list.label} list={list} />}
+      {kind === "Players" && <PlayerRankingForm key={list.label} list={list} />}
+      {kind === "Teams" && (list.byMajors ? <MajorsNote /> : <RankingForm key={list.label} list={list} />)}
     </div>
+  );
+}
+
+// The BGMI team ranking makes itself, so there is nothing to type here.
+function MajorsNote() {
+  return (
+    <p className="mt-4 rounded-card border border-line bg-white p-5 text-sm">
+      This ranking is made by itself from the Grand Finals places in BGIS, BMPS, BMSD and BMIC of each year. A tournament
+      on ArenaBuzz counts when it is completed; its name must be like &quot;BGIS 2027&quot;. For one that is not on the
+      site, type each team&apos;s place on the team&apos;s page, under &quot;Tournament → Result&quot;.
+    </p>
   );
 }
 

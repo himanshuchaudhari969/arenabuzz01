@@ -83,6 +83,7 @@ All matches of a tournament stage added together: Matches, Wins (medal icon), Fi
   - No player data yet → the Overall strip is hidden and Career says "Player data coming soon". Never show zeros for missing data.
   - The date of a player's first team is only the day it was set on the site, so it counts as unknown (only "Current" is shown) until the real date is typed in the admin panel (Team history on the player's page).
   - Do not copy player data from other score sites; use official or public sources. Biodata and team history come from Liquipedia (CC BY-SA), which is named under the profile. Never open its pages with a script or browser automation (its terms forbid that): use its API with an approved key. Old teams that no longer play are added as **archived** teams, so they show only in team histories.
+- **Rankings → BGMI teams** (owner's rule): points for the final place in the Grand Finals of BGIS, BMPS, BMSD and BMIC (1st 35 … 16th 1, `backend/src/services/majorRanking.js`), added up per calendar year as the **Rank Score**; it is a button that opens the places. No matches, WWCD or points columns. Indian teams only. The year changes with its first finished major, never on 1 January, and older years stay behind year buttons. The PUBG Global and Free Fire team rankings still go by matches (`ranking.js`).
 - **News, Videos:** card grids.
 
 ## Scoring rules

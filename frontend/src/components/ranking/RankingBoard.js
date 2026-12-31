@@ -2,18 +2,21 @@
 
 import { useState } from "react";
 import { searchRows } from "@/lib/rankingSearch";
+import MajorRankingTable from "./MajorRankingTable";
 import PlayerRankingTable from "./PlayerRankingTable";
 import RankingTable from "./RankingTable";
 import RankingTabs from "./RankingTabs";
 
+const TEAMS = { path: "/rankings", label: "Search team", namesOf: (row) => [row.team.name, row.team.shortName] };
 const KINDS = {
-  teams: { path: "/rankings", Table: RankingTable, label: "Search team", namesOf: (row) => [row.team.name, row.team.shortName] },
+  teams: { ...TEAMS, Table: RankingTable },
+  majors: { ...TEAMS, Table: MajorRankingTable },
   players: { path: "/rankings/players", Table: PlayerRankingTable, label: "Search player", namesOf: (row) => [row.name] },
 };
 
 // The tabs, a search box under them (on laptops too, owner's choice), and the ranking table.
-// kind: "teams" or "players". A search only hides rows: everyone keeps their real rank.
-export default function RankingBoard({ kind, rows, game, list }) {
+// kind: "teams", "majors" (teams by grand final places) or "players". children: shown above the search box. A search only hides rows: everyone keeps their real rank.
+export default function RankingBoard({ kind, rows, game, list, children }) {
   const { path, Table, label, namesOf } = KINDS[kind];
   const [search, setSearch] = useState("");
   const shown = searchRows(rows, search, namesOf);
@@ -22,6 +25,7 @@ export default function RankingBoard({ kind, rows, game, list }) {
     <>
       <div className="mb-4 space-y-3">
         <RankingTabs game={game} list={list} path={path} />
+        {children}
         {rows.length > 0 && <SearchBox value={search} onChange={setSearch} label={label} />}
       </div>
       <p role="status" className="sr-only">
@@ -30,7 +34,7 @@ export default function RankingBoard({ kind, rows, game, list }) {
       {shown.length > 0 && <Table rows={shown} game={game} showFlags={list === "global"} />}
       {rows.length > 0 && shown.length === 0 && (
         <p className="rounded-card border border-line bg-white px-5 py-6 text-sm text-muted">
-          No {kind === "teams" ? "team" : "player"} found for “{search.trim()}”.
+          No {kind === "players" ? "player" : "team"} found for “{search.trim()}”.
         </p>
       )}
     </>
