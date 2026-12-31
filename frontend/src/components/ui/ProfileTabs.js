@@ -3,8 +3,8 @@
 import { useState } from "react";
 
 // The buttons under a player's or team's header. Each one shows its part on the same page.
-// On phones four buttons are as wide as their words, so long labels take two lines.
-const COLUMNS = { 3: "grid-cols-3", 4: "grid-cols-[repeat(4,auto)] sm:grid-cols-4" };
+// On phones five buttons are as wide as their words, so long labels take two lines.
+const COLUMNS = { 3: "grid-cols-3 gap-2", 5: "grid-cols-[repeat(5,auto)] gap-1.5 sm:grid-cols-5 sm:gap-2" };
 
 // tabs: [{ key, label, content }]; the first one is open at the start.
 export default function ProfileTabs({ tabs }) {
@@ -12,7 +12,7 @@ export default function ProfileTabs({ tabs }) {
   return (
     <>
       <div className="border-b border-line bg-white">
-        <div className={`mx-auto grid max-w-6xl gap-2 px-4 sm:px-6 ${COLUMNS[tabs.length]}`}>
+        <div className={`mx-auto grid max-w-6xl px-4 sm:px-6 ${COLUMNS[tabs.length]}`}>
           {tabs.map(({ key, label }) => (
             <button
               key={key}

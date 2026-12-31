@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import RecentMatches from "@/components/team/RecentMatches";
 import TeamInfo from "@/components/team/TeamInfo";
 import TeamOverall from "@/components/team/TeamOverall";
 import TeamResults from "@/components/team/TeamResults";
@@ -20,7 +21,7 @@ export async function generateMetadata({ params }) {
   }));
 }
 
-// Team profile (owner's sketch): logo, name, rank and overall numbers on top, then four buttons.
+// Team profile (owner's sketch): logo, name, rank and overall numbers on top, then five buttons.
 export default function TeamPage({ params }) {
   return (
     <Suspense fallback={<PageSkeleton />}>
@@ -36,14 +37,11 @@ async function TeamProfile({ game, id }) {
   if (team.game.code !== game.code) notFound();
 
   const tabs = [
-    { key: "info", label: "Team info", content: <TeamInfo team={team} /> },
+    { key: "info", label: "Info", content: <TeamInfo team={team} /> },
     { key: "roster", label: "Current roster", content: <TeamRoster game={game} players={team.players} /> },
-    {
-      key: "results",
-      label: "Tournament results",
-      content: <TeamResults game={game} results={team.results} recentMatches={team.recentMatches} />,
-    },
+    { key: "results", label: "Tournament results", content: <TeamResults game={game} results={team.results} /> },
     { key: "titles", label: "Achievements", content: <TeamTitles titles={team.titles} /> },
+    { key: "matches", label: "Recent matches", content: <RecentMatches game={game} matches={team.recentMatches} /> },
   ];
 
   return (
