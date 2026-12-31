@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { buildMajorRankings, MAJORS, parseMajor, placePoints } from "../src/services/majorRanking.js";
 import { mergeFinals, typedFinals } from "../src/services/rankingService.js";
 
-const majors = MAJORS.BGMI;
+const majors = MAJORS.BGMI.india;
 const teams = ["A", "B", "C", "D"].map((name) => ({ _id: name, name }));
 const final = (teamId, name, placement) => ({ teamId, placement, ...parseMajor(name, majors) });
 
@@ -25,7 +25,7 @@ test("1st, 13th and 1st are 74 points", () => {
   assert.equal(year, 2026);
   assert.equal(rows.length, 1); // teams without points are not listed
   assert.equal(rows[0].rankScore, 74);
-  assert.deepEqual(rows[0].results[1], { series: "BMPS", placement: 13, points: 4 });
+  assert.deepEqual(rows[0].results[1], { name: "BMPS 2026", placement: 13, points: 4 });
 });
 
 test("same score: the better places decide, equal teams share a rank", () => {
@@ -68,7 +68,7 @@ test("a team has its name of that year, and the link stays on today's team", () 
   assert.deepEqual(before.rows[0].team, { _id: "G", name: "Gods Reign", shortName: "GR", logo: "r.png", nameNow: "Gladiators" });
   assert.ok(before.rows[0].results.every((result) => !("playedAs" in result)));
   assert.equal(now.rows[0].team.name, "Gladiators");
-  assert.deepEqual(now.rows[0].results.map((result) => result.playedAs), ["Old Name", undefined, undefined]);
+  assert.deepEqual(now.rows[0].results.map((result) => result.playedAs), ["Old Name", undefined]);
 
   const [{ rows }] = buildMajorRankings({ teams: known, finals: [{ ...final("G", "BGIS 2025", 1), playedAs: "Two x Names" }], majors });
   assert.deepEqual([rows[0].team.shortName, rows[0].team.logo], ["TWOX", ""]);
@@ -77,4 +77,18 @@ test("a team has its name of that year, and the link stays on today's team", () 
 test("a typed row names the team of a major played on the site", () => {
   const typed = [{ ...final("A", "BGIS 2026", 4), playedAs: "Old A" }];
   assert.deepEqual(mergeFinals([final("A", "BGIS 2026", 2)], typed), [{ ...final("A", "BGIS 2026", 2), playedAs: "Old A" }]);
+});
+
+test("the world ranking counts both PMGO seasons, and shows only the finals of that year", () => {
+  const world = MAJORS.BGMI.global;
+  assert.deepEqual(parseMajor("PMGO 2026 Season 1", world), { series: "PMGO S1", year: 2026 });
+  assert.deepEqual(parseMajor("pmgo 2026 s2", world), { series: "PMGO S2", year: 2026 });
+  assert.equal(parseMajor("BGIS 2026", world), null);
+  assert.equal(parseMajor("PMGC 2026", majors), null);
+
+  const of = (name, placement) => ({ teamId: "A", placement, ...parseMajor(name, world) });
+  const finals = [of("PMGC 2026", 16), of("PMGO 2026 Season 2", 2), of("PMGO 2026 Season 1", 1), of("PMGO 2025", 3)];
+  const [now, before] = buildMajorRankings({ teams, finals, majors: world });
+  assert.deepEqual(now.rows[0].results.map((r) => [r.name, r.points]), [["PMGO 2026 S1", 35], ["PMGO 2026 S2", 29], ["PMGC 2026", 1]]);
+  assert.deepEqual(before.rows[0].results.map((r) => r.name), ["PMGO 2025"]);
 });

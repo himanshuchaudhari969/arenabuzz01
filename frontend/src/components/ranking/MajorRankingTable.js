@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { Fragment, useState } from "react";
+import TeamFlag from "@/components/ui/TeamFlag";
 import TeamLogo from "@/components/ui/TeamLogo";
 
-// The BGMI team ranking of one year: the rank score is a button that opens how it was made (owner's choice).
+// The BGMI or PUBG Global team ranking of one year: the rank score is a button that opens how it was made (owner's choice).
 // A team has its name of that year; the link opens its page, which has the latest name (owner's choice).
-export default function MajorRankingTable({ rows, year, game }) {
+export default function MajorRankingTable({ rows, game, showFlags = false }) {
   const [openId, setOpenId] = useState(null);
   return (
     <section className="rounded-card border border-line bg-white px-2.5 py-2 sm:px-6">
@@ -30,6 +31,7 @@ export default function MajorRankingTable({ rows, year, game }) {
                       href={`/${game.slug}/teams/${row.team._id}`}
                       className="flex items-center gap-2 font-semibold hover:text-brand sm:gap-3"
                     >
+                      {showFlags && <TeamFlag team={row.team} />}
                       <TeamLogo team={row.team} size={32} />
                       {row.team.name}
                     </Link>
@@ -52,7 +54,7 @@ export default function MajorRankingTable({ rows, year, game }) {
                 {open && (
                   <tr className="bg-row-detail">
                     <td colSpan={3} className="px-3 pt-1 pb-3 sm:px-12">
-                      <Results results={row.results} year={year} />
+                      <Results results={row.results} />
                     </td>
                   </tr>
                 )}
@@ -65,7 +67,7 @@ export default function MajorRankingTable({ rows, year, game }) {
   );
 }
 
-function Results({ results, year }) {
+function Results({ results }) {
   return (
     <table className="w-full border-collapse text-[13px]">
       <thead>
@@ -76,10 +78,10 @@ function Results({ results, year }) {
         </tr>
       </thead>
       <tbody>
-        {results.map(({ series, placement, points, playedAs }) => (
-          <tr key={series} className="border-t border-line-soft">
+        {results.map(({ name, placement, points, playedAs }) => (
+          <tr key={name} className="border-t border-line-soft">
             <td className="py-2 font-semibold">
-              {series} {year}
+              {name}
               {playedAs && <span className="block text-xs font-normal text-muted">as {playedAs}</span>}
             </td>
             <td className="text-center">{placement ? `#${placement}` : "–"}</td>

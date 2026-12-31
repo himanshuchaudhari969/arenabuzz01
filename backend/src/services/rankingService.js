@@ -17,11 +17,12 @@ async function findBase(game, list) {
   return base?.startsAt ? { startsAt: base.startsAt, rows: base.rows } : null;
 }
 
-// One team ranking of a game. The Indian ranking of a game with majors is by grand final places, see
-// getMajorRanking; every other one is by matches, and empty until the admin has saved its starting numbers.
+// One team ranking of a game. The BGMI rankings are by grand final places, see getMajorRanking; every other one
+// is by matches, and empty until the admin has saved its starting numbers.
 export async function getRanking(gameCode, list) {
   const game = await findGameByCode(gameCode);
-  if (list === "india" && MAJORS[gameCode]) return getMajorRanking(game, MAJORS[gameCode]);
+  const majors = MAJORS[gameCode]?.[list];
+  if (majors) return getMajorRanking(game, list, majors);
   const base = await findBase(game, list);
   if (!base) return { minMatches: MIN_MATCHES, startsAt: null, rows: [] };
 
@@ -38,7 +39,7 @@ export async function getRanking(gameCode, list) {
 }
 
 // { majors, year, rows, olderYears: [{ year, rows }] }: the newest year with a finished major, then the ones before.
-async function getMajorRanking(game, majors) {
+async function getMajorRanking(game, list, majors) {
   const [teams, tournaments] = await Promise.all([
     Team.find({ gameId: game._id }).select(`${TEAM_FIELDS} typedStats.tournaments`).lean(),
     Tournament.find({ gameId: game._id, status: "completed" }).select("name stages championTeamId").lean(),
@@ -58,7 +59,7 @@ async function getMajorRanking(game, majors) {
   );
   const finals = mergeFinals(onSite.flat(), typedFinals(teams, majors));
   const [latest, ...olderYears] = buildMajorRankings({
-    teams: teams.filter(isIndian).map(({ typedStats, ...team }) => team),
+    teams: (list === "india" ? teams.filter(isIndian) : teams).map(({ typedStats, ...team }) => team),
     finals,
     majors,
   });
@@ -86,8 +87,8 @@ export function mergeFinals(onSite, typed) {
   return [...named, ...typed.filter((final) => !played.has(keyOf(final)))];
 }
 
-// Tournaments whose matches count for a list. The world ranking takes only those the admin has
-// turned on: points from an India-only event (e.g. BGIS) say nothing about a team's place in the world.
+// Tournaments whose matches count for a list of players (or of teams, when they are ranked by matches). The world
+// ranking takes only those the admin has turned on: points from an India-only event (e.g. BGIS) say nothing about a team's place in the world.
 export const countedTournaments = (gameId, list) => (list === "global" ? { gameId, globalRanking: true } : { gameId });
 
 // Points of the finished matches on the site since the ranking started, per team and stage name.

@@ -1,10 +1,13 @@
-// The BGMI team ranking (owner's rule): every team that finishes in the grand final of a major gets
+// The BGMI and PUBG Global team rankings (owner's rule): every team that finishes in the grand final of a major gets
 // points for its place, and the points of one calendar year add up to its rank score.
 // Pure calculation; services/rankingService.js collects the finals.
 
-// The majors of each game. BMIC is not one of them (owner's choice): foreign teams play in it too. A game without majors has the match ranking of services/ranking.js.
-// In the order they are played in a year.
-export const MAJORS = { BGMI: ["BGIS", "BMPS", "BMSD"] };
+// The majors of each game and list, in the order they are played in a year. A list without majors has the match
+// ranking of services/ranking.js. BMIC is in neither list (owner's choice).
+// PMGO had one season in 2025 and has two since 2026; both seasons count (owner's rule).
+export const MAJORS = {
+  BGMI: { india: ["BGIS", "BMPS", "BMSD"], global: ["PMGO", "PMGO S1", "PMWC", "PMGO S2", "PMGC"] },
+};
 
 // The results before this year are not complete on the site, so there is no ranking for them.
 const FIRST_YEAR = 2025;
@@ -13,12 +16,17 @@ const FIRST_YEAR = 2025;
 const PLACE_POINTS = [35, 29, 24, 20, 17, 14, 12, 10, 8, 7, 6, 5, 4, 3, 2, 1];
 export const placePoints = (placement) => PLACE_POINTS[placement - 1] ?? 0;
 
-// "BGIS 2026" → { series: "BGIS", year: 2026 }; null for any other tournament.
+// "BGIS 2026" → { series: "BGIS", year: 2026 }, "PMGO 2026 Season 1" (or S1) → { series: "PMGO S1", year: 2026 };
+// null for any other tournament.
 export function parseMajor(name, majors) {
-  const [, series, year] = name.trim().match(/^([a-z]+)\s+(\d{4})$/i) ?? [];
-  if (!majors.includes(series?.toUpperCase()) || Number(year) < FIRST_YEAR) return null;
-  return { series: series.toUpperCase(), year: Number(year) };
+  const [, event, year, season] = name.trim().match(/^([a-z]+)\s+(\d{4})(?:\s+(?:season\s*|s)(\d))?$/i) ?? [];
+  const series = event && event.toUpperCase() + (season ? ` S${season}` : "");
+  if (!majors.includes(series) || Number(year) < FIRST_YEAR) return null;
+  return { series, year: Number(year) };
 }
+
+// The other way round: "PMGO S1" of 2026 → "PMGO 2026 S1".
+const majorName = (series, year) => series.replace(/^\S+/, (event) => `${event} ${year}`);
 
 // Better score first. Same score: the better best place, then the better second best, and so on.
 function compare(a, b) {
@@ -46,22 +54,24 @@ function teamAs(team, playedAs, teams) {
  * finals: [{ teamId, series, year, placement, playedAs? }], at most one per team, series and year
  * Returns [{ year, rows }], the newest year first. A year appears with its first finished major, so on
  * 1 January the last year's ranking stays. Teams without points are not listed. A team has the name of its last
- * final of that year; a result under another name has that name as `playedAs`.
+ * final of that year; a result under another name has that name as `playedAs`. `results` has the majors that are
+ * finished in that year.
  */
 export function buildMajorRankings({ teams, finals, majors }) {
   const years = [...new Set(finals.map((final) => final.year))].sort((a, b) => b - a);
   return years
     .map((year) => {
+      const finished = majors.filter((series) => finals.some((final) => final.year === year && final.series === series));
       const rows = teams
         .map((team) => {
           const own = finals.filter((final) => final.year === year && String(final.teamId) === String(team._id));
-          const inOrder = majors.map((series) => own.find((final) => final.series === series));
+          const inOrder = finished.map((series) => own.find((final) => final.series === series));
           const shown = teamAs(team, inOrder.findLast(Boolean)?.playedAs, teams);
-          const results = majors.map((series, i) => {
+          const results = finished.map((series, i) => {
             const placement = inOrder[i]?.placement ?? null; // null: not in the final
             const name = inOrder[i]?.playedAs || team.name;
             return {
-              series,
+              name: majorName(series, year),
               placement,
               points: placement ? placePoints(placement) : 0,
               ...(placement && !sameName(name, shown.name) && { playedAs: name }),

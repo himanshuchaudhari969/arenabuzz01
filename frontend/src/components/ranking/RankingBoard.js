@@ -16,8 +16,8 @@ const KINDS = {
 
 // The tabs, a search box under them (on laptops too, owner's choice), and the ranking table.
 // kind: "teams", "majors" (teams by grand final places) or "players". children: a filter at the right end of the
-// search box. year: the year of a "majors" list. A search only hides rows: everyone keeps their real rank.
-export default function RankingBoard({ kind, rows, year, game, list, children }) {
+// search box. A search only hides rows: everyone keeps their real rank.
+export default function RankingBoard({ kind, rows, game, list, children }) {
   const { path, Table, label, namesOf } = KINDS[kind];
   const [search, setSearch] = useState("");
   const shown = searchRows(rows, search, namesOf);
@@ -36,7 +36,7 @@ export default function RankingBoard({ kind, rows, year, game, list, children })
       <p role="status" className="sr-only">
         {search.trim() && `${shown.length} found`}
       </p>
-      {shown.length > 0 && <Table rows={shown} year={year} game={game} showFlags={list === "global"} />}
+      {shown.length > 0 && <Table rows={shown} game={game} showFlags={list === "global"} />}
       {rows.length > 0 && shown.length === 0 && (
         <p className="rounded-card border border-line bg-white px-5 py-6 text-sm text-muted">
           No {kind === "players" ? "player" : "team"} found for “{search.trim()}”.

@@ -3,14 +3,14 @@
 import { useState } from "react";
 import RankingBoard from "./RankingBoard";
 
-// The BGMI ranking with a year filter in the search box (owner's choice). A new year appears with its
+// The BGMI or PUBG Global ranking with a year filter in the search box (owner's choice). A new year appears with its
 // first finished major. years: [{ year, rows }], the newest first.
 export default function MajorRankings({ years, game, list }) {
   const [open, setOpen] = useState(years[0].year);
-  const { year, rows } = years.find((entry) => entry.year === open);
+  const { rows } = years.find((entry) => entry.year === open);
   return (
-    <RankingBoard kind="majors" rows={rows} year={year} game={game} list={list}>
-      <YearFilter years={years.map((entry) => entry.year)} value={year} onChange={setOpen} />
+    <RankingBoard kind="majors" rows={rows} game={game} list={list}>
+      <YearFilter years={years.map((entry) => entry.year)} value={open} onChange={setOpen} />
     </RankingBoard>
   );
 }

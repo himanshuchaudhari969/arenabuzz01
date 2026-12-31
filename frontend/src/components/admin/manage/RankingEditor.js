@@ -15,8 +15,8 @@ const COLUMNS = [
 const isFilled = (row) => COLUMNS.some(({ field }) => (row?.[field] ?? "") !== "");
 
 const LISTS = [
-  { game: "BGMI", key: "india", label: "BGMI ranking", byMajors: true },
-  { game: "BGMI", key: "global", label: "PUBG Global ranking", note: "Teams of the whole world, Indian teams too. Only tournaments with \"Count in PUBG Global Ranking\" on are added." },
+  { game: "BGMI", key: "india", label: "BGMI ranking", majors: "BGIS, BMPS and BMSD", example: "BGIS 2027" },
+  { game: "BGMI", key: "global", label: "PUBG Global ranking", majors: "PMGO (both seasons), PMWC and PMGC", example: 'PMGC 2027" or "PMGO 2027 Season 1' },
   { game: "FREE_FIRE", key: "india", label: "Free Fire ranking", note: "Indian teams only." },
 ];
 
@@ -51,17 +51,17 @@ export default function RankingEditor() {
         ))}
       </div>
       {kind === "Players" && <PlayerRankingForm key={list.label} list={list} />}
-      {kind === "Teams" && (list.byMajors ? <MajorsNote /> : <RankingForm key={list.label} list={list} />)}
+      {kind === "Teams" && (list.majors ? <MajorsNote list={list} /> : <RankingForm key={list.label} list={list} />)}
     </div>
   );
 }
 
-// The BGMI team ranking makes itself, so there is nothing to type here.
-function MajorsNote() {
+// The BGMI team rankings make themselves, so there is nothing to type here.
+function MajorsNote({ list }) {
   return (
     <p className="mt-4 rounded-card border border-line bg-white p-5 text-sm">
-      This ranking is made by itself from the Grand Finals places in BGIS, BMPS and BMSD of each year. A tournament
-      on ArenaBuzz counts when it is completed; its name must be like &quot;BGIS 2027&quot;. For one that is not on the
+      This ranking is made by itself from the Grand Finals places in {list.majors} of each year. A tournament on
+      ArenaBuzz counts when it is completed; its name must be like &quot;{list.example}&quot;. For one that is not on the
       site, type each team&apos;s place on the team&apos;s page, under &quot;Tournament → Result&quot;.
     </p>
   );
