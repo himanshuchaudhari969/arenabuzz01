@@ -52,18 +52,16 @@ async function TeamProfile({ game, id }) {
             <TeamLogo team={team} size={112} className="bg-brand" onDark />
             <div className="min-w-0">
               <h1 className="text-[26px] leading-tight font-extrabold break-words sm:text-[36px]">{team.name}</h1>
-              <p className="mt-1 text-sm font-semibold text-night-muted">
-                {game.name}
-                {team.country && (
-                  <>
-                    {" · "}
-                    {team.country}
-                    <TeamFlag team={team} inline />
-                  </>
-                )}
-                {team.archived && " · Archived"}
+              {(team.country || team.archived) && (
+                <p className="mt-1 text-sm font-semibold text-night-muted">
+                  {team.country}
+                  <TeamFlag team={team} inline />
+                  {team.archived && " · Archived"}
+                </p>
+              )}
+              <p className="mt-1.5 text-lg font-bold">
+                Global Rank <span className="text-gold">{team.ranks.global ? `#${team.ranks.global}` : "–"}</span>
               </p>
-              <TeamRank ranks={team.ranks} />
             </div>
           </div>
           {team.stats && <TeamOverall game={game} stats={team.stats} tournamentCount={team.results.length} />}
@@ -71,16 +69,5 @@ async function TeamProfile({ game, id }) {
       </section>
       <ProfileTabs tabs={tabs} />
     </>
-  );
-}
-
-// The global rank; a team that is only in the Indian ranking shows that one.
-function TeamRank({ ranks }) {
-  const [label, rank] = ranks.global ? ["Global Rank", ranks.global] : ["India Rank", ranks.india];
-  if (!rank) return null;
-  return (
-    <p className="mt-1.5 text-lg font-bold">
-      {label} <span className="text-gold">#{rank}</span>
-    </p>
   );
 }
