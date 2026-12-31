@@ -11,6 +11,7 @@ import TeamFlag from "@/components/ui/TeamFlag";
 import TeamLogo from "@/components/ui/TeamLogo";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { gameOrNotFound, getOrNotFound } from "@/lib/data";
+import { formatRank } from "@/lib/format";
 import { itemMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }) {
@@ -60,7 +61,7 @@ async function TeamProfile({ game, id }) {
                 </p>
               )}
               <p className="text-[15px] font-bold sm:mt-1.5 sm:text-lg">
-                Global Rank <span className="text-gold">{team.ranks.global ? `#${team.ranks.global}` : "–"}</span>
+                Global Rank <span className="text-gold">{formatRank(team.ranks.global)}</span>
               </p>
             </div>
           </div>
