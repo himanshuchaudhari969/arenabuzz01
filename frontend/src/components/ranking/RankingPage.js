@@ -67,7 +67,6 @@ function MajorRules({ majors }) {
           </li>
         ))}
       </ul>
-      <p className="mt-3">Same score: the team with the better best place is higher. This is ArenaBuzz&apos;s own ranking.</p>
     </section>
   );
 }
