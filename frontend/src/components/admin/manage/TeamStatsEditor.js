@@ -11,6 +11,7 @@ const TOTALS = [
   { field: "wins", label: "Wins (1st place)", min: 0 },
   { field: "top5", label: "Top 5", min: 0 },
   { field: "avgPlacement", label: "Average placement", min: 1, step: 0.1 },
+  { field: "placedMatches", label: "Matches of Top 5 (if not the same)", min: 1, optional: true },
 ];
 const PLAYED = [
   { field: "stages", label: "Stages", maxLength: 200 },
@@ -74,13 +75,13 @@ export default function TeamStatsEditor({ saved, busy, onSave }) {
             className={inputClass}
           />
         </FormField>
-        {TOTALS.map(({ field, label, min, step = 1 }) => (
+        {TOTALS.map(({ field, label, min, step = 1, optional }) => (
           <FormField key={field} label={label}>
             <input
               type="number"
               min={min}
               step={step}
-              required={hasTotals}
+              required={hasTotals && !optional}
               value={totals[field]}
               onChange={(e) => changeTotal(field, e.target.value)}
               className={inputClass}
