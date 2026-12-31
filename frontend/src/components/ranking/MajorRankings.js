@@ -3,28 +3,37 @@
 import { useState } from "react";
 import RankingBoard from "./RankingBoard";
 
-// The BGMI ranking with a button per year. A new year appears with its first finished major.
-// years: [{ year, rows }], the newest first.
+// The BGMI ranking with a year filter in the search box (owner's choice). A new year appears with its
+// first finished major. years: [{ year, rows }], the newest first.
 export default function MajorRankings({ years, game, list }) {
   const [open, setOpen] = useState(years[0].year);
-  const { rows } = years.find(({ year }) => year === open);
+  const { year, rows } = years.find((entry) => entry.year === open);
   return (
-    <RankingBoard kind="majors" rows={rows} game={game} list={list}>
-      <div className="flex gap-2" role="group" aria-label="Year">
-        {years.map(({ year }) => (
-          <button
-            key={year}
-            type="button"
-            aria-pressed={year === open}
-            onClick={() => setOpen(year)}
-            className={`h-9 cursor-pointer rounded-full border px-5 text-sm font-bold ${
-              year === open ? "border-brand bg-brand text-white" : "border-field-line bg-white text-ink-soft hover:border-ink"
-            }`}
-          >
-            {year}
-          </button>
-        ))}
-      </div>
+    <RankingBoard kind="majors" rows={rows} year={year} game={game} list={list}>
+      <YearFilter years={years.map((entry) => entry.year)} value={year} onChange={setOpen} />
     </RankingBoard>
+  );
+}
+
+function YearFilter({ years, value, onChange }) {
+  return (
+    <div className="absolute inset-y-1.5 right-0 border-l border-field-line">
+      {/* 16px text on phones: iPhones zoom in on anything smaller. */}
+      <select
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        aria-label="Year"
+        className="h-full w-24 cursor-pointer appearance-none rounded-r-lg bg-transparent pr-8 pl-4 text-base font-bold outline-offset-2 hover:text-brand sm:text-sm"
+      >
+        {years.map((year) => (
+          <option key={year} value={year}>
+            {year}
+          </option>
+        ))}
+      </select>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" strokeWidth="2.5" className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 stroke-muted" aria-hidden="true">
+        <path d="M5 9l7 7 7-7" />
+      </svg>
+    </div>
   );
 }

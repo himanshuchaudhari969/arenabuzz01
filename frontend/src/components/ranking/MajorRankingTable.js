@@ -5,7 +5,7 @@ import { Fragment, useState } from "react";
 import TeamLogo from "@/components/ui/TeamLogo";
 
 // The BGMI team ranking of one year: the rank score is a button that opens how it was made (owner's choice).
-export default function MajorRankingTable({ rows, game }) {
+export default function MajorRankingTable({ rows, year, game }) {
   const [openId, setOpenId] = useState(null);
   return (
     <section className="rounded-card border border-line bg-white px-2.5 py-2 sm:px-6">
@@ -51,7 +51,7 @@ export default function MajorRankingTable({ rows, game }) {
                 {open && (
                   <tr className="bg-row-detail">
                     <td colSpan={3} className="px-3 pt-1 pb-3 sm:px-12">
-                      <Results results={row.results} />
+                      <Results results={row.results} year={year} />
                     </td>
                   </tr>
                 )}
@@ -64,7 +64,7 @@ export default function MajorRankingTable({ rows, game }) {
   );
 }
 
-function Results({ results }) {
+function Results({ results, year }) {
   return (
     <table className="w-full border-collapse text-[13px]">
       <thead>
@@ -77,7 +77,9 @@ function Results({ results }) {
       <tbody>
         {results.map(({ series, placement, points }) => (
           <tr key={series} className="border-t border-line-soft">
-            <td className="py-2 font-semibold">{series}</td>
+            <td className="py-2 font-semibold">
+              {series} {year}
+            </td>
             <td className="text-center">{placement ? `#${placement}` : "–"}</td>
             <td className="text-right font-bold">{points}</td>
           </tr>

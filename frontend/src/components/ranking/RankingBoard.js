@@ -15,8 +15,9 @@ const KINDS = {
 };
 
 // The tabs, a search box under them (on laptops too, owner's choice), and the ranking table.
-// kind: "teams", "majors" (teams by grand final places) or "players". children: shown above the search box. A search only hides rows: everyone keeps their real rank.
-export default function RankingBoard({ kind, rows, game, list, children }) {
+// kind: "teams", "majors" (teams by grand final places) or "players". children: a filter at the right end of the
+// search box. year: the year of a "majors" list. A search only hides rows: everyone keeps their real rank.
+export default function RankingBoard({ kind, rows, year, game, list, children }) {
   const { path, Table, label, namesOf } = KINDS[kind];
   const [search, setSearch] = useState("");
   const shown = searchRows(rows, search, namesOf);
@@ -25,13 +26,17 @@ export default function RankingBoard({ kind, rows, game, list, children }) {
     <>
       <div className="mb-4 space-y-3">
         <RankingTabs game={game} list={list} path={path} />
-        {children}
-        {rows.length > 0 && <SearchBox value={search} onChange={setSearch} label={label} />}
+        {rows.length > 0 && (
+          <div className="relative">
+            <SearchBox value={search} onChange={setSearch} label={label} hasFilter={Boolean(children)} />
+            {children}
+          </div>
+        )}
       </div>
       <p role="status" className="sr-only">
         {search.trim() && `${shown.length} found`}
       </p>
-      {shown.length > 0 && <Table rows={shown} game={game} showFlags={list === "global"} />}
+      {shown.length > 0 && <Table rows={shown} year={year} game={game} showFlags={list === "global"} />}
       {rows.length > 0 && shown.length === 0 && (
         <p className="rounded-card border border-line bg-white px-5 py-6 text-sm text-muted">
           No {kind === "players" ? "player" : "team"} found for “{search.trim()}”.
@@ -41,7 +46,7 @@ export default function RankingBoard({ kind, rows, game, list, children }) {
   );
 }
 
-function SearchBox({ value, onChange, label }) {
+function SearchBox({ value, onChange, label, hasFilter }) {
   return (
     <label className="relative block">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" strokeWidth="2.5" strokeLinecap="round" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 stroke-muted" aria-hidden="true">
@@ -55,7 +60,9 @@ function SearchBox({ value, onChange, label }) {
         placeholder={label}
         aria-label={label}
         autoComplete="off"
-        className="h-10 w-full rounded-lg border border-field-line bg-white pr-3 pl-9 text-base outline-none placeholder:text-muted focus:border-brand sm:text-sm"
+        className={`h-10 w-full rounded-lg border border-field-line bg-white pl-9 text-base outline-none placeholder:text-muted focus:border-brand sm:text-sm ${
+          hasFilter ? "pr-28" : "pr-3"
+        }`}
       />
     </label>
   );
