@@ -258,9 +258,6 @@ function parseTeamTotals(row) {
     throw badRequest("Average placement must be a number from 1 to 100");
   }
   if (totals.wins > totals.top5) throw badRequest("Wins cannot be more than Top 5");
-  if (totals.placedMatches !== null && totals.placedMatches < totals.matches) {
-    throw badRequest("Matches of Top 5 cannot be less than matches");
-  }
   if (totals.top5 > (totals.placedMatches ?? totals.matches)) throw badRequest("Top 5 cannot be more than matches");
   return totals;
 }

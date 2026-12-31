@@ -8,7 +8,7 @@ export default function TeamOverall({ game, stats, tournamentCount }) {
     const percent = (value / total) * 100;
     return `${formatAverage(percent, percent < 10 ? 1 : 0)}% of ${of}`;
   };
-  // Top 5 can cover more matches than the totals; then its number is shown: "34% of 475".
+  // Top 5 can cover more or fewer matches than the totals; then its number is shown: "34% of 475".
   const { placedMatches } = stats;
   const events = `${tournamentCount} ${tournamentCount === 1 ? "tournament" : "tournaments"}`;
   return (
