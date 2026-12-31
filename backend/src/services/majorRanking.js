@@ -2,8 +2,8 @@
 // points for its place, and the points of one calendar year add up to its rank score.
 // Pure calculation; services/rankingService.js collects the finals.
 
-// The majors of each game. A game without majors has the match ranking of services/ranking.js.
-export const MAJORS = { BGMI: ["BGIS", "BMPS", "BMSD", "BMIC"] };
+// The majors of each game. BMIC is not one of them (owner's choice): foreign teams play in it too. A game without majors has the match ranking of services/ranking.js.
+export const MAJORS = { BGMI: ["BGIS", "BMPS", "BMSD"] };
 
 // The results before this year are not complete on the site, so there is no ranking for them.
 const FIRST_YEAR = 2026;

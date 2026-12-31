@@ -16,30 +16,30 @@ test("points of a place in the grand final", () => {
 test("only the majors count, by year", () => {
   assert.deepEqual(parseMajor("BGIS 2026", majors), { series: "BGIS", year: 2026 });
   assert.deepEqual(parseMajor(" bmsd 2027 ", majors), { series: "BMSD", year: 2027 });
-  for (const name of ["BGMS 2026", "CEGC 2026", "PMGC 2026", "BGIS", "BGIS 2025", "iQOO"]) assert.equal(parseMajor(name, majors), null, name);
+  for (const name of ["BGMS 2026", "CEGC 2026", "BMIC 2026", "PMGC 2026", "BGIS", "BGIS 2025", "iQOO"]) assert.equal(parseMajor(name, majors), null, name);
 });
 
-test("the owner's example: 1st, 13th, 1st and 12th are 79 points", () => {
-  const finals = [final("A", "BGIS 2026", 1), final("A", "BMPS 2026", 13), final("A", "BMSD 2026", 1), final("A", "BMIC 2026", 12)];
+test("1st, 13th and 1st are 74 points", () => {
+  const finals = [final("A", "BGIS 2026", 1), final("A", "BMPS 2026", 13), final("A", "BMSD 2026", 1)];
   const [{ year, rows }] = buildMajorRankings({ teams, finals, majors });
   assert.equal(year, 2026);
   assert.equal(rows.length, 1); // teams without points are not listed
-  assert.equal(rows[0].rankScore, 79);
+  assert.equal(rows[0].rankScore, 74);
   assert.deepEqual(rows[0].results[1], { series: "BMPS", placement: 13, points: 4 });
 });
 
 test("same score: the better places decide, equal teams share a rank", () => {
   const finals = [
-    final("A", "BMPS 2026", 11), final("A", "BMSD 2026", 3), final("A", "BMIC 2026", 9), // 6 + 24 + 8 = 38
-    final("B", "BGIS 2026", 3), final("B", "BMPS 2026", 6), // 24 + 14 = 38
-    final("C", "BGIS 2026", 16), final("D", "BMSD 2026", 16),
+    final("A", "BGIS 2026", 4), final("A", "BMPS 2026", 9), final("A", "BMSD 2026", 7), // 20 + 8 + 12 = 40
+    final("B", "BGIS 2026", 1), final("B", "BMPS 2026", 13), final("B", "BMSD 2026", 16), // 35 + 4 + 1 = 40
+    final("C", "BGIS 2026", 15), final("D", "BMSD 2026", 15),
   ];
   const [{ rows }] = buildMajorRankings({ teams, finals, majors });
   assert.deepEqual(rows.map((row) => [row.team.name, row.rank]), [["B", 1], ["A", 2], ["C", 3], ["D", 3]]);
 });
 
 test("a new year starts with its first finished major, and the old one stays", () => {
-  const old = [final("A", "BMIC 2026", 1)];
+  const old = [final("A", "BMSD 2026", 1)];
   assert.deepEqual(buildMajorRankings({ teams, finals: old, majors }).map((r) => r.year), [2026]);
   const years = buildMajorRankings({ teams, finals: [...old, final("B", "BGIS 2027", 2)], majors });
   assert.deepEqual(years.map((r) => [r.year, r.rows[0].team.name, r.rows[0].rankScore]), [[2027, "B", 29], [2026, "A", 35]]);
@@ -50,7 +50,7 @@ test("typed places count only from grand finals, and never twice", () => {
   const team = {
     _id: "A",
     typedStats: {
-      tournaments: [row("BGIS 2026", "Grand Final", 1), row("BMPS 2026", "Survival Stage", 9), row("BMSD 2026", "Last Chance", 5), row("BMIC 2026", "Finals", null), row("BGMS 2026", "Grand Finals", 2)],
+      tournaments: [row("BGIS 2026", "Grand Final", 1), row("BMPS 2026", "Survival Stage", 9), row("BMSD 2026", "Last Chance", 5), row("BMSD 2026", "Grand Finals", null), row("BGMS 2026", "Grand Finals", 2)],
     },
   };
   const typed = typedFinals([team, { _id: "B" }], majors);

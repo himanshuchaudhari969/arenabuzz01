@@ -60,7 +60,7 @@ export default function RankingEditor() {
 function MajorsNote() {
   return (
     <p className="mt-4 rounded-card border border-line bg-white p-5 text-sm">
-      This ranking is made by itself from the Grand Finals places in BGIS, BMPS, BMSD and BMIC of each year. A tournament
+      This ranking is made by itself from the Grand Finals places in BGIS, BMPS and BMSD of each year. A tournament
       on ArenaBuzz counts when it is completed; its name must be like &quot;BGIS 2027&quot;. For one that is not on the
       site, type each team&apos;s place on the team&apos;s page, under &quot;Tournament → Result&quot;.
     </p>
