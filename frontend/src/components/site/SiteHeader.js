@@ -45,8 +45,8 @@ export default function SiteHeader({ game }) {
             </svg>
             <input
               name="search"
-              aria-label={`Search ${game.name} players`}
-              placeholder={`Search ${game.name} players`}
+              aria-label={`Search ${game.name} players/teams`}
+              placeholder={`Search ${game.name} players/teams`}
               className="min-w-0 flex-1 bg-transparent text-sm outline-none"
             />
           </form>

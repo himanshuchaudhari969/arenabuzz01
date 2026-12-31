@@ -2,15 +2,17 @@ import Link from "next/link";
 import { Suspense } from "react";
 import Avatar from "@/components/ui/Avatar";
 import { SkeletonBox } from "@/components/ui/Skeleton";
+import TeamLogo from "@/components/ui/TeamLogo";
 import { apiGet } from "@/lib/api";
 import { gameOrNotFound } from "@/lib/data";
+import { searchRows } from "@/lib/rankingSearch";
 import { gameMetadata } from "@/lib/seo";
 
 export function generateMetadata({ params }) {
   return gameMetadata(params, "players", "{game} esports players: search by name or team, and see the top fraggers.");
 }
 
-// Players found by the search box in the header (?search=). Without a search: the kills
+// Teams and players found by the search box in the header (?search=). Without a search: the kills
 // leaderboard of the current tournament, opened from "Top fraggers" on the home page.
 export default function PlayersPage({ params, searchParams }) {
   return (
@@ -30,15 +32,36 @@ function Players({ game, search }) {
 }
 
 async function SearchResults({ game, search }) {
-  const { players } = await apiGet(`/players?game=${game.code}&search=${encodeURIComponent(search)}&limit=50`);
+  const [{ players }, { teams: allTeams }] = await Promise.all([
+    apiGet(`/players?game=${game.code}&search=${encodeURIComponent(search)}&limit=50`),
+    apiGet(`/teams?game=${game.code}`),
+  ]);
+  // Archived teams show only in team histories. A search of symbols only ("...") finds nothing.
+  const teams = /[\p{L}\p{N}]/u.test(search)
+    ? searchRows(allTeams.filter((team) => !team.archived), search, (team) => [team.name, team.shortName])
+    : [];
+  const found = [countOf(teams, "team"), countOf(players, "player")].filter(Boolean).join(" · ");
   return (
     <>
       <h1 className="mb-1 text-[28px] font-extrabold break-words">Results for “{search}”</h1>
       <p className="mb-4 text-sm text-muted">
-        {players.length === 0
-          ? `No ${game.name} player found. Check the spelling, or search by team name.`
-          : `${players.length} ${players.length === 1 ? "player" : "players"} found`}
+        {found ? `${found} found` : `No ${game.name} player or team found. Check the spelling.`}
       </p>
+      {teams.length > 0 && (
+        <ul className="mb-5 grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3">
+          {teams.map((team) => (
+            <li key={team._id}>
+              <Link
+                href={`/${game.slug}/teams/${team._id}`}
+                className="flex items-center gap-3 rounded-card border border-line bg-white px-3 py-2.5 text-sm font-bold hover:border-brand"
+              >
+                <TeamLogo team={team} size={40} />
+                {team.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
       {players.length > 0 && (
         <TableBox minWidth={480}>
           <thead>
@@ -66,6 +89,9 @@ async function SearchResults({ game, search }) {
     </>
   );
 }
+
+// "" when nothing was found, "1 team", "4 players"
+const countOf = (rows, word) => (rows.length === 0 ? "" : `${rows.length} ${word}${rows.length === 1 ? "" : "s"}`);
 
 // Kills of every player in the ongoing tournament (or the latest completed one).
 async function Leaderboard({ game }) {
