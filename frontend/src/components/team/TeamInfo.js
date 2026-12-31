@@ -1,7 +1,8 @@
 import TeamFlag from "@/components/ui/TeamFlag";
-import { formatRank } from "@/lib/format";
 
-// Details of the team. A line without a value is left out, but a rank is always there: "#__" when out of the ranking.
+const rankLabel = (rank) => (rank ? `#${rank}` : "–");
+
+// Details of the team. A line without a value is left out, but a rank is always there: "–" when out of the ranking.
 // The India rank is only for Indian teams.
 export default function TeamInfo({ team }) {
   const rows = [
@@ -17,8 +18,8 @@ export default function TeamInfo({ team }) {
       ),
     ],
     ["Founded", team.foundedYear],
-    ["India rank", team.country === "India" && formatRank(team.ranks.india)],
-    ["Global rank", formatRank(team.ranks.global)],
+    ["India rank", team.country === "India" && rankLabel(team.ranks.india)],
+    ["Global rank", rankLabel(team.ranks.global)],
     ["Titles", team.titles.length || null],
     ["Status", team.archived ? "No longer plays" : null],
   ].filter(([, value]) => value);

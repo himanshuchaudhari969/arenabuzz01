@@ -125,6 +125,3 @@ export function formatAverage(value, decimals) {
   const factor = 10 ** decimals;
   return (Math.round(value * factor) / factor).toFixed(decimals);
 }
-
-// A place in a ranking: 15 → "#15", null → "#__" (not ranked; owner's choice)
-export const formatRank = (rank) => `#${rank ?? "__"}`;
