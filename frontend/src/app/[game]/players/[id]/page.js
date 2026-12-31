@@ -49,11 +49,11 @@ async function PlayerProfile({ game, id }) {
   return (
     <>
       <section className="bg-ink text-white">
-        <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+        <div className="mx-auto max-w-6xl px-4 py-3 sm:px-6 sm:py-6">
           <div className="flex items-center gap-4 sm:gap-6">
-            <Avatar name={player.ign} photo={player.photo} size={112} dark />
+            <Avatar name={player.ign} photo={player.photo} size={112} dark sizeClass="size-18! text-[22px]! sm:size-28! sm:text-[36px]!" />
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-night-muted">
+              <p className="text-[13px] font-semibold text-night-muted sm:text-sm">
                 {game.name} · {player.role} ·{" "}
                 {team ? (
                   <span className="inline-block">
@@ -66,7 +66,7 @@ async function PlayerProfile({ game, id }) {
                   "No current team"
                 )}
               </p>
-              <h1 className="mt-1 text-[26px] leading-tight font-extrabold break-words sm:text-[36px]">{player.ign}</h1>
+              <h1 className="text-[22px] leading-tight sm:mt-1 font-extrabold break-words sm:text-[36px]">{player.ign}</h1>
             </div>
           </div>
           {stats.matches > 0 && <OverallStats stats={stats} tournamentCount={tournamentHistory.length} />}

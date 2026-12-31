@@ -47,19 +47,19 @@ async function TeamProfile({ game, id }) {
   return (
     <>
       <section className="bg-ink text-white">
-        <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+        <div className="mx-auto max-w-6xl px-4 py-3 sm:px-6 sm:py-6">
           <div className="flex items-center gap-4 sm:gap-6">
-            <TeamLogo team={team} size={112} className="bg-brand" onDark />
+            <TeamLogo team={team} size={112} className="bg-brand" onDark sizeClass="size-18! text-[22px]! sm:size-28! sm:text-[36px]!" />
             <div className="min-w-0">
-              <h1 className="text-[26px] leading-tight font-extrabold break-words sm:text-[36px]">{team.name}</h1>
+              <h1 className="text-[22px] leading-tight font-extrabold break-words sm:text-[36px]">{team.name}</h1>
               {(team.country || team.archived) && (
-                <p className="mt-1 text-sm font-semibold text-night-muted">
+                <p className="text-[13px] font-semibold text-night-muted sm:mt-1 sm:text-sm">
                   {team.country}
                   <TeamFlag team={team} inline />
                   {team.archived && " · Archived"}
                 </p>
               )}
-              <p className="mt-1.5 text-lg font-bold">
+              <p className="text-[15px] font-bold sm:mt-1.5 sm:text-lg">
                 Global Rank <span className="text-gold">{team.ranks.global ? `#${team.ranks.global}` : "–"}</span>
               </p>
             </div>

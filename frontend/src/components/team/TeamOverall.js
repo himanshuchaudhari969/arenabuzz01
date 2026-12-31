@@ -3,7 +3,11 @@ import { formatAverage } from "@/lib/format";
 
 // The team's numbers over all its matches. Shown only when the team has matches.
 export default function TeamOverall({ game, stats, tournamentCount }) {
-  const share = (value) => `${formatAverage((value / stats.matches) * 100, 1)}% of matches`;
+  // "5.5% of matches", "35% of matches": short enough for one line on phones
+  const share = (value) => {
+    const percent = (value / stats.matches) * 100;
+    return `${formatAverage(percent, percent < 10 ? 1 : 0)}% of matches`;
+  };
   const events = `${tournamentCount} ${tournamentCount === 1 ? "tournament" : "tournaments"}`;
   return (
     <StatStrip
