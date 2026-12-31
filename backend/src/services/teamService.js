@@ -1,8 +1,12 @@
 import { Match, MatchTeamStat, Player, Team, Tournament } from "../models/index.js";
 import { groupBy } from "../utils/groupBy.js";
 import { notFound } from "../utils/http.js";
+import { hideUnknownJoinDates } from "./manage/rosterRules.js";
 import { matchSummary } from "./matchService.js";
+import { getRanking, RANKING_LISTS } from "./rankingService.js";
 import { PLAYER_FIELDS, TEAM_FIELDS } from "./selects.js";
+import { mergeResults, summarizeTeam, teamTitles } from "./teamStats.js";
+import { getStandings } from "./tournamentService.js";
 
 const RECENT_MATCHES = 5;
 
@@ -31,27 +35,23 @@ export async function getTeam(teamId) {
   const team = await Team.findById(teamId).populate("gameId", "code name").lean();
   if (!team) throw notFound("Team");
 
-  const [players, teamStats] = await Promise.all([
-    Player.find({ teamId }).select(PLAYER_FIELDS).lean(),
+  const [squad, teamStats, ranks] = await Promise.all([
+    Player.find({ teamId }).select(`${PLAYER_FIELDS} careerHistory createdAt`).lean(),
     MatchTeamStat.find({ teamId }).lean(),
+    findRanks(team),
   ]);
-
-  const matches = await Match.find({
-    _id: { $in: teamStats.map((s) => s.matchId) },
-    status: "finished",
-  })
+  const matches = await Match.find({ _id: { $in: teamStats.map((s) => s.matchId) }, status: "finished" })
     .sort({ startTime: -1 })
-    .limit(RECENT_MATCHES)
     .lean();
   const tournaments = await Tournament.find({ _id: { $in: matches.map((m) => m.tournamentId) } })
-    .select("name stages")
+    .sort({ startDate: -1 })
     .lean();
 
-  const recentMatches = matches.map((match) => {
-    const tournament = tournaments.find((t) => t._id.equals(match.tournamentId));
-    const stat = teamStats.find((s) => s.matchId.equals(match._id));
+  const statOf = new Map(teamStats.map((s) => [String(s.matchId), s]));
+  const recentMatches = matches.slice(0, RECENT_MATCHES).map((match) => {
+    const stat = statOf.get(String(match._id));
     return {
-      match: matchSummary(match, tournament),
+      match: matchSummary(match, tournaments.find((t) => t._id.equals(match.tournamentId))),
       placement: stat.placement,
       finishPts: stat.finishPts,
       positionPts: stat.positionPts,
@@ -59,7 +59,47 @@ export async function getTeam(teamId) {
       totalPts: stat.totalPts,
     };
   });
+  const played = matches.map((match) => ({ ...statOf.get(String(match._id)), startTime: match.startTime }));
+  const siteResults = await Promise.all(tournaments.map((t) => tournamentResult(t, matches, team._id)));
+  const results = mergeResults(siteResults, team.typedStats?.tournaments);
 
   const { gameId, ...rest } = team;
-  return { ...rest, game: gameId, players, recentMatches };
+  return {
+    ...rest,
+    game: gameId,
+    ranks,
+    stats: summarizeTeam(played, team.typedStats?.totals),
+    results,
+    titles: teamTitles(team.achievements, results),
+    players: squad.map((player) => withJoinDate(player, team._id)),
+    recentMatches,
+  };
+}
+
+// The team's place in both rankings of its game; null when it is not ranked.
+async function findRanks({ _id, gameId }) {
+  const [india, global] = await Promise.all(RANKING_LISTS.map((list) => getRanking(gameId.code, list)));
+  const rankIn = ({ rows }) => rows.find((row) => row.team._id.equals(_id))?.rank ?? null;
+  return { india: rankIn(india), global: rankIn(global) };
+}
+
+// Where the team finished in the last stage it played. matches: its finished matches, newest first.
+async function tournamentResult(tournament, matches, teamId) {
+  const { stageId } = matches.find((m) => m.tournamentId.equals(tournament._id));
+  const { stage, rows } = await getStandings(tournament._id, stageId);
+  const isChampion = tournament.championTeamId?.equals(teamId);
+  return {
+    tournament: { _id: tournament._id, name: tournament.name },
+    stage: stage.name,
+    placement: isChampion ? 1 : rows.find((row) => row.team._id.equals(teamId)).rank,
+    teamCount: rows.length,
+    prizePool: tournament.prizePool,
+    ongoing: tournament.status !== "completed",
+  };
+}
+
+// since: when the player joined, or null when it is not known.
+function withJoinDate({ careerHistory, createdAt, ...player }, teamId) {
+  const current = hideUnknownJoinDates(careerHistory, createdAt).find((e) => e.to === null && e.teamId.equals(teamId));
+  return { ...player, since: current?.from ?? null };
 }

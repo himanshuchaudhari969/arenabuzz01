@@ -26,6 +26,7 @@ import {
   deleteTeam,
   restoreTeam,
   updateTeam,
+  updateTeamStats,
 } from "../services/manage/teamAdmin.js";
 import {
   completeTournament,
@@ -44,7 +45,7 @@ import {
 import { getRankingBase, RANKING_LISTS, saveRankingBase } from "../services/rankingService.js";
 import { HttpError, parseEnum, parseGameCode, parseId, parseText } from "../utils/http.js";
 import { parseNewsInput, parseVideoInput } from "../utils/contentInput.js";
-import { parseCareer, parsePlayerInput, parseSquad, parseTeamInput, parseTypedStats } from "../utils/manageInput.js";
+import { parseCareer, parsePlayerInput, parseSquad, parseTeamInput, parseTeamStats, parseTypedStats } from "../utils/manageInput.js";
 import { parsePlayerRankingBase, parseRankingAnswer, parseRankingBase } from "../utils/rankingInput.js";
 import {
   parseMatchEdit,
@@ -74,6 +75,12 @@ export function createManageRouter() {
   router.patch("/teams/:id", async (req, res) => {
     const teamId = parseId(req.params.id);
     res.json(await updateTeam(teamId, parseTeamInput(req.body, { partial: true })));
+  });
+
+  // { totals, tournaments: [...] } replaces the team's typed totals and tournament results.
+  router.put("/teams/:id/stats", async (req, res) => {
+    const teamId = parseId(req.params.id);
+    res.json(await updateTeamStats(teamId, parseTeamStats(req.body)));
   });
 
   router.delete("/teams/:id", async (req, res) => {

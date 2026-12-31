@@ -195,6 +195,51 @@ export function parseTypedStats(body) {
   return { tournaments, bestKills, bestKnocks };
 }
 
+// Team numbers from the admin panel, for matches that are not on the site:
+// { totals: { until, matches, points, finishes, wins, top5, avgPlacement } | null,
+//   tournaments: [{ name, stage?, placement?, teamCount?, prizePool?, prizeWon? }] }.
+export function parseTeamStats(body) {
+  const rows = body?.tournaments;
+  if (!Array.isArray(rows) || rows.length > MAX_TYPED_TOURNAMENTS) {
+    throw badRequest(`tournaments must be a list of at most ${MAX_TYPED_TOURNAMENTS} rows`);
+  }
+  const tournaments = rows.map((row) => {
+    const parsed = {
+      name: requiredText(row?.name, "Tournament name", 80),
+      stage: optionalText(row.stage, "Stage", 60),
+      placement: count(row.placement, "Placement", { min: 1, required: false }),
+      teamCount: count(row.teamCount, "Teams", { min: 1, required: false }),
+      prizePool: optionalText(row.prizePool, "Prize pool", 40),
+      prizeWon: optionalText(row.prizeWon, "Prize won", 40),
+    };
+    if (parsed.teamCount !== null && parsed.placement > parsed.teamCount) {
+      throw badRequest("Placement cannot be more than the number of teams");
+    }
+    return parsed;
+  });
+  const names = tournaments.map((row) => row.name.toLowerCase());
+  if (new Set(names).size !== names.length) throw badRequest("A tournament is in the list twice");
+  return { totals: body.totals ? parseTeamTotals(body.totals) : null, tournaments };
+}
+
+function parseTeamTotals(row) {
+  const totals = {
+    until: requiredDate(row.until, "The date of the totals"),
+    matches: count(row.matches, "Matches", { min: 1 }),
+    points: count(row.points, "Points"),
+    finishes: count(row.finishes, "Finishes"),
+    wins: count(row.wins, "Wins"),
+    top5: count(row.top5, "Top 5"),
+    avgPlacement: row.avgPlacement,
+  };
+  if (typeof totals.avgPlacement !== "number" || !(totals.avgPlacement >= 1 && totals.avgPlacement <= 100)) {
+    throw badRequest("Average placement must be a number from 1 to 100");
+  }
+  if (totals.wins > totals.top5) throw badRequest("Wins cannot be more than Top 5");
+  if (totals.top5 > totals.matches) throw badRequest("Top 5 cannot be more than matches");
+  return totals;
+}
+
 // Players typed in the "new team" form: [{ ign, role }], up to 5, at most 4 starters.
 export function parseSquad(rows) {
   if (rows === undefined || rows === null) return [];

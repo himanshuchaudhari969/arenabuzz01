@@ -45,6 +45,12 @@ export async function updateTeam(teamId, changes) {
   return Team.findByIdAndUpdate(teamId, changes, { returnDocument: "after", runValidators: true }).lean();
 }
 
+// Replaces the typed totals and tournament results (see parseTeamStats).
+export async function updateTeamStats(teamId, typedStats) {
+  await findTeam(teamId);
+  return Team.findByIdAndUpdate(teamId, { typedStats }, { returnDocument: "after", runValidators: true }).lean();
+}
+
 // Only a team with no players, no tournament and no match history can go.
 export async function deleteTeam(teamId) {
   const team = await findTeam(teamId);

@@ -1,11 +1,38 @@
 import mongoose from "mongoose";
-import { requiredRef, webUrl } from "./fields.js";
+import { count, requiredRef, webUrl } from "./fields.js";
 
 const achievementSchema = new mongoose.Schema(
   {
     place: { type: String, required: true }, // e.g. "Champion"
     event: { type: String, required: true },
     date: { type: Date, required: true },
+  },
+  { _id: false },
+);
+
+// The team's totals up to a day, typed in the admin panel. Matches on the site after that day are added to them.
+const typedTotalsSchema = new mongoose.Schema(
+  {
+    until: { type: Date, required: true },
+    matches: { ...count, min: 1, required: true },
+    points: count,
+    finishes: count,
+    wins: count,
+    top5: count,
+    avgPlacement: { type: Number, min: 1, required: true },
+  },
+  { _id: false },
+);
+
+// A tournament result typed in the admin panel (see mergeResults in services/teamStats.js).
+const typedResultSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true },
+    stage: { type: String, default: "" },
+    placement: { type: Number, default: null, min: 1 }, // null = not known
+    teamCount: { type: Number, default: null, min: 1 },
+    prizePool: { type: String, default: "" },
+    prizeWon: { type: String, default: "" },
   },
   { _id: false },
 );
@@ -19,6 +46,10 @@ const teamSchema = new mongoose.Schema(
     country: { type: String, default: "India" },
     foundedYear: Number,
     achievements: [achievementSchema],
+    typedStats: {
+      totals: { type: typedTotalsSchema, default: null },
+      tournaments: [typedResultSchema],
+    },
     // An archived team no longer plays: it is hidden from the admin's team pickers,
     // but its page, past matches and tables stay.
     archived: { type: Boolean, default: false },
