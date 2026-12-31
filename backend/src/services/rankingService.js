@@ -1,8 +1,11 @@
 import { Match, MatchTeamStat, RankingBase, Team, Tournament } from "../models/index.js";
 import { HttpError } from "../utils/http.js";
 import { findGameByCode } from "./gameService.js";
+import { buildMajorRankings, MAJORS, parseMajor } from "./majorRanking.js";
 import { buildRanking, isIndian, MIN_MATCHES } from "./ranking.js";
 import { TEAM_FIELDS } from "./selects.js";
+import { isFinalStage } from "./teamStats.js";
+import { getStandings } from "./tournamentService.js";
 
 // "india": Indian teams only. "global": teams of the whole world, Indian ones too.
 export const RANKING_LISTS = ["india", "global"];
@@ -14,9 +17,11 @@ async function findBase(game, list) {
   return base?.startsAt ? { startsAt: base.startsAt, rows: base.rows } : null;
 }
 
-// One team ranking of a game. Empty until the admin has saved its starting numbers.
+// One team ranking of a game. The Indian ranking of a game with majors is by grand final places, see
+// getMajorRanking; every other one is by matches, and empty until the admin has saved its starting numbers.
 export async function getRanking(gameCode, list) {
   const game = await findGameByCode(gameCode);
+  if (list === "india" && MAJORS[gameCode]) return getMajorRanking(game, MAJORS[gameCode]);
   const base = await findBase(game, list);
   if (!base) return { minMatches: MIN_MATCHES, startsAt: null, rows: [] };
 
@@ -30,6 +35,50 @@ export async function getRanking(gameCode, list) {
     startsAt: base.startsAt,
     rows: buildRanking({ teams, baseRows: base.rows, played }),
   };
+}
+
+// { majors, year, rows, olderYears: [{ year, rows }] }: the newest year with a finished major, then the ones before.
+async function getMajorRanking(game, majors) {
+  const [teams, tournaments] = await Promise.all([
+    Team.find({ gameId: game._id }).select(`${TEAM_FIELDS} typedStats.tournaments`).lean(),
+    Tournament.find({ gameId: game._id, status: "completed" }).select("name stages championTeamId").lean(),
+  ]);
+  const onSite = await Promise.all(
+    tournaments.map(async (tournament) => {
+      const major = parseMajor(tournament.name, majors);
+      const final = tournament.stages.findLast((stage) => isFinalStage(stage.name));
+      if (!major || !final) return [];
+      const { rows } = await getStandings(tournament._id, final._id);
+      return rows.map(({ team, rank }) => ({
+        ...major,
+        teamId: team._id,
+        placement: tournament.championTeamId?.equals(team._id) ? 1 : rank,
+      }));
+    }),
+  );
+  const finals = mergeFinals(onSite.flat(), typedFinals(teams, majors));
+  const [latest, ...olderYears] = buildMajorRankings({
+    teams: teams.filter(isIndian).map(({ typedStats, ...team }) => team),
+    finals,
+    majors,
+  });
+  return { majors, year: latest?.year ?? null, rows: latest?.rows ?? [], olderYears };
+}
+
+// Grand final places typed on the teams' admin pages (majors that were not on the site).
+export const typedFinals = (teams, majors) =>
+  teams.flatMap((team) =>
+    (team.typedStats?.tournaments ?? []).flatMap(({ name, stage, placement }) => {
+      const major = parseMajor(name, majors);
+      return major && placement && isFinalStage(stage) ? [{ ...major, teamId: team._id, placement }] : [];
+    }),
+  );
+
+// A major that was played on the site counts from there only, so nothing is counted twice.
+export function mergeFinals(onSite, typed) {
+  const keyOf = ({ series, year }) => `${series} ${year}`;
+  const played = new Set(onSite.map(keyOf));
+  return [...onSite, ...typed.filter((final) => !played.has(keyOf(final)))];
 }
 
 // Tournaments whose matches count for a list. The world ranking takes only those the admin has
