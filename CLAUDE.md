@@ -62,7 +62,7 @@ Secrets go in `.env` files, never committed. Add `.env.example` files with place
 - Sidebar: kill feed, match MVP so far.
 
 ### Match result page (finished match)
-- Header (`ResultHeader.js`, owner's choice): golden rays on black. In the middle the winning **team's logo** (not the medal), "WWCD by" (BGMI) or "Booyah by" (Free Fire), the team name, round photos of its players, and total / finishes / position points in three boxes. Do not show "WWCD" anywhere else.
+- Header (`ResultHeader.js`, owner's choice): golden rays on black. In the middle the winning **team's logo** (not the medal), "WWCD by" (BGMI) or "Booyah by" (Free Fire), the team name, round photos of its players, and total / finishes / position points in three boxes. Apart from that, "WWCD" is only a column on a team's Tournament button.
   - On phones it is compact (about 250px), so the tabs and the first table rows are in view without scrolling (owner's choice). Keep it that way.
   - The photos are the players of that match; a match without player data shows the team's current squad.
 - Under it, when set: **Match MVP with photo**, kills, damage, knocks.
@@ -76,9 +76,9 @@ All matches of a tournament stage added together: Matches, Wins (medal icon), Fi
 - **Schedule:** Upcoming / Results toggle. Results list finished matches with winner and MVP, linking to Match result.
 - **Tournaments:** Ongoing / Upcoming / Completed cards. Both games have an "Annual calendar" button at the top right (owner's choice): a small list of yearly PDFs, newest first, with only the year, an eye icon and a download icon. The PDFs are built by `tools/calendars.py`; the years are listed in `frontend/src/lib/calendars.js`.
 - **Squads:** one row per team. Players are hidden until the team's "Players" button is clicked (owner's choice).
-- **Squads → Team profile** (owner's sketch): logo, name, country and Global Rank on top ("#__" when the team is not in that ranking, but "–" under Info; no game name, because teams play PUBG Mobile too); the **Overall** strip under it (matches, points, finishes, chicken dinners/Booyahs, top 5, average placement); then five buttons that open on the same page: **Info** (India rank and Global rank for Indian teams, only Global rank for others), **Current roster**, **Tournament results**, **Achievements** (only finals the team has won), **Recent matches**. On phones the buttons stand well apart in a row that scrolls sideways.
+- **Squads → Team profile** (owner's sketch): logo, name, country and Global Rank on top ("#__" when the team is not in that ranking, but "–" under Info; no game name, because teams play PUBG Mobile too); the **Overall** strip under it (matches, points, finishes, chicken dinners/Booyahs, top 5, average placement); then five buttons that open on the same page: **Info** (India rank and Global rank for Indian teams, only Global rank for others), **Current roster**, **Tournament** with two buttons inside, **Matches** (numbers per tournament: matches, points, finishes, knocks, WWCD/Booyah) and **Result** (placement and prize), **Achievements** (only finals the team has won), **Recent matches**. On phones the buttons stand well apart in a row that scrolls sideways.
   - On team and player profiles the Overall strip is light grey, and on phones the header is small, so the buttons and the first data under them are in view without scrolling (owner's choice). Keep it that way.
-  - Everything updates from the matches on the site. Older numbers are typed in the admin panel (team page): totals up to a day, to which later matches are added, and tournament results. The rules are in `backend/src/services/teamStats.js`.
+  - Everything updates from the matches on the site. Older numbers are typed in the admin panel (team page): totals and numbers per tournament up to a day, to which later matches are added, and tournament results. The rules are in `backend/src/services/teamStats.js`.
 - **Players → Player profile** (owner's sketch): photo, name and team on top; the **Overall** strip under it (matches, finishes, knocks, deaths, MVP, career best) is text, not a button; then three buttons that open on the same page: **Biodata**, **Career** (numbers per tournament), **Team history**.
   - No player data yet → the Overall strip is hidden and Career says "Player data coming soon". Never show zeros for missing data.
   - The date of a player's first team is only the day it was set on the site, so it counts as unknown (only "Current" is shown) until the real date is typed in the admin panel (Team history on the player's page).
@@ -99,7 +99,7 @@ All matches of a tournament stage added together: Matches, Wins (medal icon), Fi
 Use IDs everywhere, not names.
 - `Game` (BGMI, FREE_FIRE)
 - `Tournament` (gameId, name, stages (each with optional days), pointsTable, status)
-- `Team` (gameId, name, shortName, logo, achievements[], typedStats: totals up to a day and results of tournaments that are not on the site)
+- `Team` (gameId, name, shortName, logo, achievements[], typedStats: totals and numbers per tournament up to a day, and results of tournaments that are not on the site)
 - `Player` (teamId, ign, realName, role, bio fields, careerHistory[], typedStats: career numbers of tournaments that are not on the site)
 - `Match` (tournamentId, stageId, dayId, number, map, status: upcoming | live | finished, startTime, zonePhase, mvpPlayerId)
 - `MatchTeamStat` (matchId, teamId, placement, finishPts, positionPts, totalPts)

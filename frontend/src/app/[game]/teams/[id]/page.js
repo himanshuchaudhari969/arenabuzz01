@@ -3,9 +3,9 @@ import { Suspense } from "react";
 import RecentMatches from "@/components/team/RecentMatches";
 import TeamInfo from "@/components/team/TeamInfo";
 import TeamOverall from "@/components/team/TeamOverall";
-import TeamResults from "@/components/team/TeamResults";
 import TeamRoster from "@/components/team/TeamRoster";
 import TeamTitles from "@/components/team/TeamTitles";
+import TeamTournaments from "@/components/team/TeamTournaments";
 import ProfileTabs from "@/components/ui/ProfileTabs";
 import TeamFlag from "@/components/ui/TeamFlag";
 import TeamLogo from "@/components/ui/TeamLogo";
@@ -39,7 +39,7 @@ async function TeamProfile({ game, id }) {
   const tabs = [
     { key: "info", label: "Info", content: <TeamInfo team={team} /> },
     { key: "roster", label: "Current roster", content: <TeamRoster game={game} players={team.players} /> },
-    { key: "results", label: "Tournament results", content: <TeamResults game={game} results={team.results} /> },
+    { key: "tournament", label: "Tournament", content: <TeamTournaments game={game} played={team.played} results={team.results} /> },
     { key: "titles", label: "Achievements", content: <TeamTitles titles={team.titles} /> },
     { key: "matches", label: "Recent matches", content: <RecentMatches game={game} matches={team.recentMatches} /> },
   ];
@@ -64,7 +64,7 @@ async function TeamProfile({ game, id }) {
               </p>
             </div>
           </div>
-          {team.stats && <TeamOverall game={game} stats={team.stats} tournamentCount={team.results.length} />}
+          {team.stats && <TeamOverall game={game} stats={team.stats} tournamentCount={team.played.length} />}
         </div>
       </section>
       <ProfileTabs tabs={tabs} />
