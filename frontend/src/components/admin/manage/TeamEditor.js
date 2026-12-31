@@ -5,11 +5,12 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAdminApi } from "@/lib/adminSession";
 import RankingQuestions from "./RankingQuestions";
+import TeamStatsEditor from "./TeamStatsEditor";
 import FormField, { FormError, dangerButton, dateInputValue, inputClass, primaryButton, secondaryButton } from "./FormField";
 
 const emptyAchievement = () => ({ place: "", event: "", date: "" });
 
-// Edit one team: its details, achievements, players and the Delete button.
+// Edit one team: its details, achievements, stats, results, players and the Delete button.
 export default function TeamEditor() {
   const { id } = useParams();
   const router = useRouter();
@@ -20,6 +21,7 @@ export default function TeamEditor() {
   const [saved, setSaved] = useState(false);
   const [notice, setNotice] = useState(null); // archive / restore result
   const [archiveError, setArchiveError] = useState(null);
+  const [statsNote, setStatsNote] = useState(null); // { error } or { saved } of the stats form
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -67,6 +69,20 @@ export default function TeamEditor() {
       setSaved(true);
     } catch (saveError) {
       setError(saveError.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onSaveStats(stats) {
+    setBusy(true);
+    setStatsNote(null);
+    try {
+      const { typedStats } = await request(`/admin/teams/${id}/stats`, { method: "PUT", body: stats });
+      setTeam((old) => ({ ...old, typedStats }));
+      setStatsNote({ saved: "Saved." });
+    } catch (saveError) {
+      setStatsNote({ error: saveError.message });
     } finally {
       setBusy(false);
     }
@@ -148,7 +164,8 @@ export default function TeamEditor() {
         </section>
 
         <section className="rounded-card border border-line bg-white p-5">
-          <h2 className="mb-3 font-bold">Achievements</h2>
+          <h2 className="font-bold">Achievements</h2>
+          <p className="mb-3 text-sm text-muted">The site shows only titles: place &quot;Champion&quot; or &quot;1st&quot;.</p>
           <div className="flex flex-col gap-2">
             {achievements.length === 0 && <p className="text-sm text-muted">No achievements yet.</p>}
             {achievements.map((a, i) => (
@@ -175,6 +192,17 @@ export default function TeamEditor() {
           </button>
         </div>
       </form>
+
+      <div className="flex flex-col gap-2">
+        <TeamStatsEditor
+          key={JSON.stringify(team.typedStats)}
+          saved={team.typedStats}
+          busy={busy}
+          onSave={onSaveStats}
+        />
+        <FormError message={statsNote?.error} />
+        {statsNote?.saved && <p role="status" className="text-sm font-medium text-brand">{statsNote.saved}</p>}
+      </div>
 
       <section className="rounded-card border border-line bg-white p-5">
         <div className="mb-3 flex items-center">

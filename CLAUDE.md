@@ -76,7 +76,8 @@ All matches of a tournament stage added together: Matches, Wins (medal icon), Fi
 - **Schedule:** Upcoming / Results toggle. Results list finished matches with winner and MVP, linking to Match result.
 - **Tournaments:** Ongoing / Upcoming / Completed cards. Both games have an "Annual calendar" button at the top right (owner's choice): a small list of yearly PDFs, newest first, with only the year, an eye icon and a download icon. The PDFs are built by `tools/calendars.py`; the years are listed in `frontend/src/lib/calendars.js`.
 - **Squads:** one row per team. Players are hidden until the team's "Players" button is clicked (owner's choice).
-- **Squads → Team profile:** roster, recent matches (link to results), achievements.
+- **Squads → Team profile** (owner's sketch): logo, name, country and Global Rank on top (India Rank if the team is only in that ranking); the **Overall** strip under it (matches, points, finishes, chicken dinners/Booyahs, top 5, average placement); then four buttons that open on the same page: **Team info**, **Current roster**, **Tournament results** (with recent matches under it), **Achievements** (only finals the team has won).
+  - Everything updates from the matches on the site. Older numbers are typed in the admin panel (team page): totals up to a day, to which later matches are added, and tournament results. The rules are in `backend/src/services/teamStats.js`.
 - **Players → Player profile** (owner's sketch): photo, name and team on top; the **Overall** strip under it (matches, finishes, knocks, deaths, MVP, career best) is text, not a button; then three buttons that open on the same page: **Biodata**, **Career** (numbers per tournament), **Team history**.
   - No player data yet → the Overall strip is hidden and Career says "Player data coming soon". Never show zeros for missing data.
   - The date of a player's first team is only the day it was set on the site, so it counts as unknown (only "Current" is shown) until the real date is typed in the admin panel (Team history on the player's page).
@@ -97,7 +98,7 @@ All matches of a tournament stage added together: Matches, Wins (medal icon), Fi
 Use IDs everywhere, not names.
 - `Game` (BGMI, FREE_FIRE)
 - `Tournament` (gameId, name, stages (each with optional days), pointsTable, status)
-- `Team` (gameId, name, shortName, logo)
+- `Team` (gameId, name, shortName, logo, achievements[], typedStats: totals up to a day and results of tournaments that are not on the site)
 - `Player` (teamId, ign, realName, role, bio fields, careerHistory[], typedStats: career numbers of tournaments that are not on the site)
 - `Match` (tournamentId, stageId, dayId, number, map, status: upcoming | live | finished, startTime, zonePhase, mvpPlayerId)
 - `MatchTeamStat` (matchId, teamId, placement, finishPts, positionPts, totalPts)

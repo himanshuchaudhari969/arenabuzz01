@@ -220,7 +220,7 @@ All routes start with `/api`. `game` is `BGMI` or `FREE_FIRE`.
 | `GET /tournaments/:id/standings?stageId=&dayId=` | Overall points table of a stage, or of one of its days (finished matches only) |
 | `GET /tournaments/:id/top-fraggers?stageId=&limit=` | Most kills, with average damage and knocks |
 | `GET /teams?game=` or `?tournamentId=` | Teams with their players |
-| `GET /teams/:id` | Team profile with recent matches |
+| `GET /teams/:id` | Team profile: ranks, overall stats, roster, tournament results, titles, recent matches |
 | `GET /players?game=&search=` or `?teamId=` | Players; `search` matches names and teams, best match first |
 | `GET /players/:id` | Player profile: biodata, career, tournament history |
 | `GET /news?game=&limit=` (`&tournamentId=` for one tournament) | News, featured story first |
@@ -232,6 +232,7 @@ All routes start with `/api`. `game` is `BGMI` or `FREE_FIRE`.
 | `PATCH /admin/matches/:id` | Zone phase, or Recall on/off (`recallEnabled`; Free Fire: Revive, on by default and unlimited) |
 | `PUT /admin/matches/:id/player-stats` | Damage and knocks after the match |
 | `POST /admin/teams` · `PATCH` / `DELETE /admin/teams/:id` | Add (with a quick squad), edit, delete a team |
+| `PUT /admin/teams/:id/stats` | Totals up to a day, and tournament results that are not on the site |
 | `POST /admin/teams/:id/archive` · `/restore` | Archive (releases its players) or restore a team |
 | `POST /admin/players` · `PATCH` / `DELETE /admin/players/:id` | Add, edit, delete a player |
 | `PUT /admin/players/:id/typed-stats` | Career numbers of tournaments that are not on the site |
