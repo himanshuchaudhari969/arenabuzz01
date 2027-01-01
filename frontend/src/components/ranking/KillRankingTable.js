@@ -6,8 +6,11 @@ import ScoreButton from "./ScoreButton";
 
 // The player ranking of one year by kills in the grand finals. The total is a button that opens the kills per final.
 // No teams here: players change them often (owner's choice).
+// K/D in the header is a button too: on (green), the best K/D is first, and everyone keeps their real rank.
 export default function KillRankingTable({ rows, game }) {
   const [openKey, setOpenKey] = useState(null);
+  const [byKd, setByKd] = useState(false);
+  const shown = byKd ? rows.toSorted((a, b) => (b.kd ?? 0) - (a.kd ?? 0)) : rows; // same K/D: the better rank first
   return (
     <section className="rounded-card border border-line bg-white px-2.5 py-2 sm:px-6">
       <table className="w-full border-collapse text-[13px] sm:text-sm">
@@ -15,12 +18,27 @@ export default function KillRankingTable({ rows, game }) {
           <tr className="text-left text-xs text-muted">
             <th className="w-11 py-2.5 font-semibold sm:w-14">Rank</th>
             <th className="font-semibold">Player</th>
-            <th className="text-right font-semibold">K/D</th>
+            <th aria-sort={byKd ? "descending" : undefined} className="text-right font-semibold">
+              <button
+                type="button"
+                onClick={() => setByKd(!byKd)}
+                aria-pressed={byKd}
+                aria-label="Best K/D first"
+                className={`-mr-2 inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border px-2 font-semibold ${
+                  byKd ? "border-brand bg-brand text-white" : "border-line hover:border-brand hover:text-brand"
+                }`}
+              >
+                K/D
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" aria-hidden="true">
+                  <path d="M5 9l7 7 7-7" />
+                </svg>
+              </button>
+            </th>
             <th className="w-28 pr-7 text-right font-semibold">Total Kills</th>
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => {
+          {shown.map((row) => {
             const key = row.player?._id ?? row.name;
             const open = openKey === key;
             return (
@@ -30,7 +48,7 @@ export default function KillRankingTable({ rows, game }) {
                   <td>
                     <PlayerName row={row} game={game} />
                   </td>
-                  <td className="text-right font-medium">{row.kd?.toFixed(2) ?? "–"}</td>
+                  <td className={`text-right ${byKd ? "font-extrabold text-brand" : "font-medium"}`}>{row.kd?.toFixed(2) ?? "–"}</td>
                   <td className="text-right">
                     <ScoreButton
                       value={row.kills}
