@@ -186,14 +186,14 @@ export async function savePlayerRankingBase(gameCode, list, { rows, restart }) {
   return getPlayerRankingBase(gameCode, list);
 }
 
-// "Is this player the one in the ranking?" for every pair of names that fits, in both lists of a game.
+// "Is this player the one in the ranking?" for every pair of names that fits, in the lists that go by matches.
 export async function getRankingQuestions(gameCode) {
   const game = await findGameByCode(gameCode);
   const [doc, players] = await Promise.all([
     RankingBase.findOne({ gameId: game._id }).select("players").lean(),
     Player.find({ gameId: game._id }).select("ign teamId").sort({ ign: 1 }).populate("teamId", "name").lean(),
   ]);
-  return RANKING_LISTS.flatMap((list) =>
+  return RANKING_LISTS.filter((list) => !isKillList(gameCode, list)).flatMap((list) =>
     rankingQuestions(doc?.players?.[list]?.rows ?? [], players).map(({ player, ...row }) => ({
       list,
       ...row,

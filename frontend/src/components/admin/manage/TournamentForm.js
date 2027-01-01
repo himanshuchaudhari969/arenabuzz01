@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useAdminApi } from "@/lib/adminSession";
 import AdminGameSwitch from "./AdminGameSwitch";
 import FormField, { FormError, inputClass, primaryButton, secondaryButton } from "./FormField";
-import { DEFAULT_POINTS, DEFAULT_STAGES, GlobalRankingField, StageRows, parsePoints, stageRow, stagesForApi } from "./tournamentFields";
+import { DEFAULT_POINTS, DEFAULT_STAGES, StageRows, parsePoints, stageRow, stagesForApi } from "./tournamentFields";
 
 // New tournament (series): details, points table and stages. Teams and matches come next.
 export default function TournamentForm() {
@@ -31,7 +31,6 @@ export default function TournamentForm() {
           startDate: form.get("startDate"),
           endDate: form.get("endDate"),
           prizePool: form.get("prizePool"),
-          globalRanking: form.get("globalRanking") === "on",
           pointsTable: parsePoints(form.get("pointsTable")),
           stages: stagesForApi(stages),
         },
@@ -67,7 +66,6 @@ export default function TournamentForm() {
             <input key={game} name="pointsTable" defaultValue={DEFAULT_POINTS[game]} required className={inputClass} />
           </FormField>
         </div>
-        {game === "BGMI" && <GlobalRankingField />}
       </section>
       <section className="rounded-card border border-line bg-white p-5">
         <h2 className="font-bold">Stages</h2>

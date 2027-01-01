@@ -47,8 +47,8 @@ test("two players with the same name are kept apart by their profiles", () => {
   assert.deepEqual(rows.map((row) => row.kills), [17, 3]);
 });
 
-test("only the BGMI list goes by kills", () => {
-  assert.deepEqual([isKillList("BGMI", "india"), isKillList("BGMI", "global"), isKillList("FREE_FIRE", "india")], [true, false, false]);
+test("both BGMI lists go by kills, Free Fire does not", () => {
+  assert.deepEqual([isKillList("BGMI", "india"), isKillList("BGMI", "global"), isKillList("FREE_FIRE", "india")], [true, true, false]);
 });
 
 test("the typed rows of a final are checked", () => {

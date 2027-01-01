@@ -51,7 +51,12 @@ export function PlayerName({ row, game, showFlag }) {
   const className = "flex items-center gap-1.5 font-semibold sm:gap-3";
   const content = (
     <>
-      {showFlag && <TeamFlag team={{ country: row.player?.nationality }} />}
+      {showFlag && (
+        // The same width without a flag, so the photos stay in one line.
+        <span className="w-4 shrink-0 sm:w-[18px]">
+          <TeamFlag team={{ country: row.player?.nationality }} />
+        </span>
+      )}
       <Avatar name={row.name} photo={row.player?.photo} size={32} />
       {row.name}
     </>

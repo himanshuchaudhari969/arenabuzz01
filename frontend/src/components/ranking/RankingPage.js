@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { apiGet } from "@/lib/api";
 import { gameOrNotFound } from "@/lib/data";
-import { rankingLists } from "@/lib/rankings";
+import { MAJOR_NAMES, rankingLists } from "@/lib/rankings";
 import RankingBoard from "./RankingBoard";
 import YearlyRankings from "./YearlyRankings";
 
@@ -51,7 +51,6 @@ async function Rankings({ game, list }) {
 // The backend has the points too (services/majorRanking.js); this is only the explanation.
 const PLACE_POINTS = [35, 29, 24, 20, 17, 14, 12, 10, 8, 7, 6, 5, 4, 3, 2, 1];
 
-const MAJOR_NAMES = { india: "BGIS, BMPS and BMSD", global: "PMGO (both seasons), PMWC and PMGC" };
 
 function MajorRules({ list }) {
   return (

@@ -6,8 +6,9 @@ import ScoreButton from "./ScoreButton";
 
 // The player ranking of one year by kills in the grand finals. The total is a button that opens the kills per final.
 // No teams here: players change them often (owner's choice).
+// showFlags: the flag of the player's own country (world ranking only).
 // K/D in the header is a button too: on (green), the best K/D is first, and everyone keeps their real rank.
-export default function KillRankingTable({ rows, game }) {
+export default function KillRankingTable({ rows, game, showFlags }) {
   const [openKey, setOpenKey] = useState(null);
   const [byKd, setByKd] = useState(false);
   const shown = byKd ? rows.toSorted((a, b) => (b.kd ?? 0) - (a.kd ?? 0)) : rows; // same K/D: the better rank first
@@ -46,7 +47,7 @@ export default function KillRankingTable({ rows, game }) {
                 <tr className={`border-t border-line-soft ${open ? "bg-row-active" : ""}`}>
                   <td className="py-2.5 text-sm font-medium sm:text-[15px]">{row.rank}</td>
                   <td>
-                    <PlayerName row={row} game={game} />
+                    <PlayerName row={row} game={game} showFlag={showFlags} />
                   </td>
                   <td className={`text-right ${byKd ? "font-extrabold text-brand" : "font-medium"}`}>{row.kd?.toFixed(2) ?? "–"}</td>
                   <td className="text-right">

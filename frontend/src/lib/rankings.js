@@ -8,4 +8,7 @@ const LISTS = {
   FREE_FIRE: [{ key: "india", path: "", label: "Free Fire Ranking", name: "Free Fire" }],
 };
 
+// The majors whose Grand Finals make the BGMI rankings, as text. The backend has the list (services/majorRanking.js).
+export const MAJOR_NAMES = { india: "BGIS, BMPS and BMSD", global: "PMGO (both seasons), PMWC and PMGC" };
+
 export const rankingLists = (game) => LISTS[game.code];

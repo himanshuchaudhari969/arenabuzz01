@@ -1,9 +1,9 @@
-// The BGMI player ranking (owner's rule): all kills of a player in the grand finals of the majors in one calendar
+// The BGMI and PUBG Global player rankings (owner's rule): all kills of a player in the grand finals of the majors in one calendar
 // year, added up. Pure calculation; services/playerRankingService.js collects the finals.
 import { majorName } from "./majorRanking.js";
 
 // Lists that go by this rule, with the same majors as the team ranking. The others have the ranking of playerRanking.js.
-const KILL_LISTS = { BGMI: ["india"] };
+const KILL_LISTS = { BGMI: ["india", "global"] };
 export const isKillList = (gameCode, list) => KILL_LISTS[gameCode]?.includes(list) ?? false;
 
 const MAX_RANKED = 100; // the page shows the top 100 (owner's choice)

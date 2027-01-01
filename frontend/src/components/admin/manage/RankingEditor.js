@@ -17,7 +17,7 @@ const isFilled = (row) => COLUMNS.some(({ field }) => (row?.[field] ?? "") !== "
 
 const LISTS = [
   { game: "BGMI", key: "india", label: "BGMI ranking", majors: "BGIS, BMPS and BMSD", example: "BGIS 2027", playersByKills: true },
-  { game: "BGMI", key: "global", label: "PUBG Global ranking", majors: "PMGO (both seasons), PMWC and PMGC", example: 'PMGC 2027" or "PMGO 2027 Season 1' },
+  { game: "BGMI", key: "global", label: "PUBG Global ranking", majors: "PMGO (both seasons), PMWC and PMGC", example: 'PMGC 2027" or "PMGO 2027 Season 1', playersByKills: true },
   { game: "FREE_FIRE", key: "india", label: "Free Fire ranking", note: "Indian teams only." },
 ];
 

@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { apiGet } from "@/lib/api";
 import { gameOrNotFound } from "@/lib/data";
-import { rankingLists } from "@/lib/rankings";
+import { MAJOR_NAMES, rankingLists } from "@/lib/rankings";
 import RankingBoard from "./RankingBoard";
 import YearlyRankings from "./YearlyRankings";
 
@@ -36,7 +36,7 @@ async function PlayerRanking({ game, list }) {
       {year && (
         <section className="mt-5 rounded-card border border-line bg-white px-5 py-4 text-[13px] text-muted sm:px-6">
           <h2 className="mb-2 text-sm font-bold text-ink">How the ranking works</h2>
-          <p>Total Kills = all kills of a player in the Grand Finals of BGIS, BMPS and BMSD in one year.</p>
+          <p>Total Kills = all kills of a player in the Grand Finals of {MAJOR_NAMES[list]} in one year.</p>
           <p className="mt-1">K/D = kills per match.</p>
         </section>
       )}
