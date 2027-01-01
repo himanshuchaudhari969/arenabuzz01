@@ -38,15 +38,17 @@ import {
 } from "../services/manage/tournamentAdmin.js";
 import {
   answerRankingQuestion,
+  getPlayerFinals,
   getPlayerRankingBase,
   getRankingQuestions,
+  savePlayerFinal,
   savePlayerRankingBase,
 } from "../services/playerRankingService.js";
 import { getRankingBase, RANKING_LISTS, saveRankingBase } from "../services/rankingService.js";
 import { HttpError, parseEnum, parseGameCode, parseId, parseText } from "../utils/http.js";
 import { parseNewsInput, parseVideoInput } from "../utils/contentInput.js";
 import { parseCareer, parsePlayerInput, parseSquad, parseTeamInput, parseTeamStats, parseTypedStats } from "../utils/manageInput.js";
-import { parsePlayerRankingBase, parseRankingAnswer, parseRankingBase } from "../utils/rankingInput.js";
+import { parsePlayerFinal, parsePlayerRankingBase, parseRankingAnswer, parseRankingBase } from "../utils/rankingInput.js";
 import {
   parseMatchEdit,
   parseSchedule,
@@ -223,6 +225,16 @@ export function createManageRouter() {
     const game = parseGameCode(req.body?.game);
     const list = parseEnum(req.body.list, RANKING_LISTS, "list", { required: true });
     res.json(await savePlayerRankingBase(game, list, parsePlayerRankingBase(req.body)));
+  });
+
+  // Every player's kills in the grand finals of the majors: { game, name: "BGIS 2026", rows: [{ name, kills, ign? }] }
+  router.get("/player-finals", async (req, res) => {
+    res.json({ finals: await getPlayerFinals(parseGameCode(req.query.game)) });
+  });
+
+  router.put("/player-finals", async (req, res) => {
+    const game = parseGameCode(req.body?.game);
+    res.json({ finals: await savePlayerFinal(game, parsePlayerFinal(req.body)) });
   });
 
   // Players on the site who may be in the player ranking, and the admin's answer: { game, list, name, playerId, same }

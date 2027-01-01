@@ -49,10 +49,31 @@ export function parsePlayerRankingBase(body) {
       score: parseDecimal(row.score, `${name}: score`),
     };
   });
-  const igns = parsed.map((row) => row.ign).filter(Boolean);
-  const twice = igns.find((ign, index) => igns.indexOf(ign) !== index);
-  if (twice) throw new HttpError(400, `${twice} is listed twice`);
+  refuseTwice(parsed.map((row) => row.ign).filter(Boolean));
   return { rows: parsed, restart };
+}
+
+// Checks { name: "BGIS 2026", rows: [{ name, kills, ign? }] }: every player's kills in one grand final.
+export function parsePlayerFinal({ name, rows }) {
+  if (!Array.isArray(rows) || rows.length > MAX_PLAYERS) {
+    throw new HttpError(400, `rows must be a list of at most ${MAX_PLAYERS} players`);
+  }
+  const parsed = rows.map((row) => {
+    const player = parseText(row?.name, "name").trim();
+    return {
+      name: player,
+      ign: row.ign ? parseText(row.ign, "ign").trim() : "",
+      kills: parseInteger(row.kills, `${player}: kills`, { min: 0, max: 1000 }),
+    };
+  });
+  // Two players can have the same name when both have an IGN.
+  refuseTwice(parsed.map((row) => row.ign || row.name.toLowerCase()));
+  return { name: parseText(name, "Tournament name").trim(), rows: parsed };
+}
+
+function refuseTwice(names) {
+  const twice = names.find((name, index) => names.indexOf(name) !== index);
+  if (twice) throw new HttpError(400, `${twice} is listed twice`);
 }
 
 // Checks { name, playerId, same }: is this player on the site the one in the ranking?

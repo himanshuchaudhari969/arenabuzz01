@@ -47,7 +47,7 @@ export default function PlayerRankingTable({ rows, game, showFlags }) {
   );
 }
 
-function PlayerName({ row, game, showFlag }) {
+export function PlayerName({ row, game, showFlag }) {
   const className = "flex items-center gap-1.5 font-semibold sm:gap-3";
   const content = (
     <>

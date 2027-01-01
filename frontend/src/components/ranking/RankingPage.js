@@ -3,8 +3,8 @@ import { Suspense } from "react";
 import { apiGet } from "@/lib/api";
 import { gameOrNotFound } from "@/lib/data";
 import { rankingLists } from "@/lib/rankings";
-import MajorRankings from "./MajorRankings";
 import RankingBoard from "./RankingBoard";
+import YearlyRankings from "./YearlyRankings";
 
 // The team rankings: "india" has Indian teams only, "global" has the whole world.
 export default function RankingPage({ params, list }) {
@@ -30,7 +30,7 @@ async function Rankings({ game, list }) {
       {/* Not shown (owner's choice: the tabs say it already); kept for Google and screen readers. */}
       <h1 className="sr-only">{current.name} team rankings</h1>
       {majors && rows.length > 0 ? (
-        <MajorRankings years={[ranking, ...ranking.olderYears]} game={game} list={list} />
+        <YearlyRankings kind="majors" years={[ranking, ...ranking.olderYears]} game={game} list={list} />
       ) : (
         <RankingBoard kind="teams" rows={rows} game={game} list={list} />
       )}

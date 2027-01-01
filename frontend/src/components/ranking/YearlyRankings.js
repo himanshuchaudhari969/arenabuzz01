@@ -3,13 +3,13 @@
 import { useState } from "react";
 import RankingBoard from "./RankingBoard";
 
-// The BGMI or PUBG Global ranking with a year filter in the search box (owner's choice). A new year appears with its
+// A ranking by grand finals (kind: "majors" or "kills", see RankingBoard) with a year filter in the search box (owner's choice). A new year appears with its
 // first finished major. years: [{ year, rows }], the newest first.
-export default function MajorRankings({ years, game, list }) {
+export default function YearlyRankings({ kind, years, game, list }) {
   const [open, setOpen] = useState(years[0].year);
   const { rows } = years.find((entry) => entry.year === open);
   return (
-    <RankingBoard kind="majors" rows={rows} game={game} list={list}>
+    <RankingBoard kind={kind} rows={rows} game={game} list={list}>
       <YearFilter years={years.map((entry) => entry.year)} value={open} onChange={setOpen} />
     </RankingBoard>
   );

@@ -2,20 +2,24 @@
 
 import { useState } from "react";
 import { searchRows } from "@/lib/rankingSearch";
+import KillRankingTable from "./KillRankingTable";
 import MajorRankingTable from "./MajorRankingTable";
 import PlayerRankingTable from "./PlayerRankingTable";
 import RankingTable from "./RankingTable";
 import RankingTabs from "./RankingTabs";
 
 const TEAMS = { path: "/rankings", label: "Search team", namesOf: (row) => [row.team.name, row.team.shortName, row.team.nameNow] };
+const PLAYERS = { path: "/rankings/players", label: "Search player", namesOf: (row) => [row.name] };
 const KINDS = {
   teams: { ...TEAMS, Table: RankingTable },
   majors: { ...TEAMS, Table: MajorRankingTable },
-  players: { path: "/rankings/players", Table: PlayerRankingTable, label: "Search player", namesOf: (row) => [row.name] },
+  players: { ...PLAYERS, Table: PlayerRankingTable },
+  kills: { ...PLAYERS, Table: KillRankingTable },
 };
 
 // The tabs, a search box under them (on laptops too, owner's choice), and the ranking table.
-// kind: "teams", "majors" (teams by grand final places) or "players". children: a filter at the right end of the
+// kind: "teams", "majors" (teams by grand final places), "players" or "kills"
+// (players by kills in the grand finals). children: a filter at the right end of the
 // search box. A search only hides rows: everyone keeps their real rank.
 export default function RankingBoard({ kind, rows, game, list, children }) {
   const { path, Table, label, namesOf } = KINDS[kind];
@@ -39,7 +43,7 @@ export default function RankingBoard({ kind, rows, game, list, children }) {
       {shown.length > 0 && <Table rows={shown} game={game} showFlags={list === "global"} />}
       {rows.length > 0 && shown.length === 0 && (
         <p className="rounded-card border border-line bg-white px-5 py-6 text-sm text-muted">
-          No {kind === "players" ? "player" : "team"} found for “{search.trim()}”.
+          No {path === PLAYERS.path ? "player" : "team"} found for “{search.trim()}”.
         </p>
       )}
     </>

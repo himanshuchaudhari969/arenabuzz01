@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useAdminApi } from "@/lib/adminSession";
+import PlayerFinalsForm from "./PlayerFinalsForm";
 import PlayerRankingForm from "./PlayerRankingForm";
 import { FormError, inputClass, primaryButton } from "./FormField";
 
@@ -15,7 +16,7 @@ const COLUMNS = [
 const isFilled = (row) => COLUMNS.some(({ field }) => (row?.[field] ?? "") !== "");
 
 const LISTS = [
-  { game: "BGMI", key: "india", label: "BGMI ranking", majors: "BGIS, BMPS and BMSD", example: "BGIS 2027" },
+  { game: "BGMI", key: "india", label: "BGMI ranking", majors: "BGIS, BMPS and BMSD", example: "BGIS 2027", playersByKills: true },
   { game: "BGMI", key: "global", label: "PUBG Global ranking", majors: "PMGO (both seasons), PMWC and PMGC", example: 'PMGC 2027" or "PMGO 2027 Season 1' },
   { game: "FREE_FIRE", key: "india", label: "Free Fire ranking", note: "Indian teams only." },
 ];
@@ -50,7 +51,8 @@ export default function RankingEditor() {
           </button>
         ))}
       </div>
-      {kind === "Players" && <PlayerRankingForm key={list.label} list={list} />}
+      {kind === "Players" &&
+        (list.playersByKills ? <PlayerFinalsForm list={list} /> : <PlayerRankingForm key={list.label} list={list} />)}
       {kind === "Teams" && (list.majors ? <MajorsNote list={list} /> : <RankingForm key={list.label} list={list} />)}
     </div>
   );

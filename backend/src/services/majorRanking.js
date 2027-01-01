@@ -26,7 +26,7 @@ export function parseMajor(name, majors) {
 }
 
 // The other way round: "PMGO S1" of 2026 → "PMGO 2026 S1".
-const majorName = (series, year) => series.replace(/^\S+/, (event) => `${event} ${year}`);
+export const majorName = (series, year) => series.replace(/^\S+/, (event) => `${event} ${year}`);
 
 // Better score first. Same score: the better best place, then the better second best, and so on.
 function compare(a, b) {

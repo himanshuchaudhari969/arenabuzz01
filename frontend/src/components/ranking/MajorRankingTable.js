@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Fragment, useState } from "react";
 import TeamFlag from "@/components/ui/TeamFlag";
 import TeamLogo from "@/components/ui/TeamLogo";
+import ScoreButton from "./ScoreButton";
 
 // The BGMI or PUBG Global team ranking of one year: the rank score is a button that opens how it was made (owner's choice).
 // A team has its name of that year; the link opens its page, which has the latest name (owner's choice).
@@ -37,18 +38,12 @@ export default function MajorRankingTable({ rows, game, showFlags = false }) {
                     </Link>
                   </td>
                   <td className="text-right">
-                    <button
-                      type="button"
+                    <ScoreButton
+                      value={row.rankScore}
+                      label={`${row.team.name}: rank score ${row.rankScore}, show how`}
+                      open={open}
                       onClick={() => setOpenId(open ? null : row.team._id)}
-                      aria-expanded={open}
-                      aria-label={`${row.team.name}: rank score ${row.rankScore}, show how`}
-                      className="inline-flex h-10 min-w-16 cursor-pointer items-center justify-end gap-2.5 text-[15px] font-extrabold hover:text-brand sm:text-base"
-                    >
-                      {row.rankScore}
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" strokeWidth="2.5" className={`stroke-muted ${open ? "rotate-180" : ""}`} aria-hidden="true">
-                        <path d="M5 9l7 7 7-7" />
-                      </svg>
-                    </button>
+                    />
                   </td>
                 </tr>
                 {open && (

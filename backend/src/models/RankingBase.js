@@ -40,6 +40,22 @@ const playerListSchema = new mongoose.Schema(
   { _id: false },
 );
 
+// Every player's kills in one grand final that was not run live on the site, see services/killRanking.js.
+const playerFinalSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true }, // "BGIS 2026"
+    rows: [
+      {
+        _id: false,
+        name: { type: String, required: true, trim: true },
+        playerId: optionalRef("Player"),
+        kills: count,
+      },
+    ],
+  },
+  { _id: false },
+);
+
 // The starting numbers of a game's team rankings, one document per game: the Indian ranking in
 // startsAt and rows, the world ranking in global. The player rankings are in players.
 // Each can be missing until the admin saves it.
@@ -51,6 +67,7 @@ const rankingBaseSchema = new mongoose.Schema(
     rows: { type: [baseRowSchema], default: [] },
     global: { type: globalSchema, default: null },
     players: { india: playerListSchema, global: playerListSchema },
+    playerFinals: { type: [playerFinalSchema], default: [] },
   },
   { timestamps: true },
 );
