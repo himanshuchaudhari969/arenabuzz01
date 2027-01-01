@@ -13,7 +13,7 @@ export default function KillRankingTable({ rows, game }) {
       <table className="w-full border-collapse text-[13px] sm:text-sm">
         <thead>
           <tr className="text-left text-xs text-muted">
-            <th className="w-8 py-2.5 font-semibold sm:w-12">#</th>
+            <th className="w-11 py-2.5 font-semibold sm:w-14">Rank</th>
             <th className="font-semibold">Player</th>
             <th className="pr-7 text-right font-semibold">Total Kills</th>
           </tr>
