@@ -53,7 +53,7 @@ export function parsePlayerRankingBase(body) {
   return { rows: parsed, restart };
 }
 
-// Checks { name: "BGIS 2026", rows: [{ name, kills, ign? }] }: every player's kills in one grand final.
+// Checks { name: "BGIS 2026", rows: [{ name, kills, matches, ign? }] }: every player in one grand final.
 export function parsePlayerFinal({ name, rows }) {
   if (!Array.isArray(rows) || rows.length > MAX_PLAYERS) {
     throw new HttpError(400, `rows must be a list of at most ${MAX_PLAYERS} players`);
@@ -64,6 +64,7 @@ export function parsePlayerFinal({ name, rows }) {
       name: player,
       ign: row.ign ? parseText(row.ign, "ign").trim() : "",
       kills: parseInteger(row.kills, `${player}: kills`, { min: 0, max: 1000 }),
+      matches: parseInteger(row.matches, `${player}: matches`, { min: 1, max: 100 }),
     };
   });
   // Two players can have the same name when both have an IGN.

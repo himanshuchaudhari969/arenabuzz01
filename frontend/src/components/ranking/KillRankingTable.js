@@ -15,7 +15,8 @@ export default function KillRankingTable({ rows, game }) {
           <tr className="text-left text-xs text-muted">
             <th className="w-11 py-2.5 font-semibold sm:w-14">Rank</th>
             <th className="font-semibold">Player</th>
-            <th className="pr-7 text-right font-semibold">Total Kills</th>
+            <th className="text-right font-semibold">K/D</th>
+            <th className="w-28 pr-7 text-right font-semibold">Total Kills</th>
           </tr>
         </thead>
         <tbody>
@@ -29,6 +30,7 @@ export default function KillRankingTable({ rows, game }) {
                   <td>
                     <PlayerName row={row} game={game} />
                   </td>
+                  <td className="text-right font-medium">{row.kd?.toFixed(2) ?? "–"}</td>
                   <td className="text-right">
                     <ScoreButton
                       value={row.kills}
@@ -40,7 +42,7 @@ export default function KillRankingTable({ rows, game }) {
                 </tr>
                 {open && (
                   <tr className="bg-row-detail">
-                    <td colSpan={3} className="px-3 pt-1 pb-3 sm:px-12">
+                    <td colSpan={4} className="px-3 pt-1 pb-3 sm:px-12">
                       <Results results={row.results} />
                     </td>
                   </tr>
@@ -60,13 +62,15 @@ function Results({ results }) {
       <thead>
         <tr className="text-left text-xs text-muted">
           <th className="py-2 font-semibold">Grand Finals</th>
+          <th className="text-right font-semibold">Matches</th>
           <th className="text-right font-semibold">Kills</th>
         </tr>
       </thead>
       <tbody>
-        {results.map(({ name, kills }) => (
+        {results.map(({ name, kills, matches }) => (
           <tr key={name} className="border-t border-line-soft">
             <td className="py-2 font-semibold">{name}</td>
+            <td className="text-right">{matches || "–"}</td>
             <td className="text-right font-bold">{kills ?? "–"}</td>
           </tr>
         ))}

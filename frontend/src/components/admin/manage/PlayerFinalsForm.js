@@ -7,7 +7,7 @@ import FormField, { FormError, inputClass, primaryButton } from "./FormField";
 
 const chip = (on) => `h-10 rounded-lg border px-3 text-sm font-semibold ${on ? "border-brand text-brand" : "border-line bg-white"}`;
 
-// Every player's kills in the grand finals of the majors, one final at a time. They make the player ranking.
+// Every player's kills and matches in the grand finals of the majors, one final at a time. They make the player ranking.
 export default function PlayerFinalsForm({ list }) {
   const { token, request } = useAdminApi();
   const [finals, setFinals] = useState(null);
@@ -75,14 +75,14 @@ export default function PlayerFinalsForm({ list }) {
           <FormField label="Tournament">
             <input name="final" value={name} onChange={(e) => setName(e.target.value)} placeholder={list.example} required className={`max-w-xs ${inputClass}`} />
           </FormField>
-          <FormField label="Name, Kills, IGN on the site (optional). Empty: the final is removed">
+          <FormField label="Name, Kills, Matches, IGN on the site (optional). Empty: the final is removed">
             <textarea
               name="kills"
               value={text}
               onChange={(e) => setText(e.target.value)}
               rows={20}
               spellCheck={false}
-              placeholder="Legit, 38, SOUL.LEGIT"
+              placeholder="Legit, 38, 18, SOUL.LEGIT"
               className="w-full rounded-lg border border-field-line bg-white p-3 text-sm outline-none focus:border-brand"
             />
           </FormField>

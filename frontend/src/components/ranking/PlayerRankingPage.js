@@ -37,6 +37,7 @@ async function PlayerRanking({ game, list }) {
         <section className="mt-5 rounded-card border border-line bg-white px-5 py-4 text-[13px] text-muted sm:px-6">
           <h2 className="mb-2 text-sm font-bold text-ink">How the ranking works</h2>
           <p>Total Kills = all kills of a player in the Grand Finals of BGIS, BMPS and BMSD in one year.</p>
+          <p className="mt-1">K/D = kills per match.</p>
         </section>
       )}
       {rows.length > 0 && !year && (

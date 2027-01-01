@@ -8,7 +8,7 @@ const majors = MAJORS.BGMI.india;
 const final = (series, year, ...rows) => ({
   series,
   year,
-  rows: rows.map(([name, kills, playerId = null]) => ({ name, kills, playerId })),
+  rows: rows.map(([name, kills, playerId = null, matches = 18]) => ({ name, kills, matches, playerId })),
 });
 
 test("kills of all finals of a year are added up, per year", () => {
@@ -24,15 +24,17 @@ test("kills of all finals of a year are added up, per year", () => {
     name: "Legit",
     player: { _id: "p1", photo: "x.png", nationality: "" },
     kills: 71,
-    results: [{ name: "BGIS 2026", kills: 38 }, { name: "BMSD 2026", kills: 33 }],
+    matches: 36,
+    kd: 1.97,
+    results: [{ name: "BGIS 2026", kills: 38, matches: 18 }, { name: "BMSD 2026", kills: 33, matches: 18 }],
   });
   assert.deepEqual([now.rows[1].name, now.rows[1].kills, now.rows[1].player], ["Mafia", 38, null]);
 });
 
-test("same kills: fewer finals is higher, otherwise the rank is shared", () => {
+test("same kills: fewer matches is higher, otherwise the rank is shared", () => {
   const finals = [
     final("BGIS", 2026, ["A", 20], ["B", 40], ["D", 20]),
-    final("BMPS", 2026, ["A", 20], ["C", 1], ["D", 20]),
+    final("BMPS", 2026, ["A", 20, null, 18], ["C", 1], ["D", 20]),
   ];
   const [{ rows }] = buildKillRankings({ finals, players: [], majors });
   assert.deepEqual(rows.map((row) => [row.rank, row.name]), [[1, "B"], [2, "A"], [2, "D"], [4, "C"]]);
@@ -50,8 +52,9 @@ test("only the BGMI list goes by kills", () => {
 });
 
 test("the typed rows of a final are checked", () => {
-  const rows = [{ name: "Omega", kills: 3, ign: "OR.Omega" }, { name: "Omega", kills: 17, ign: "Omega" }];
+  const rows = [{ name: "Omega", kills: 3, matches: 18, ign: "OR.Omega" }, { name: "Omega", kills: 17, matches: 18, ign: "Omega" }];
   assert.equal(parsePlayerFinal({ name: " BMSD 2026 ", rows }).name, "BMSD 2026");
-  assert.throws(() => parsePlayerFinal({ name: "BMSD 2026", rows: [{ name: "A", kills: 1 }, { name: "a", kills: 2 }] }), /listed twice/);
+  assert.throws(() => parsePlayerFinal({ name: "BMSD 2026", rows: [{ name: "A", kills: 1, matches: 2 }, { name: "a", kills: 2, matches: 2 }] }), /listed twice/);
   assert.throws(() => parsePlayerFinal({ name: "BMSD 2026", rows: [{ name: "A", kills: -1 }] }), /kills/);
+  assert.throws(() => parsePlayerFinal({ name: "BMSD 2026", rows: [{ name: "A", kills: 1 }] }), /matches/);
 });

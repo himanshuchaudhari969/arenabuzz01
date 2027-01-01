@@ -227,7 +227,7 @@ export function createManageRouter() {
     res.json(await savePlayerRankingBase(game, list, parsePlayerRankingBase(req.body)));
   });
 
-  // Every player's kills in the grand finals of the majors: { game, name: "BGIS 2026", rows: [{ name, kills, ign? }] }
+  // Every player's kills in the grand finals of the majors: { game, name: "BGIS 2026", rows: [{ name, kills, matches, ign? }] }
   router.get("/player-finals", async (req, res) => {
     res.json({ finals: await getPlayerFinals(parseGameCode(req.query.game)) });
   });

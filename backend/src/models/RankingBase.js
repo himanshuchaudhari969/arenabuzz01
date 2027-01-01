@@ -50,6 +50,7 @@ const playerFinalSchema = new mongoose.Schema(
         name: { type: String, required: true, trim: true },
         playerId: optionalRef("Player"),
         kills: count,
+        matches: count,
       },
     ],
   },

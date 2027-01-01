@@ -12,12 +12,13 @@ const MAX_RANKED = 100; // the page shows the top 100 (owner's choice)
 const keyOf = (row) => (row.playerId ? String(row.playerId) : `name:${row.name.trim().toLowerCase()}`);
 
 /**
- * finals:  [{ series, year, rows: [{ name, playerId, kills }] }], at most one per series and year
+ * finals:  [{ series, year, rows: [{ name, playerId, kills, matches }] }], at most one per series and year
  * players: documents of the linked players
  *
- * Returns [{ year, rows: [{ rank, name, player, kills, results: [{ name, kills }] }] }], the newest year first.
- * Same kills: whoever needed fewer finals is higher. `results` has the finals of that year, in the order of
- * `majors`; kills is null in a final the player did not play.
+ * Returns [{ year, rows: [{ rank, name, player, kills, matches, kd, results: [{ name, kills, matches }] }] }], the
+ * newest year first. K/D is kills per match, as in the official PUBG Mobile esports statistics.
+ * Same kills: whoever needed fewer matches is higher. `results` has the finals of that year, in the order of
+ * `majors`; kills and matches are null in a final the player did not play.
  */
 export function buildKillRankings({ finals, players, majors }) {
   const playerById = new Map(players.map((player) => [String(player._id), player]));
@@ -27,24 +28,30 @@ export function buildKillRankings({ finals, players, majors }) {
     const totals = new Map();
     for (const { series, rows } of played) {
       for (const row of rows) {
-        const total = totals.get(keyOf(row)) ?? { kills: 0, finals: new Map() };
+        const total = totals.get(keyOf(row)) ?? { kills: 0, matches: 0, finals: new Map() };
         total.name = row.name; // the newest spelling
         total.playerId = row.playerId;
         total.kills += row.kills;
-        total.finals.set(series, row.kills);
+        total.matches += row.matches ?? 0;
+        total.finals.set(series, row);
         totals.set(keyOf(row), total);
       }
     }
     const sorted = [...totals.values()].sort(
-      (a, b) => b.kills - a.kills || a.finals.size - b.finals.size || a.name.localeCompare(b.name),
+      (a, b) => b.kills - a.kills || a.matches - b.matches || a.name.localeCompare(b.name),
     );
-    const rankOf = (row) => 1 + sorted.findIndex((other) => other.kills === row.kills && other.finals.size === row.finals.size);
+    const rankOf = (row) => 1 + sorted.findIndex((other) => other.kills === row.kills && other.matches === row.matches);
     const rows = sorted.slice(0, MAX_RANKED).map((row) => ({
       rank: rankOf(row),
       name: row.name,
       player: profileOf(playerById.get(String(row.playerId))),
       kills: row.kills,
-      results: played.map(({ series }) => ({ name: majorName(series, year), kills: row.finals.get(series) ?? null })),
+      matches: row.matches,
+      kd: row.matches > 0 ? Number((row.kills / row.matches).toFixed(2)) : null,
+      results: played.map(({ series }) => {
+        const { kills = null, matches = null } = row.finals.get(series) ?? {};
+        return { name: majorName(series, year), kills, matches };
+      }),
     }));
     return { year, rows };
   });

@@ -51,7 +51,7 @@ async function getKillRanking(game, majors) {
   return { year: latest?.year ?? null, rows: latest?.rows ?? [], olderYears };
 }
 
-// The completed majors on the site that were run live, with every player's kills in the final stage.
+// The completed majors on the site that were run live, with every player's kills and matches in the final stage.
 async function finalsOnSite(game, majors, isTyped) {
   const tournaments = await Tournament.find({ gameId: game._id, status: "completed" }).select("name stages").lean();
   const finals = await Promise.all(
@@ -62,13 +62,13 @@ async function finalsOnSite(game, majors, isTyped) {
       const matchIds = await Match.find({ stageId: stage._id, status: "finished" }).distinct("_id");
       const totals = await MatchPlayerStat.aggregate([
         { $match: { matchId: { $in: matchIds } } },
-        { $group: { _id: "$playerId", kills: { $sum: "$kills" } } },
+        { $group: { _id: "$playerId", kills: { $sum: "$kills" }, matches: { $sum: 1 } } },
       ]);
       const players = await Player.find({ _id: { $in: totals.map((total) => total._id) } }).select("ign").lean();
       const ignOf = new Map(players.map((player) => [String(player._id), player.ign]));
       const rows = totals
         .filter((total) => ignOf.has(String(total._id)))
-        .map((total) => ({ name: withoutTag(ignOf.get(String(total._id))), playerId: total._id, kills: total.kills }));
+        .map((total) => ({ name: withoutTag(ignOf.get(String(total._id))), playerId: total._id, kills: total.kills, matches: total.matches }));
       return rows.length > 0 ? [{ ...major, rows }] : [];
     }),
   );
@@ -87,7 +87,7 @@ export async function getPlayerFinals(gameCode) {
   const ignOf = new Map(players.map((player) => [String(player._id), player.ign]));
   return finals.map(({ name, rows }) => ({
     name,
-    rows: rows.map((row) => ({ name: row.name, kills: row.kills, ign: ignOf.get(String(row.playerId)) ?? "" })),
+    rows: rows.map((row) => ({ name: row.name, kills: row.kills, matches: row.matches ?? 0, ign: ignOf.get(String(row.playerId)) ?? "" })),
   }));
 }
 
