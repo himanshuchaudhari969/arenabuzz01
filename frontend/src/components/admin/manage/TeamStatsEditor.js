@@ -91,14 +91,14 @@ export default function TeamStatsEditor({ saved, busy, onSave }) {
         ))}
       </div>
 
-      <h2 className="mt-6 font-bold">Tournament → Matches</h2>
+      <h2 className="mt-6 font-bold">Tournaments → Matches</h2>
       <p className="mb-3 text-sm text-muted">
         The team&apos;s numbers per tournament, up to the same day as the overall stats. Later matches on ArenaBuzz are added
         by themselves.
       </p>
       <TournamentRows rows={played} setRows={setPlayed} columns={PLAYED} empty={EMPTY_PLAYED} />
 
-      <h2 className="mt-6 font-bold">Tournament → Result</h2>
+      <h2 className="mt-6 font-bold">Tournaments → Result</h2>
       <p className="mb-3 text-sm text-muted">
         Tournaments on ArenaBuzz are listed by themselves. Add one here only if it is not on the site, or, with exactly
         the same name, to fill in the prize won. A 1st place in a final also shows under Achievements.

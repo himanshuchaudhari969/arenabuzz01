@@ -39,7 +39,7 @@ async function TeamProfile({ game, id }) {
   const tabs = [
     { key: "info", label: "Info", content: <TeamInfo team={team} /> },
     { key: "roster", label: "Current roster", content: <TeamRoster game={game} players={team.players} /> },
-    { key: "tournament", label: "Tournament", content: <TeamTournaments game={game} played={team.played} results={team.results} /> },
+    { key: "tournament", label: "Tournaments", content: <TeamTournaments game={game} played={team.played} results={team.results} /> },
     { key: "titles", label: "Achievements", content: <TeamTitles titles={team.titles} /> },
     { key: "matches", label: "Recent matches", content: <RecentMatches game={game} matches={team.recentMatches} /> },
   ];

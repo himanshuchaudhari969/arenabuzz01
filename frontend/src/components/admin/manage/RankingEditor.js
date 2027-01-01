@@ -64,7 +64,7 @@ function MajorsNote({ list }) {
     <p className="mt-4 rounded-card border border-line bg-white p-5 text-sm">
       This ranking is made by itself from the Grand Finals places in {list.majors} of each year. A tournament on
       ArenaBuzz counts when it is completed; its name must be like &quot;{list.example}&quot;. For one that is not on the
-      site, type each team&apos;s place on the team&apos;s page, under &quot;Tournament → Result&quot;.
+      site, type each team&apos;s place on the team&apos;s page, under &quot;Tournaments → Result&quot;.
     </p>
   );
 }

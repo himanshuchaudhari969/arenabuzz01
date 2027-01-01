@@ -1,7 +1,7 @@
 // The two games. `slug` is used in URLs (/bgmi, /free-fire), `code` by the backend.
 // The match winner is shown with a gold medal; its label is "Chicken dinner" (BGMI) or "Booyah!" (Free Fire).
 // `by` is written above the winner's name on the match result page (owner's choice); `short` heads a narrow column on a team's
-// Tournament button. "WWCD" is used only in these two places.
+// Tournaments button. "WWCD" is used only in these two places.
 // `tab` is the name in the site header only (owner's choice). `searchName` is in the titles and descriptions
 // Google shows for the menu pages. Everywhere else `name` is used.
 export const GAMES = [
