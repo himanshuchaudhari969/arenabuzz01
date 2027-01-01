@@ -12,7 +12,7 @@ export default function TeamTournaments({ game, played, results }) {
       <div className="mb-2 flex gap-2.5">
         {[
           ["matches", "Matches"],
-          ["result", "Result"],
+          ["result", "Results"],
         ].map(([key, label]) => (
           <button
             key={key}

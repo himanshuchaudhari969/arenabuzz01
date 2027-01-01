@@ -98,7 +98,7 @@ export default function TeamStatsEditor({ saved, busy, onSave }) {
       </p>
       <TournamentRows rows={played} setRows={setPlayed} columns={PLAYED} empty={EMPTY_PLAYED} />
 
-      <h2 className="mt-6 font-bold">Tournaments → Result</h2>
+      <h2 className="mt-6 font-bold">Tournaments → Results</h2>
       <p className="mb-3 text-sm text-muted">
         Tournaments on ArenaBuzz are listed by themselves. Add one here only if it is not on the site, or, with exactly
         the same name, to fill in the prize won. A 1st place in a final also shows under Achievements.
