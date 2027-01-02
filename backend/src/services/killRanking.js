@@ -6,8 +6,6 @@ import { majorName } from "./majorRanking.js";
 const KILL_LISTS = { BGMI: ["india", "global"] };
 export const isKillList = (gameCode, list) => KILL_LISTS[gameCode]?.includes(list) ?? false;
 
-const MAX_RANKED = 100; // the page shows the top 100 (owner's choice)
-
 // A player with a profile is the same person under any name; one without a profile goes by the name.
 const keyOf = (row) => (row.playerId ? String(row.playerId) : `name:${row.name.trim().toLowerCase()}`);
 
@@ -41,7 +39,7 @@ export function buildKillRankings({ finals, players, majors }) {
       (a, b) => b.kills - a.kills || a.matches - b.matches || a.name.localeCompare(b.name),
     );
     const rankOf = (row) => 1 + sorted.findIndex((other) => other.kills === row.kills && other.matches === row.matches);
-    const rows = sorted.slice(0, MAX_RANKED).map((row) => ({
+    const rows = sorted.map((row) => ({
       rank: rankOf(row),
       name: row.name,
       player: profileOf(playerById.get(String(row.playerId))),

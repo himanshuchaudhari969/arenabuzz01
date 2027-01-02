@@ -2,6 +2,7 @@ import { Match, MatchPlayerStat, Player, Tournament } from "../models/index.js";
 import { groupBy } from "../utils/groupBy.js";
 import { notFound } from "../utils/http.js";
 import { hideUnknownJoinDates } from "./manage/rosterRules.js";
+import { findPlayerRanks } from "./playerRankingService.js";
 import { searchPlayers } from "./playerSearch.js";
 import { summarizeOverall, summarizePlayerStats, summarizeTypedStats } from "./playerStats.js";
 import { TEAM_FIELDS } from "./selects.js";
@@ -76,6 +77,7 @@ export async function getPlayer(playerId) {
   const { teamId: team, gameId: game, careerHistory, ...bio } = player;
   return {
     ...bio,
+    ranks: await findPlayerRanks(game.code, player._id),
     team, // null = free agent
     game,
     // A team that was deleted later has no page any more, so its entry is left out.

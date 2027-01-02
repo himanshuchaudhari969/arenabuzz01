@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { buildKillRankings, isKillList } from "../src/services/killRanking.js";
 import { MAJORS } from "../src/services/majorRanking.js";
+import { rankOfPlayer } from "../src/services/playerRankingService.js";
 import { parsePlayerFinal } from "../src/utils/rankingInput.js";
 
 const majors = MAJORS.BGMI.india;
@@ -49,6 +50,13 @@ test("two players with the same name are kept apart by their profiles", () => {
 
 test("both BGMI lists go by kills, Free Fire does not", () => {
   assert.deepEqual([isKillList("BGMI", "india"), isKillList("BGMI", "global"), isKillList("FREE_FIRE", "india")], [true, true, false]);
+});
+
+test("a player's rank is found past the top 100, and is null without a place", () => {
+  const rows = Array.from({ length: 120 }, (_, i) => [`P${i}`, 200 - i, `id${i}`]);
+  const [ranking] = buildKillRankings({ finals: [final("BGIS", 2026, ...rows)], players: rows.map(([, , _id]) => ({ _id })), majors });
+  assert.equal(rankOfPlayer(ranking.rows, "id112"), 113);
+  assert.equal(rankOfPlayer(ranking.rows, "other"), null);
 });
 
 test("the typed rows of a final are checked", () => {
