@@ -191,6 +191,10 @@ Live data is entered by one admin at `/admin`.
 
 Secrets live only in `.env` files and in the hosts' settings. They are never committed; see the `.env.example` files.
 
+### When the server gets stuck
+
+Render's free server can get stuck on "502 Bad Gateway". The `Server watch` workflow checks `/api/health` about every 15 minutes, and after five failed checks in a row it deploys the backend again. It needs the repository secret `RENDER_DEPLOY_HOOK_URL` (Render → Settings → Deploy Hook). By hand: Render → Manual Deploy → Deploy latest commit.
+
 ### Database backup
 
 Atlas's free plan keeps no backups, so take one yourself (for example before and after every match day). From `backend/`:
