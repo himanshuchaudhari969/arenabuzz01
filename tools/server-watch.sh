@@ -4,6 +4,7 @@
 #
 # HEALTH_URL       the backend's health check
 # DEPLOY_HOOK_URL  the service's secret deploy hook (Render → Settings → Deploy Hook)
+# FORCE_DEPLOY     "true" deploys even when the server is up, to test the deploy hook
 # PAUSE            seconds between two checks (default 45)
 set -euo pipefail
 
@@ -23,22 +24,25 @@ is_up() {
   return 1
 }
 
-if is_up "$CHECKS"; then
+if [[ ${FORCE_DEPLOY:-} == true ]]; then
+  echo "Test: deploying although nothing was checked."
+elif is_up "$CHECKS"; then
   echo "The server is up."
   exit 0
+else
+  echo "::warning::The server is down. Deploying it again."
 fi
 
 if [[ -z ${DEPLOY_HOOK_URL:-} ]]; then
-  echo "::error::The server is down, and the secret RENDER_DEPLOY_HOOK_URL is missing."
+  echo "::error::Cannot deploy: the secret RENDER_DEPLOY_HOOK_URL is missing."
   exit 1
 fi
 
-echo "::warning::The server is down. Deploying it again."
 curl -fsS -o /dev/null --max-time 60 -X POST "$DEPLOY_HOOK_URL"
 sleep "$PAUSE"
 
 if is_up "$CHECKS_AFTER"; then
-  echo "The server is up again."
+  echo "Deploy sent, and the server is up."
 else
   echo "::error::The server is still down after a new deploy. Look at its logs on Render."
   exit 1
