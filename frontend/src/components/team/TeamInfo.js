@@ -1,6 +1,5 @@
 import TeamFlag from "@/components/ui/TeamFlag";
-
-const rankLabel = (rank) => (rank ? `#${rank}` : "–");
+import { rankLabel } from "@/lib/rankings";
 
 // Details of the team. A line without a value is left out, but a rank is always there: "–" when out of the ranking.
 // The India rank is only for Indian teams.

@@ -1,7 +1,13 @@
 import { formatDate, formatYear } from "@/lib/format";
+import { rankLabel, rankingLists } from "@/lib/rankings";
 
-// Personal details. A line without a value is left out.
-export default function Biodata({ player }) {
+// Without a nationality, the country of the team decides.
+const isIndian = ({ nationality, team }) => (nationality ? nationality === "Indian" : team?.country === "India");
+
+// Personal details. A line without a value is left out, but a rank is always there: "–" when out of the ranking.
+// The rank in the game's Indian list (e.g. "BGMI rank") is only for Indian players.
+export default function Biodata({ player, game }) {
+  const { name: listName } = rankingLists(game).find((list) => list.key === "india");
   const rows = [
     ["Real name", player.realName],
     ["Born", player.dateOfBirth && formatDate(player.dateOfBirth)],
@@ -9,6 +15,8 @@ export default function Biodata({ player }) {
     ["Hometown", player.hometown],
     ["Role", player.role],
     ["Current team", player.team?.name ?? "No current team"],
+    [`${listName} rank`, isIndian(player) && rankLabel(player.ranks.india)],
+    ["Global rank", rankLabel(player.ranks.global)],
     ["Jersey", player.jersey && `#${player.jersey}`],
     ["Years active", player.proDebut && `${formatYear(player.proDebut)} – present`],
     ["Device", player.device],

@@ -37,7 +37,7 @@ async function PlayerProfile({ game, id }) {
 
   const { stats, team, tournamentHistory } = player;
   const tabs = [
-    { key: "biodata", label: "Biodata", content: <Biodata player={player} /> },
+    { key: "biodata", label: "Biodata", content: <Biodata player={player} game={game} /> },
     { key: "career", label: "Career", content: <CareerTable game={game} history={tournamentHistory} /> },
     {
       key: "teams",
@@ -67,6 +67,9 @@ async function PlayerProfile({ game, id }) {
                 )}
               </p>
               <h1 className="text-[22px] leading-tight sm:mt-1 font-extrabold break-words sm:text-[36px]">{player.ign}</h1>
+              <p className="text-[15px] leading-tight font-bold sm:mt-1 sm:text-lg">
+                Global Rank <span className="text-gold">#{player.ranks.global ?? "__"}</span>
+              </p>
             </div>
           </div>
           {stats.matches > 0 && <OverallStats stats={stats} tournamentCount={tournamentHistory.length} />}

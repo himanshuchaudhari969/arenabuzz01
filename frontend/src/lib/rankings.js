@@ -12,3 +12,6 @@ const LISTS = {
 export const MAJOR_NAMES = { india: "BGIS, BMPS and BMSD", global: "PMGO (both seasons), PMWC and PMGC" };
 
 export const rankingLists = (game) => LISTS[game.code];
+
+// A rank on a profile: "–" when out of the ranking.
+export const rankLabel = (rank) => (rank ? `#${rank}` : "–");
