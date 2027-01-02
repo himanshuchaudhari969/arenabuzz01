@@ -54,7 +54,7 @@ async function PlayerProfile({ game, id }) {
             <Avatar name={player.ign} photo={player.photo} size={112} dark sizeClass="size-18! text-[22px]! sm:size-28! sm:text-[36px]!" />
             <div className="min-w-0">
               <p className="text-[13px] font-semibold text-night-muted sm:text-sm">
-                {game.name} · {player.role} ·{" "}
+                {player.role} ·{" "}
                 {team ? (
                   <span className="inline-block">
                     <Link href={`/${game.slug}/teams/${team._id}`} className="text-night-link hover:underline">
