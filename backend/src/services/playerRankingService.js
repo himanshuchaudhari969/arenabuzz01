@@ -3,7 +3,7 @@ import { HttpError } from "../utils/http.js";
 import { findGameByCode } from "./gameService.js";
 import { buildKillRankings, isKillList } from "./killRanking.js";
 import { MAJORS, parseMajor } from "./majorRanking.js";
-import { buildPlayerRanking, MAX_RANKED } from "./playerRanking.js";
+import { buildPlayerRanking } from "./playerRanking.js";
 import { isIndian } from "./ranking.js";
 import { rankingQuestions } from "./rankingNames.js";
 import { countedTournaments, RANKING_LISTS } from "./rankingService.js";
@@ -19,21 +19,6 @@ async function findBase(game, list) {
 const playerIdsOf = (rows) => rows.map((row) => row.playerId).filter(Boolean);
 
 export async function getPlayerRanking(gameCode, list) {
-  const { rows, olderYears, ...ranking } = await fullRanking(gameCode, list);
-  const top = (all) => all.slice(0, MAX_RANKED);
-  return { ...ranking, rows: top(rows), ...(olderYears && { olderYears: olderYears.map((y) => ({ ...y, rows: top(y.rows) })) }) };
-}
-
-// The player's rank in both lists of the game, past the top 100 too; null when not ranked.
-export async function findPlayerRanks(gameCode, playerId) {
-  const [india, global] = await Promise.all(RANKING_LISTS.map((list) => fullRanking(gameCode, list)));
-  return { india: rankOfPlayer(india.rows, playerId), global: rankOfPlayer(global.rows, playerId) };
-}
-
-export const rankOfPlayer = (rows, playerId) =>
-  rows.find((row) => row.player && String(row.player._id) === String(playerId))?.rank ?? null;
-
-async function fullRanking(gameCode, list) {
   const game = await findGameByCode(gameCode);
   if (isKillList(gameCode, list)) return getKillRanking(game, MAJORS[gameCode][list]);
   const { startsAt, rows } = await findBase(game, list);
@@ -48,6 +33,15 @@ async function fullRanking(gameCode, list) {
   const counted = list === "global" ? played : played.filter((row) => row.indian || typed.has(String(row.playerId)));
   return { startsAt, rows: buildPlayerRanking({ baseRows: rows, players, played: counted }) };
 }
+
+// The player's rank in both lists of the game; null when not in the top 100 (owner's choice).
+export async function findPlayerRanks(gameCode, playerId) {
+  const [india, global] = await Promise.all(RANKING_LISTS.map((list) => getPlayerRanking(gameCode, list)));
+  return { india: rankOfPlayer(india.rows, playerId), global: rankOfPlayer(global.rows, playerId) };
+}
+
+export const rankOfPlayer = (rows, playerId) =>
+  rows.find((row) => row.player && String(row.player._id) === String(playerId))?.rank ?? null;
 
 // { year, rows, olderYears: [{ year, rows }] }: the newest year with a finished major, then the ones before.
 async function getKillRanking(game, majors) {

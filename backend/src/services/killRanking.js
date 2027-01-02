@@ -1,6 +1,7 @@
 // The BGMI and PUBG Global player rankings (owner's rule): all kills of a player in the grand finals of the majors in one calendar
 // year, added up. Pure calculation; services/playerRankingService.js collects the finals.
 import { majorName } from "./majorRanking.js";
+import { MAX_RANKED } from "./playerRanking.js";
 
 // Lists that go by this rule, with the same majors as the team ranking. The others have the ranking of playerRanking.js.
 const KILL_LISTS = { BGMI: ["india", "global"] };
@@ -39,7 +40,7 @@ export function buildKillRankings({ finals, players, majors }) {
       (a, b) => b.kills - a.kills || a.matches - b.matches || a.name.localeCompare(b.name),
     );
     const rankOf = (row) => 1 + sorted.findIndex((other) => other.kills === row.kills && other.matches === row.matches);
-    const rows = sorted.map((row) => ({
+    const rows = sorted.slice(0, MAX_RANKED).map((row) => ({
       rank: rankOf(row),
       name: row.name,
       player: profileOf(playerById.get(String(row.playerId))),

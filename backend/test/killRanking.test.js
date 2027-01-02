@@ -52,11 +52,12 @@ test("both BGMI lists go by kills, Free Fire does not", () => {
   assert.deepEqual([isKillList("BGMI", "india"), isKillList("BGMI", "global"), isKillList("FREE_FIRE", "india")], [true, true, false]);
 });
 
-test("a player's rank is found past the top 100, and is null without a place", () => {
+test("a player has a rank only in the top 100", () => {
   const rows = Array.from({ length: 120 }, (_, i) => [`P${i}`, 200 - i, `id${i}`]);
   const [ranking] = buildKillRankings({ finals: [final("BGIS", 2026, ...rows)], players: rows.map(([, , _id]) => ({ _id })), majors });
-  assert.equal(rankOfPlayer(ranking.rows, "id112"), 113);
-  assert.equal(rankOfPlayer(ranking.rows, "other"), null);
+  assert.equal(ranking.rows.length, 100);
+  assert.equal(rankOfPlayer(ranking.rows, "id99"), 100);
+  assert.equal(rankOfPlayer(ranking.rows, "id100"), null);
 });
 
 test("the typed rows of a final are checked", () => {
