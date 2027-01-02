@@ -1,8 +1,11 @@
 import { formatDate, formatYear } from "@/lib/format";
 import { rankLabel, rankingLists } from "@/lib/rankings";
 
-// Without a nationality, the country of the team decides.
-const isIndian = ({ nationality, team }) => (nationality ? nationality === "Indian" : team?.country === "India");
+// Without a nationality, the country of the team decides, or for a free agent a place in the Indian list.
+function isIndian({ nationality, team, ranks }) {
+  if (nationality) return nationality === "Indian";
+  return team ? team.country === "India" : ranks.india !== null;
+}
 
 // Personal details. A line without a value is left out, but a rank is always there: "–" when out of the ranking.
 // The rank in the game's Indian list (e.g. "BGMI rank") is only for Indian players.
